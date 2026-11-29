@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T13:21:42.558Z",
+  "timestamp": "2026-11-29T12:49:53.874Z",
   "research": [
     {
       "query": "honeybee foraging geomagnetic storms",
@@ -10,17 +10,11 @@
     },
     {
       "query": "apiary microclimate thermal shadows",
-      "title": "Vision-Based Smart Beehive Integrating Environmental Sensing for Climate-Smart Apiculture",
-      "doi": "https://doi.org/10.5338/kjea.2025.44.44",
-      "year": 2025,
-      "status": "Literature_Crystallized"
+      "status": "Uplink_Failed: 429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=apiary%20microclimate%20thermal%20shadows&select=id,doi,title,publication_year&per_page=1"
     },
     {
       "query": "propolis resin botanical origins coastal",
-      "title": "Botanical origin and Artepillin-C content of Brazilian propolis samples",
-      "doi": "https://doi.org/10.1080/00173134.2012.747561",
-      "year": 2013,
-      "status": "Literature_Crystallized"
+      "status": "Uplink_Failed: 429 Client Error: Too Many Requests for url: https://api.openalex.org/works?search=propolis%20resin%20botanical%20origins%20coastal&select=id,doi,title,publication_year&per_page=1"
     }
   ]
 }
