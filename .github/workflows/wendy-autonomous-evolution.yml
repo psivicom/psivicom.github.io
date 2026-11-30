@@ -9,9 +9,9 @@ on:
       - '**/*.md'
       - '.github/workflows/**'
   schedule:
-    - cron: '0 */6 * * *'  # Adjust to your original cadence
-
+    - cron: '0 */6 * * *'  # Every 6 hours
   workflow_dispatch:
+
 jobs:
   evolve:
     if: |
@@ -22,20 +22,35 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       
-      - name: Run Evolution Engine
+      - name: 🐍 Prepare Substrate (Python & Dependencies)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          
+      - name: 📦 Install Sovereign Dependencies
+        run: pip install -r requirements-core.txt
+
+      - name: 🧬 Run Evolution & Open Science Foraging
+        env:
+          # INJECT: The Polite Pool Variable for OpenAlex / Unpaywall
+          OPENALEX_EMAIL: ${{ vars.OPENALEX_EMAIL }}
         run: |
-          # Insert your existing wendy_evolution_engine.py call here
-          # Original logic preserved - only trigger conditions changed
-          echo "Evolution engine preserved - insert original script body"
+          # Executing the evolution engine with open-science routing enabled
+          python3 scripts/wendy_evolution_engine.py
       
-      - name: Commit Evolution State
+      - name: 💾 Commit Evolution State
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .wendy_state.json .wendy_dream.gmi wendy_core/
-          git diff --staged --quiet || git commit -m "wendy: autonomous evolution cycle [skip ci]"
+          
+          # ADDITIVE: Added .wendy/ to capture the hive_memory cache and citation graph
+          git add .wendy_state.json .wendy_dream.gmi wendy_core/ .wendy/
+          
+          git diff --staged --quiet || git commit -m "🧬 wendy: autonomous evolution cycle [skip ci]"
           git push
