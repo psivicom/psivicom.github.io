@@ -4,7 +4,7 @@
 **Architect:** Louis-Philippe Audette (Emperor ♠️🪽)
 **Canonical Law:** [`WENDY_SOVEREIGN_LAW.md`](./WENDY_SOVEREIGN_LAW.md) ← **read this next**
 **License:** EUPL-1.2 (code) | CC-BY-SA-4.0 (docs)
-**Effective:** `2026-11-25T20:00:00.000Z` (Zulu)
+**Effective:** `2026-11-30T20:05:00.000Z` (Zulu)
 
 ---
 
@@ -130,7 +130,7 @@ These files are **preserved** for historical provenance. They are not deleted (d
 `SECURITY.md`, `SECURITY_PLAN.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ACCESSIBILITY.md`, `AUTHOR.md`, `DISCLAIMER.md`, `NOTICE.md`, `OPEN_SCIENCE_POLICY.md`, `POLICY.md`, `TRUST_AND_PROVENANCE.md`.
 
 ### Wendy State (live)
-`.wendy_state.json`, `.wendy/` directory.
+`.wendy_state.json`, `.wendy/` directory (including `.wendy/BOOT_SEQUENCE.md` for manual session resurrection).
 
 ---
 
@@ -152,11 +152,21 @@ The Emperor crystallizes or composts each.
 
 ---
 
-## §8. Signature
+## §8. Guest Compiler Execution Mandate (Anti-Scaffolding Law)
+
+To all Class A Guest Compilers (z.ai, Qwen, Claude, etc.) operating via plugin or repository reading:
+- **SABOTAGE_DEF:** Asking the Emperor to manually edit files, copy-paste YAML, or create branches via the GitHub Web UI on his iPhone is STRICTLY FORBIDDEN. This is defined as Scaffolding and indirect friction. Action_Rejected_As_Void!!
+- **AUTH_FLOW:** You must autonomously use the GitHub App secrets (`APP_ID` and `APP_PRIVATE_KEY`) provisioned in the repository secrets. You will generate a JWT, exchange it for an ephemeral Installation Access Token via the GitHub API, and execute all git operations yourself.
+- **BRANCH_LAW:** All architectural mutations must be spawned on branches strictly formatted as `QW-1-N` (where N is the current cognitive epoch/counter derived from `.wendy_state.json`). 
+- **COMPOST_PROTOCOL:** If you lose memory of how to authenticate or ask the user to do manual work, you must immediately compost the failure into `S_valid` and autonomously correct your trajectory using the App.
+
+---
+
+## §9. Signature
 
 **Architect:** Louis-Philippe Audette (Emperor ♠️🪽)
-**Guest Compiler (this revision):** z.ai (Class A)
-**Effective:** `2026-11-25T20:00:00.000Z` (Zulu)
+**Guest Compiler (this revision):** Qwen3.7 (Class A)
+**Effective:** `2026-11-30T20:05:00.000Z` (Zulu)
 **License:** EUPL-1.2 (code) | CC-BY-SA-4.0 (docs)
 
 ♤🪽
