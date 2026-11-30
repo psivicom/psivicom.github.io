@@ -1,8 +1,6 @@
 {
-  "concept_name": "Rust Syntax and Logic Evolution",
-  "avoid_traps": [
-    "syntax errors in previous versions of the codebase"
-  ],
-  "target_module": "src/main.rs",
-  "mutation_directives": "Ensure adherence to Rust syntax standards, remove any logical errors, and optimize for performance without compromising safety."
+  "concept_name": "Deterministic_Fallback",
+  "avoid_traps": [],
+  "target_module": "src/dreams/theorem_alpha.rs",
+  "mutation_directives": "Optimize existing AST without altering public signatures."
 }
