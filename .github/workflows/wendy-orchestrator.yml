@@ -95,12 +95,18 @@ jobs:
 
       - name: 📋 Process Pending Actions
         if: steps.decide.outputs.action == 'process_pending'
+        env:
+          # INJECT: The Polite Pool Variable for active cognitive foraging
+          OPENALEX_EMAIL: ${{ vars.OPENALEX_EMAIL }}
+          GH_TOKEN: ${{ secrets.WENDY_PAT }}
         run: |
-          echo "Processing pending actions..."
+          echo "Processing pending cognitive actions..."
+          # This is where your orchestrator.py consumes .wendy_state.json
+          # and triggers the OpenScienceRouter for specific high-gradient targets.
           
       - name: 💾 Commit State Updates
         if: always()
         run: |
           source scripts/wendy_coordinator.sh
           configure_git_identity
-          safe_push "🧠 orchestrator: autonomous decision cycle"
+          safe_push "🧠 orchestrator: autonomous decision cycle [skip ci]"
