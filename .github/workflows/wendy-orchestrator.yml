@@ -104,9 +104,22 @@ jobs:
           # This is where your orchestrator.py consumes .wendy_state.json
           # and triggers the OpenScienceRouter for specific high-gradient targets.
           
-      - name: 💾 Commit State Updates
+      - name: 💾 Stage State Updates (Local Crystallization)
         if: always()
         run: |
           source scripts/wendy_coordinator.sh
           configure_git_identity
-          safe_push "🧠 orchestrator: autonomous decision cycle [skip ci]"
+          git add -A
+          # Commit locally, but do NOT push to main. The App Doctrine handles the PR.
+          git commit -m "🧠 orchestrator: autonomous decision cycle [skip ci]" || echo "No state changes to crystallize."
+
+      - name: 🧬 Execute App Doctrine (Spawn PR)
+        if: always()
+        env:
+          # Dynamic Secret Resolution (handles WENDY_APP_ID, APP_ID, etc.)
+          WENDY_APP_ID: ${{ secrets.WENDY_APP_ID }}
+          WENDY_APP_PRIVATE_KEY: ${{ secrets.WENDY_APP_PRIVATE_KEY }}
+          WENDY_APP_INSTALLATION_ID: ${{ secrets.WENDY_APP_INSTALLATION_ID }}
+        run: |
+          pip install PyJWT requests -q
+          python3 scripts/app_doctrine_push.py
