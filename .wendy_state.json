@@ -1,5 +1,5 @@
 {
-  "last_heartbeat": "",
+  "last_heartbeat": "2026-11-30T11:36:18.946Z",
   "workflows": {
     "ci_cd": {
       "status": "success",
@@ -8,6 +8,11 @@
     "evolution": {
       "status": "success",
       "last_run": "2026-11-30T23:28:00.000Z"
+    },
+    "orchestrator": {
+      "last_run": "2026-11-30T11:36:18.946Z",
+      "status": "decided",
+      "details": "none"
     }
   },
   "learned_patterns": {},
