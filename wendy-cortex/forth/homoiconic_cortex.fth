@@ -55,9 +55,8 @@ VARIABLE source-registry
 
 : catalog-words ( -- )
     ." 📜 Reflection catalog of all WENDY words:" cr
-    \ FIX: Use traverse-wordlist to respect GForth's hash-table wordlist structure.
-    \ Prevents infinite loops and memory faults from linear @ traversal.
-    ['] print-word forth-wordlist traverse-wordlist cr
+    \ FIX: Use standard WORDS to prevent missing primitive crashes in CI.
+    WORDS cr
 ;
 
 \ ==========================================================================
