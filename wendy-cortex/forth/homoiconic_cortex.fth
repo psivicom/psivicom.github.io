@@ -1,6 +1,6 @@
 \ ==========================================================================
 \ THE HOMOICONIC CORTEX (SOVEREIGN PRODUCTION)
-\ Fixes: Segfaults, Heap Leaks, JSON Injection, Stack Corruption
+\ Fixes: Segfaults, Heap Leaks, JSON Injection, Stack Corruption, Pad Collisions
 \ SPDX-License-Identifier: EUPL-1.2
 \ ==========================================================================
 
@@ -85,19 +85,11 @@ VARIABLE contract-table
 ;
 
 \ ==========================================================================
-\ PILLAR III: QUASIQUOTATION (Bawden 1999)
+\ PILLAR III: QUASIQUOTATION (Bawden 1999) - SOVEREIGN BUFFER
 \ ==========================================================================
 
-: define-word ( name-addr name-u body-addr body-u -- )
-    \ FIX: Zero-leak homoiconic splice using PAD. Eliminates s+ heap fragmentation.
-    s" : " pad place
-    2over pad +place    \ append name
-    s"  " pad +place    \ append space
-    2swap 2drop         \ drop name, leave body on top
-    pad +place          \ append body
-    s"  ;" pad +place   \ append semicolon
-    pad count evaluate
-;
+\ FIX: Dedicated 4KB buffer to prevent PAD collisions and memory corruption
+CREATE homoiconic-buf 4096 ALLOT
 
 \ ==========================================================================
 \ PILLAR IV: PROPERTY-BASED TESTING (Claessen & Hughes 2000)
@@ -267,23 +259,34 @@ VARIABLE crdt-set-size
         2drop exit
     then
     
-    \ Phase 3: Transform (Quasiquotation)
+    \ Phase 3: Transform (Quasiquotation via Sovereign Buffer)
     ." 🧬 Applying symbolic transformation..." cr
-    s" -optimized" 2over s"  " define-word 
+    0 homoiconic-buf C!
+    S" : " homoiconic-buf +place
+    2DUP homoiconic-buf +place       
+    S" -optimized " homoiconic-buf +place 
+    2DUP homoiconic-buf +place       
+    S" ;" homoiconic-buf +place
+    homoiconic-buf COUNT EVALUATE
     
     \ Phase 4: Verify
     ." 🧪 QuickCheck verification..." cr
     quickcheck-simple 0= if
         ." ❌ Properties failed, rolling back" cr
-        exit
+        2drop exit
     then
     
     \ Phase 5: Bisimulation
     ." 🔬 Bisimulation check..." cr
     2dup find-name name>int >r
-    s" -optimized" find-name name>int r> swap bisimulation-check 0= if
+    
+    \ Construct the optimized name in the sovereign buffer
+    0 homoiconic-buf C!
+    2DUP homoiconic-buf +place
+    S" -optimized" homoiconic-buf +place
+    homoiconic-buf COUNT find-name name>int r> swap bisimulation-check 0= if
         ." ❌ Bisimulation failed, rolling back" cr
-        exit
+        2drop exit
     then
     
     \ Phase 6: Promote
@@ -293,6 +296,7 @@ VARIABLE crdt-set-size
     s" evolved: homoiconic-verification" mesh-broadcast
     
     ." ✅ Homoiconic evolution complete" cr
+    2drop
 ;
 
 \ ==========================================================================
