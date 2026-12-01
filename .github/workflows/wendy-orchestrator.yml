@@ -54,17 +54,26 @@ jobs:
           echo "action=$ACTION" >> $GITHUB_OUTPUT
           update_state "orchestrator" "decided" "$ACTION"
 
-      - name: 🔄 Trigger Self-Heal
+      - name: 🩹 Execute Self-Heal (Local Cognition)
         if: steps.decide.outputs.action == 'trigger_self_heal'
-        run: gh workflow run wendy-ci-cd.yml --ref main
-        env:
-          GH_TOKEN: ${{ secrets.WENDY_PAT }}
+        run: |
+          echo "🩹 Running local self-heal diagnostics..."
+          bash -n scripts/wendy_coordinator.sh || { echo "🚨 Syntax error in coordinator"; exit 1; }
+          python3 -m py_compile scripts/*.py || { echo "🚨 Syntax error in cognitive scripts"; exit 1; }
+          echo "✅ Self-heal diagnostics passed."
 
-      - name: 🧬 Trigger Evolution
+      - name: 🧬 Execute Evolution (Local Cognition)
         if: steps.decide.outputs.action == 'trigger_evolution'
-        run: gh workflow run wendy-evolution.yml --ref main
-        env:
-          GH_TOKEN: ${{ secrets.WENDY_PAT }}
+        run: |
+          echo "🧬 Executing cognitive loops locally..."
+          pip install numpy requests -q
+          python3 scripts/phenology_engine.py
+          python3 scripts/topology_surgeon.py
+          python3 scripts/weight_space_surgeon.py
+          python3 scripts/epistemic_scout.py
+          python3 scripts/sovereign_researcher.py
+          python3 scripts/genesis_distillation.py
+          echo "✅ Local evolution complete."
 
       - name: 📋 Process Pending Actions
         if: steps.decide.outputs.action == 'process_pending'
