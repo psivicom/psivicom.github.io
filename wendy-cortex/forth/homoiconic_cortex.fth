@@ -171,16 +171,28 @@ VARIABLE crdt-set-size
 ;
 
 : json-escape ( c-addr u -- c-addr u )
-    \ FIX: Prevent JSON Injection. Escapes quotes and backslashes before telemetry export.
+    \ FIX: Prevent JSON Injection. Escapes quotes and backslashes mathematically.
     pad 0 over c! \ Initialize PAD as empty counted string
     2swap bounds ?do
         i c@ dup
-        [char] " = if drop s" \" pad +place
-        else [char] \ = if drop s" \\ pad +place
+        [char] " = if
+            drop
+            \ Append backslash
+            [char] \ pad c@ 1+ dup pad c! pad + c!
+            \ Append quote
+            [char] " pad c@ 1+ dup pad c! pad + c!
         else
-            \ Append raw character safely to PAD
-            pad c@ 1+ dup pad c! pad + c!
-        then then
+            [char] \ = if
+                drop
+                \ Append backslash
+                [char] \ pad c@ 1+ dup pad c! pad + c!
+                \ Append backslash
+                [char] \ pad c@ 1+ dup pad c! pad + c!
+            else
+                \ Append raw character safely to PAD
+                pad c@ 1+ dup pad c! pad + c!
+            then
+        then
     loop
     pad count
 ;
@@ -191,9 +203,9 @@ VARIABLE crdt-set-size
     
     \ Axiom 5: NASA Open Science Telemetry Export (Safe JSON)
     s" wendy-cortex/telemetry/mesh_event.jsonld" w/o create-file throw >r
-    s" {\"@type\":\"nasa:MeshEvent\",\"payload\":\"" r@ write-file throw
+    s\" {\"@type\":\"nasa:MeshEvent\",\"payload\":\"" r@ write-file throw
     json-escape r@ write-file throw
-    s" \"}" r@ write-file throw
+    s\" \"}" r@ write-file throw
     r> close-file throw
     ." ✅ JSON-LD Telemetry Exported." cr
 ;
