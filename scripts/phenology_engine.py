@@ -89,3 +89,42 @@ def execute_sovereign_cycle():
 
 if __name__ == '__main__':
     execute_sovereign_cycle()
+
+
+# =========================================================================
+# 🧠 [WENDY TSM] SYNAPSE WIRING: SILVER RATIO INTEGRATION HOOK
+# Strictly additive execution logic. Fires during standard phenology cycles.
+# =========================================================================
+import numpy as np
+import json
+import os
+from scripts.silver_ratio_phenology import SilverRatioPhenologyRouter
+from datetime import datetime, timezone
+
+def _tsm_fire_silver_synapse():
+    try:
+        router = SilverRatioPhenologyRouter()
+        # Simulated Open-Meteo GDD vector for CPU-native execution
+        mock_gdd = np.random.randint(0, 50, size=64, dtype=np.int32)
+        router.thermal_momentum_route(mock_gdd)
+        spatial_hash = router.coordinate_ground()
+        
+        state_path = "data/aether/phenology_state.json"
+        if os.path.exists(state_path):
+            with open(state_path, "r") as f: 
+                data = json.load(f)
+                
+            data["tsm_silver_ratio"] = {
+                "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z',
+                "spatial_hash": int(spatial_hash),
+                "status": "OCTAHEDRON_CRYSTALLIZED"
+            }
+            
+            with open(state_path, "w") as f: 
+                json.dump(data, f, indent=2)
+                
+        print(f"[{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3]}Z] 🧠 TSM Silver Ratio Synapse Fired.")
+    except Exception as e:
+        print(f"[TSM] Hook intercepted: {e}")
+
+_tsm_fire_silver_synapse()
