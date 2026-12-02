@@ -33,7 +33,7 @@ jobs:
         run: |
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
-          git add scripts/silver_ratio_phenology.py
+          git add scripts/silver_ratio_phenology.py scripts/phenology_engine.py .github/workflows/wendy-evolution.yml
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧠 [WENDY TSM] Sovereign Crystallization: Silver Ratio Phenology Router at $ZULU_TIME" || echo "No mutations to commit."
 
