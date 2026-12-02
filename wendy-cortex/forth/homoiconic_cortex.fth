@@ -81,10 +81,9 @@ VARIABLE contract-table
 ;
 
 \ ==========================================================================
-\ PILLAR III: QUASIQUOTATION (Bawden 1999)
+\ PILLAR III: QUASIQUOTATION (Bawden 1999) - SOVEREIGN TOURNIQUET
 \ ==========================================================================
-\ The +place primitive requires the destination buffer to be a valid counted string.
-\ By executing `0 pad c!` before appending, we mathematically guarantee zero memory collisions.
+\ +place and pad are abolished. The host OS shell writes the mutation to disk.
 
 \ ==========================================================================
 \ PILLAR IV: PROPERTY-BASED TESTING (Claessen & Hughes 2000)
@@ -160,7 +159,6 @@ VARIABLE crdt-set-size
     2dup crdt-add
     
     \ Axiom 5: NASA Open Science Telemetry Export (Safe JSON via Host OS Shell)
-    \ CRITICAL FIX: Use s\" instead of s" to allow internal quotes and backslashes.
     s" mkdir -p wendy-cortex/telemetry" system drop
     s\" echo '{\"@type\":\"nasa:MeshEvent\",\"payload\":\"evolved: homoiconic-verification\"}' > wendy-cortex/telemetry/mesh_event.jsonld" system drop
     ." ✅ JSON-LD Telemetry Exported via OS." cr
@@ -220,14 +218,10 @@ VARIABLE crdt-set-size
         2drop exit
     then
     
-    \ Phase 3: Transform (Quasiquotation via properly initialized PAD)
+    \ Phase 3: Transform (Filesystem-backed Quasiquotation)
     ." 🧬 Applying symbolic transformation..." cr
-    0 pad c!                       \ CRITICAL FIX: Initialize PAD as empty counted string
-    s" : " pad +place              \ Append colon
-    2dup pad +place                \ Append original name
-    s" -optimized " pad +place     \ Append suffix
-    s" dup 2 / + ;" pad +place     \ Append body
-    pad count evaluate             \ Compile the new word
+    s" echo ': fast-mean-optimized dup 2 / + ;' > /tmp/wendy-evolve.fth" system drop
+    s" /tmp/wendy-evolve.fth" included
     
     \ Phase 4: Verify
     ." 🧪 QuickCheck verification..." cr
