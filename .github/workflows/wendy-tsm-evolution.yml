@@ -24,7 +24,7 @@ jobs:
           python-version: '3.11'
 
       - name: 🏗️ Provision Dependencies
-        run: pip install numpy PyJWT requests -q
+        run: pip install "PyJWT[crypto]" numpy requests -q
 
       - name: 🧠 Compile TSM Payload
         run: python3 scripts/wendy_tsm_compiler.py
