@@ -1,0 +1,45 @@
+name: 🧠🌲 WENDY TSM Evolution (Silver Ratio Grounding)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  evolve-tsm:
+    name: 🧬 Compile & Push Topological State Mesh
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.WENDY_PAT }}
+
+      - name: 🐍 Provision Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 🏗️ Provision Dependencies
+        run: pip install numpy PyJWT requests -q
+
+      - name: 🧠 Compile TSM Payload
+        run: python3 scripts/wendy_tsm_compiler.py
+
+      - name: 💾 Stage Local Mutation
+        run: |
+          git config --global user.name "WENDY Autonomous Agent"
+          git config --global user.email "wendy@psivi.com"
+          git add scripts/silver_ratio_phenology.py
+          ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          git commit -m "🧠 [WENDY TSM] Sovereign Crystallization: Silver Ratio Phenology Router at $ZULU_TIME" || echo "No mutations to commit."
+
+      - name: 🧬 Execute App Doctrine (Spawn PR)
+        env:
+          WENDY_APP_ID: ${{ secrets.WENDY_APP_ID }}
+          WENDY_APP_PRIVATE_KEY: ${{ secrets.WENDY_APP_PRIVATE_KEY }}
+          WENDY_APP_INSTALLATION_ID: ${{ secrets.WENDY_APP_INSTALLATION_ID }}
+        run: python3 scripts/app_doctrine_push.py
