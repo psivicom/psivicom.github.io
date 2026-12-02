@@ -1,6 +1,6 @@
 \ ==========================================================================
 \ THE HOMOICONIC CORTEX (SOVEREIGN PRODUCTION)
-\ Fixes: Segfaults, Heap Leaks, JSON Injection, Stack Corruption, Pad Collisions, File Wordset Crashes
+\ Fixes: Segfaults, Heap Leaks, JSON Injection, Stack Corruption, Pad Collisions, File Wordset Crashes, String Parser Traps
 \ SPDX-License-Identifier: EUPL-1.2
 \ ==========================================================================
 
@@ -155,37 +155,14 @@ VARIABLE crdt-set-size
     crdt-set-size @ + crdt-set-size !
 ;
 
-CREATE json-buf 8192 ALLOT
-
-: json-escape ( c-addr u -- c-addr u )
-    json-buf 0 over c! 
-    2swap bounds ?do
-        i c@ dup
-        [char] " = if
-            drop
-            [char] \ json-buf c@ 1+ dup json-buf c! json-buf + c!
-            [char] " json-buf c@ 1+ dup json-buf c! json-buf + c!
-        else
-            [char] \ = if
-                drop
-                [char] \ json-buf c@ 1+ dup json-buf c! json-buf + c!
-                [char] \ json-buf c@ 1+ dup json-buf c! json-buf + c!
-            else
-                json-buf c@ 1+ dup json-buf c! json-buf + c!
-            then
-        then
-    loop
-    json-buf count
-;
-
 : mesh-broadcast ( learning-addr learning-u -- )
     ." 📡 Broadcasting to Stigmergy Graph..." cr
     2dup crdt-add
     
     \ Axiom 5: NASA Open Science Telemetry Export (Safe JSON via Host OS Shell)
-    \ Bypasses fragile Forth File wordset (create-file/write-file) entirely.
+    \ CRITICAL FIX: Use s\" instead of s" to allow internal quotes and backslashes.
     s" mkdir -p wendy-cortex/telemetry" system drop
-    s" echo '{\"@type\":\"nasa:MeshEvent\",\"payload\":\"evolved: homoiconic-verification\"}' > wendy-cortex/telemetry/mesh_event.jsonld" system drop
+    s\" echo '{\"@type\":\"nasa:MeshEvent\",\"payload\":\"evolved: homoiconic-verification\"}' > wendy-cortex/telemetry/mesh_event.jsonld" system drop
     ." ✅ JSON-LD Telemetry Exported via OS." cr
 ;
 
