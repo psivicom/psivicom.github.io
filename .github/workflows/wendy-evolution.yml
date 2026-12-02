@@ -103,6 +103,12 @@ jobs:
           name: wendy-cortex-logs
           path: wendy_ipc.log
       
+
+      - name: 🧠 Fire TSM Silver Ratio Synapse
+        run: |
+          pip install numpy -q
+          python3 scripts/phenology_engine.py
+
       - name: 💾 Commit Evolved Sovereign Code (Race-Safe)
         run: |
           set -euo pipefail
