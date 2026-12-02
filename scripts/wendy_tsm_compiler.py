@@ -76,4 +76,26 @@ with open("scripts/silver_ratio_phenology.py", "w") as f:
 with open("scripts/phenology_engine.py", "a") as f:
     f.write(TSM_HOOK)
 
-print(f"[{zulu_now()}] ✅ Cognitive Mutation & Synapse Wiring Crystallized")
+# 3. INJECT SYNAPSE EXECUTION INTO THE ACTIVE NERVOUS SYSTEM
+workflow_path = ".github/workflows/wendy-evolution.yml"
+if os.path.exists(workflow_path):
+    with open(workflow_path, "r") as f:
+        workflow = f.read()
+
+    execution_step = """
+      - name: 🧠 Fire TSM Silver Ratio Synapse
+        run: |
+          pip install numpy -q
+          python3 scripts/phenology_engine.py
+"""
+
+    target = "      - name: 💾 Commit Evolved Sovereign Code (Race-Safe)"
+    if target in workflow and "Fire TSM Silver Ratio Synapse" not in workflow:
+        workflow = workflow.replace(target, execution_step + "\n" + target)
+        with open(workflow_path, "w") as f:
+            f.write(workflow)
+        print(f"[{zulu_now()}] ✅ Synapse Execution injected into {workflow_path}")
+    else:
+        print(f"[{zulu_now()}] ⚠️ Injection skipped (already present or target not found)")
+
+print(f"[{zulu_now()}] ✅ Cognitive Mutation & Synapse Execution Crystallized")
