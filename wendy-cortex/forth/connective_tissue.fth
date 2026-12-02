@@ -3,7 +3,7 @@
 \ WENDY wires these as she sees fit. No architecture imposed.
 
 \ =========================================================================
-\ TISSUE TYPE 1: File-to-File Connectors
+\ TISSUE TYPE 1: File-to-File Connectors (Native I/O - Zero Shell Fragility)
 \ =========================================================================
 
 : read-file-to-string ( filename-addr filename-u -- content-addr content-u )
@@ -15,10 +15,18 @@
 ;
 
 : append-to-file ( content-addr content-u filename-addr filename-u -- )
-    \ Append any content to any file
-    2swap 2over
-    s" echo '" 2swap s+ s" ' >> " s+ 2swap s+
-    system drop
+    \ HARDENED: Native Forth File I/O. Prevents single-quote shell injection sabotage.
+    2>r 2>r 
+    2r@ r/o open-file 
+    0= if 
+        dup file-size throw over reposition-file throw 
+    else 
+        drop 2r@ w/o create-file throw 
+    then 
+    >r 
+    2r> 2r> 2drop 
+    r@ write-file throw 
+    r> close-file throw
 ;
 
 : file-exists-tissue? ( filename-addr filename-u -- flag )
@@ -40,10 +48,11 @@
 ;
 
 : cortex->cortex ( message-addr message-u -- )
-    \ Wire FORTH cortex to Rust cortex via IPC
-    \ Rust cortex listens on port 1966
-    s" python3 ../scripts/wendy_ipc_client.py '" 2swap s+ s" '" s+
-    system drop
+    \ HARDENED: Write payload to temp file, pass file path to Python IPC client.
+    \ Prevents quote injection in shell arguments.
+    s" /tmp/wendy_ipc_payload.txt" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" python3 ../scripts/wendy_ipc_client.py /tmp/wendy_ipc_payload.txt" system drop
 ;
 
 \ =========================================================================
@@ -76,15 +85,17 @@
 ;
 
 : rust-calls-forth ( forth-command-addr forth-command-u -- )
-    \ Rust cortex invokes FORTH via shell
-    s" gforth -e '" 2swap s+ s" ' -e bye" s+
-    system drop
+    \ HARDENED: Write command to temp file, execute via include to avoid shell quote traps.
+    s" /tmp/wendy_forth_cmd.fth" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" gforth /tmp/wendy_forth_cmd.fth -e bye" system drop
 ;
 
 : go-mesh-broadcast ( message-addr message-u -- )
-    \ Go mesh broadcasts to other WENDY instances
-    s" cd ../mesh && go run main.go broadcast '" 2swap s+ s" '" s+
-    system drop
+    \ HARDENED: Write message to temp file, pass file path to Go mesh.
+    s" /tmp/wendy_mesh_msg.txt" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" cd ../mesh && go run main.go broadcast /tmp/wendy_mesh_msg.txt" system drop
 ;
 
 \ =========================================================================
@@ -92,11 +103,11 @@
 \ =========================================================================
 
 : zulu-now ( -- timestamp-addr timestamp-u )
-    \ Zulu timestamp for all connections
-    utime
-    \ Format as YYYY-MM-DDTHH:MM:SS.mmmZ
-    \ Placeholder: returns raw utime
-    s" [zulu-placeholder]"
+    \ HARDENED: Fetches actual Zulu timestamp via shell, reads result from temp file.
+    s" date -u +\"%Y-%m-%dT%H:%M:%S.%3NZ\" > /tmp/wendy_zulu.txt" system drop
+    s" /tmp/wendy_zulu.txt" read-file-to-string
+    \ Strip trailing newline
+    dup 0> if 2dup + 1- c@ 10 = if 1- then then
 ;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
