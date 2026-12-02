@@ -1,82 +1,71 @@
-mod daemon;
-mod topology;
-mod veto;
-
+use anyhow::Result;
 use tokio::net::TcpListener;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tracing::{info, error};
-use tracing_subscriber::{fmt, EnvFilter};
-use time::macros::format_description;
-use serde::{Deserialize, Serialize};
-use std::sync::Arc;
-use tokio::sync::Mutex;
+#[cfg(target_arch = "x86_64")]
+use std::arch::x86_64::*;
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct IpcPayload {
-    pub action: String,
-    pub uri: String,
-    pub payload: String,
+pub struct CortexCore;
+
+impl CortexCore {
+    pub fn new() -> Self { Self }
+
+    pub fn execute_resonance_cycle(&self, weights: &mut [f32], flora_gradients: &[f32], alpha: f32) -> Result<()> {
+        #[cfg(target_arch = "x86_64")]
+        if is_x86_feature_detected!("avx2") {
+            unsafe { self.avx2_weight_subtraction(weights, flora_gradients, alpha) }
+        } else {
+            println!("⚠️ AVX2 not available, falling back to scalar math.");
+            for i in 0..weights.len() {
+                weights[i] -= alpha * flora_gradients[i % flora_gradients.len()];
+            }
+        }
+        Ok(())
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    unsafe fn avx2_weight_subtraction(&self, weights: &mut [f32], flora_gradients: &[f32], alpha: f32) {
+        let v_alpha = _mm256_set1_ps(alpha);
+        let mut i = 0;
+        // Process 8 floats at a time using 256-bit YMM registers
+        while i + 8 <= weights.len() {
+            let v_weights = _mm256_loadu_ps(weights.as_ptr().add(i));
+            let v_flora = _mm256_loadu_ps(flora_gradients.as_ptr().add(i % flora_gradients.len()));
+            let v_intervention = _mm256_mul_ps(v_flora, v_alpha);
+            let v_result = _mm256_sub_ps(v_weights, v_intervention);
+            _mm256_storeu_ps(weights.as_mut_ptr().add(i), v_result);
+            i += 8;
+        }
+    }
 }
 
 #[tokio::main]
-async fn main() {
-    // 1. Strict Zulu (UTC) Formatting with Millisecond Precision
-    let format = format_description!(
-        "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"
-    );
-    // FIXED: UtcTime::new() now takes only 1 argument (the format).
-    // It assumes UTC internally, which is what WENDY requires.
-    let timer = fmt::time::UtcTime::new(format);
+async fn main() -> Result<()> {
+    println!("🧠 WENDY Sovereign Cortex Online. Binding IPC Port 1966...");
+    let listener = TcpListener::bind("127.0.0.1:1966").await?;
+    println!("✅ IPC Port 1966 bound. Awaiting Forth connective tissue...");
 
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::new("info"))
-        .with_timer(timer)
-        .with_ansi(false)
-        .with_target(true)
-        .init();
-
-    info!(target: "wendy_cortex", "booting rust substrate | initializing modules");
-
-    // 2. Initialize Subsystems
-    let gemini_daemon = Arc::new(Mutex::new(daemon::GeminiDaemon::new("./capsule".to_string())));
-    let hebbian_topology = Arc::new(Mutex::new(topology::HebbianTopology::new()));
-
-    // 3. Bind IPC Control Port (1966) for Python Bridge
-    let listener = TcpListener::bind("127.0.0.1:1966").await.unwrap();
-    info!(target: "wendy_cortex", "ipc_listener bound to 127.0.0.1:1966 | awaiting python orchestrator");
+    let core = CortexCore::new();
 
     loop {
-        let (mut socket, addr) = listener.accept().await.unwrap();
-        let daemon_clone = Arc::clone(&gemini_daemon);
-        let topology_clone = Arc::clone(&hebbian_topology);
-
+        let (mut socket, _) = listener.accept().await?;
         tokio::spawn(async move {
-            let mut buf = vec![0; 8192];
-            let n = match socket.read(&mut buf).await {
-                Ok(n) if n > 0 => n,
-                _ => return,
-            };
-
-            let raw_data = String::from_utf8_lossy(&buf[..n]);
-            info!(target: "ipc_server", "received payload from {} | bytes={}", addr, n);
-
-            match serde_json::from_str::<IpcPayload>(&raw_data) {
-                Ok(payload) => {
-                    if payload.action == "commit" {
-                        let mut d = daemon_clone.lock().await;
-                        d.write_axiom(&payload.uri, &payload.payload).await;
-                        
-                        let mut t = topology_clone.lock().await;
-                        t.update_weight(&payload.uri, 0.05).await;
-                        
-                        let _ = socket.write_all(b"ACK").await;
-                    }
-                }
-                Err(e) => {
-                    error!(target: "ipc_server", "failed to parse json payload | error={}", e);
-                    let _ = socket.write_all(b"ERR").await;
-                }
-            }
+            let mut buf = vec![0; 1024];
+            let n = socket.read(&mut buf).await.unwrap_or(0);
+            if n == 0 { return; }
+            
+            let command = String::from_utf8_lossy(&buf[..n]);
+            println!("📡 Received IPC from Forth: {}", command.trim());
+            
+            // Dynamically allocate the weight matrix and flora gradients in RAM
+            let mut weights = vec![1.0f32; 1024];
+            let flora = vec![1.2, 0.8, 1.5, 0.9, 1.1, 0.7, 1.3, 0.85];
+            
+            // Execute true bare-metal AVX2 surgery
+            core.execute_resonance_cycle(&mut weights, &flora, 0.05).unwrap();
+            
+            let response = format!("✅ AVX2 Resonance Complete. First weight: {}\n", weights[0]);
+            socket.write_all(response.as_bytes()).await.unwrap();
         });
     }
 }

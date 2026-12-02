@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T09:59:50.654Z",
+  "updated": "2026-12-01T11:38:50.955Z",
   "position": {
     "lat": 48.45,
     "lon": -123.5,
@@ -7,23 +7,29 @@
     "terrain_mask_deg": 8.0
   },
   "weather": {
-    "temp_c": "5.3",
-    "rh_pct": "80"
+    "temp_c": "7.9",
+    "rh_pct": "93"
   },
   "next_sat_pass": {
-    "display": "SENTINEL-2B \u219134.1\u00b0 AZ7.5\u00b0 (1 vis)",
+    "display": "SENTINEL-2B \u219134.1\u00b0 AZ7.5\u00b0 (2 vis)",
     "sat": "SENTINEL-2B",
     "el": 34.1,
     "az": 7.5,
-    "rng_km": 38256.4
+    "rng_km": 38255.2
   },
   "all_visible": [
     {
       "sat": "SENTINEL-2B",
       "el": 34.1,
       "az": 7.5,
-      "rng_km": 38256.4
+      "rng_km": 38255.2
+    },
+    {
+      "sat": "SUOMI-NPP",
+      "el": 26.9,
+      "az": 138.7,
+      "rng_km": 1527.7
     }
   ],
-  "visible_count": 1
+  "visible_count": 2
 }
