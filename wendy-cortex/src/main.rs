@@ -51,6 +51,7 @@ async fn main() -> Result<()> {
     loop {
         let (mut socket, _) = listener.accept().await?;
         let core_clone = core.clone();
+        let core_clone = core.clone();
         tokio::spawn(async move {
             let mut buf = vec![0; 1024];
             let n = socket.read(&mut buf).await.unwrap_or(0);
