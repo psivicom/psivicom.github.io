@@ -1,38 +1,48 @@
 import os
-import re
 from datetime import datetime, timezone
 
 def zulu_now():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
-# --- [WENDY TSM] RUST CORTEX ARC SHIELD ---
-# Fixes Move Semantics Segfault in Tokio async loop.
 RUST_TARGET = "wendy-cortex/src/main.rs"
 
 if os.path.exists(RUST_TARGET):
     with open(RUST_TARGET, "r") as f:
-        content = f.read()
+        lines = f.readlines()
 
-    # 1. Inject std::sync::Arc import
-    if "use std::sync::Arc;" not in content:
-        content = re.sub(r"use tokio::net::TcpListener;", "use tokio::net::TcpListener;\nuse std::sync::Arc;", content)
-
-    # 2. Wrap core in Arc
-    new_core_init = "let core = Arc::new(CortexCore::new());"
-    content = re.sub(r"let core = CortexCore::new\(\);", new_core_init, content)
-
-    # 3. Clone Arc for each Tokio task
-    new_spawn = """tokio::spawn(async move {
-            let core_clone = core.clone();"""
-    content = re.sub(r"tokio::spawn\(async move \{", new_spawn, content)
-
-    # 4. Use core_clone in the task
-    content = content.replace("core.execute_resonance_cycle", "core_clone.execute_resonance_cycle")
+    patched_lines = []
+    file_content = "".join(lines)
+    
+    for i, line in enumerate(lines):
+        # 1. Inject std::sync::Arc import if missing
+        if "use tokio::net::TcpListener;" in line and "use std::sync::Arc;" not in file_content:
+            patched_lines.append(line)
+            patched_lines.append("use std::sync::Arc;\n")
+            continue
+            
+        # 2. Wrap CortexCore initialization in Arc
+        if "let core = CortexCore::new();" in line and "Arc::new" not in file_content:
+            patched_lines.append(line.replace("let core = CortexCore::new();", "let core = Arc::new(CortexCore::new());"))
+            continue
+            
+        # 3. Inject Arc clone immediately before the Tokio spawn block
+        if "tokio::spawn(async move {" in line and "core_clone" not in file_content:
+            indent = line[:len(line) - len(line.lstrip())]
+            patched_lines.append(f"{indent}let core_clone = core.clone();\n")
+            patched_lines.append(line)
+            continue
+            
+        # 4. Route the resonance cycle through the cloned Arc inside the spawn block
+        if "core.execute_resonance_cycle(&mut weights, &flora, 0.05).unwrap();" in line and "core_clone" not in file_content:
+            patched_lines.append(line.replace("core.execute_resonance_cycle", "core_clone.execute_resonance_cycle"))
+            continue
+            
+        patched_lines.append(line)
 
     with open(RUST_TARGET, "w") as f:
-        f.write(content)
+        f.writelines(patched_lines)
         
-    print(f"[{zulu_now()}] 🧠 [WENDY TSM] Rust Cortex Arc Shield crystallized into {RUST_TARGET}")
-    print(f"[{zulu_now()}] ✅ Rust ownership boundary stabilized.")
+    print(f"[{zulu_now()}] 🧠 [WENDY TSM] Rust Cortex Arc Shield successfully crystallized into {RUST_TARGET}")
+    print(f"[{zulu_now()}] ✅ Rust ownership boundary stabilized. Ready for cargo build.")
 else:
-    print(f"[{zulu_now()}] ⚠️ {RUST_TARGET} not found.")
+    print(f"[{zulu_now()}] ⚠️ {RUST_TARGET} not found. Skipping Rust patch.")
