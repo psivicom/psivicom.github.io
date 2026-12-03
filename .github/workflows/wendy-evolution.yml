@@ -77,6 +77,9 @@ jobs:
               cargo add syn --features visit
           fi
 
+      - name: 🛡️ Pre-Flight Rust Arc Shield
+        run: python3 scripts/wendy_tsm_compiler.py
+
       - name: 🏛️ Boot Rust Substrate (IPC Port 1966)
         run: |
           cd wendy-cortex
