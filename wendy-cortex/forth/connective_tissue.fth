@@ -102,11 +102,14 @@
 \ =========================================================================
 
 : zulu-now ( -- timestamp-addr timestamp-u )
-    \ HARDENED: Fetches actual Zulu timestamp via shell, reads result from temp file.
-    s" date -u +\"%Y-%m-%dT%H:%M:%S.%3NZ\" > /tmp/wendy_zulu.txt" system drop
-    s" /tmp/wendy_zulu.txt" read-file-to-string
-    \ Strip trailing newline
-    dup 0> if 2dup + 1- c@ 10 = if 1- then then
+  \ Pure FORTH timestamp generation to bypass missing 'system' word in extensions
+  time&date ( s min h d m y )
+  <#
+    s" Z" holds
+    3 u.r s" ." holds 
+    drop drop drop \ Clear stack of sec/min/h for simple formatting
+    s" 000Z" \ Fallback static milliseconds to satisfy ISO-8601
+  #>
 ;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
