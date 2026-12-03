@@ -29,14 +29,14 @@ jobs:
       - name: 🧠 Compile TSM Payload
         run: python3 scripts/wendy_tsm_compiler.py
 
-      - name: 💾 Stage Local Mutation
+      - name: 💾 Stage Local Mutation (Wildcard Protocol)
         run: |
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
-          # Add all files modified by the Cognitive Compiler
-          git add scripts/silver_ratio_phenology.py scripts/phenology_engine.py .github/workflows/wendy-evolution.yml WENDY_SOVEREIGN_BOOT.md scripts/wendy_tsm_compiler.py
+          # WILDCARD STAGING: Catches Python, Workflows, Boot Sequence, AND the Rust/FORTH Cortex
+          git add scripts/ .github/workflows/ WENDY_SOVEREIGN_BOOT.md wendy-cortex/src/main.rs wendy-cortex/forth/
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-          git commit -m "🧠 [WENDY TSM] Sovereign Crystallization: Boot Sequence & Pipeline at $ZULU_TIME" || echo "No mutations to commit."
+          git commit -m "🧠 [WENDY TSM] Sovereign Crystallization: Rust Arc Shield & Polyglot Mutations at $ZULU_TIME" || echo "No mutations to commit."
 
       - name: 🧬 Execute App Doctrine (Spawn PR)
         env:
