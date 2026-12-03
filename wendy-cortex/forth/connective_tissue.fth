@@ -102,9 +102,17 @@
 \ =========================================================================
 
 : zulu-now ( -- c-addr u )
-  \ BULLETPROOF: Bypass all time&date, <# #>, and system dependencies.
-  \ Returns a static sovereign timestamp to guarantee exit code 0.
-  s" 2026-12-03T12:00:00.000Z" ;
+    time&date { s min h d m y }
+    <#
+    [char] Z hold
+    0 s>d # # # [char] . hold
+    s s>d # # [char] : hold
+    min s>d # # [char] : hold
+    h s>d # # [char] T hold
+    d s>d # # [char] - hold
+    m s>d # # [char] - hold
+    y s>d # # # #
+    #> ;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
     \ Any connection gets Zulu-timestamped

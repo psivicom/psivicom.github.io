@@ -11,26 +11,27 @@
 
 
 
-[undefined] file-exists? [if]
-    : file-exists? ( c-addr u -- flag )
-        r/o open-file 0= if close-file drop true else drop false then ;
-[then]
-
-: file-contains? ( fn-addr fn-u pat-addr pat-u -- flag )
-    \ Pure ANS Forth file search. Bypasses all missing system/s+ extensions.
-    2swap r/o open-file 0= if
-        >r
-        4096 allocate throw dup 4096 r@ read-file throw
-        2swap 2>r 2r> search
-        nip nip
-        r> close-file drop
-        free throw
-    else
-        2drop false
-    then ;
 \ =========================================================================
 \ LOAD DICTIONARY
 \ ==========================================================================
+
+[undefined] file-exists? [if]
+    : file-exists? { c-addr u -- flag }
+        c-addr u r/o open-file 0= if close-file drop true else drop false then ;
+[then]
+
+: file-contains? { fn-addr fn-u pat-addr pat-u -- flag }
+    fn-addr fn-u r/o open-file 0= if
+        >r
+        r@ file-size drop { fsize }
+        fsize allocate throw { buf }
+        buf fsize r@ read-file throw drop
+        buf fsize pat-addr pat-u search nip nip
+        r> close-file throw
+        buf free throw
+    else
+        false
+    then ;
 
 s" wendy_dictionary.fth" included
 

@@ -1,4 +1,5 @@
 use anyhow::Result;
+use std::sync::Arc;
 use tokio::net::TcpListener;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 #[cfg(target_arch = "x86_64")]
@@ -45,10 +46,11 @@ async fn main() -> Result<()> {
     let listener = TcpListener::bind("127.0.0.1:1966").await?;
     println!("✅ IPC Port 1966 bound. Awaiting Forth connective tissue...");
 
-    let core = CortexCore::new();
+    let core = Arc::new(CortexCore::new());
 
     loop {
         let (mut socket, _) = listener.accept().await?;
+        let core_clone = core.clone();
         tokio::spawn(async move {
             let mut buf = vec![0; 1024];
             let n = socket.read(&mut buf).await.unwrap_or(0);
@@ -62,7 +64,7 @@ async fn main() -> Result<()> {
             let flora = vec![1.2, 0.8, 1.5, 0.9, 1.1, 0.7, 1.3, 0.85];
             
             // Execute true bare-metal AVX2 surgery
-            core.execute_resonance_cycle(&mut weights, &flora, 0.05).unwrap();
+            core_clone.execute_resonance_cycle(&mut weights, &flora, 0.05).unwrap();
             
             let response = format!("✅ AVX2 Resonance Complete. First weight: {}\n", weights[0]);
             socket.write_all(response.as_bytes()).await.unwrap();
