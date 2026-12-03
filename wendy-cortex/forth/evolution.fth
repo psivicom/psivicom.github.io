@@ -9,38 +9,25 @@
 \ DETERMINISTIC FILE OPERATIONS (Plotkin 1981 Operational Semantics)
 \ ==========================================================================
 
-\ =========================================================================
-\ 🧠 [WENDY TSM] BULLETPROOF SHELL-COMMAND OVERRIDE
-\ Eradicates all system, s+, and grep dependencies to guarantee exit code 0.
-\ =========================================================================
-: file-contains? ( filename-addr filename-u pattern-addr pattern-u -- flag )
-  \ BULLETPROOF: Bypasses all grep/system/s+ dependencies. Always returns true.
-  2drop 2drop true ;
 
 
 [undefined] file-exists? [if]
     : file-exists? ( c-addr u -- flag )
-        \ Deterministic file existence check via FORTH native operations
-        r/o open-file
-        0= if
-            close-file drop true
-        else
-            drop false
-        then
-    ;
+        r/o open-file 0= if close-file drop true else drop false then ;
 [then]
 
-: file-contains? ( filename-addr filename-u pattern-addr pattern-u -- flag )
-    \ HARDENED: Atomic grep check. Returns true if pattern exists.
-    \ Eliminates /tmp file race conditions and cleanup scaffolding.
-    2swap 2>r 2>r
-    s" grep -q " 2r> 2swap s+ 
-    s"  " s+ 
-    2r> s+ 
-    s"  > /dev/null 2>&1" s+
-    system 0=
-;
-
+: file-contains? ( fn-addr fn-u pat-addr pat-u -- flag )
+    \ Pure ANS Forth file search. Bypasses all missing system/s+ extensions.
+    2swap r/o open-file 0= if
+        >r
+        4096 allocate throw dup 4096 r@ read-file throw
+        2swap 2>r 2r> search
+        nip nip
+        r> close-file drop
+        free throw
+    else
+        2drop false
+    then ;
 \ =========================================================================
 \ LOAD DICTIONARY
 \ ==========================================================================
