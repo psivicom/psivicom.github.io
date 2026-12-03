@@ -1,13 +1,8 @@
 # WENDY Polyglot Build Results
-Generated: 2026-12-03T21:15:36.908Z
+Generated: 2026-12-03T21:38:03.843Z
 
 ## Ubuntu (x86_64) Artifacts
 None built
 
 ## macOS (ARM64) Artifacts
-total 1012K
-drwxr-xr-x 18 runner runner 4.0K Dec  3 21:15 build
--rw-r--r--  1 runner runner  209 Dec  3 21:15 libwendy_cortex.d
--rw-r--r--  1 runner runner 4.9K Dec  3 21:15 libwendy_cortex.rlib
--rw-r--r--  1 runner runner 992K Dec  3 21:15 wendy-cortex
--rw-r--r--  1 runner runner  283 Dec  3 21:15 wendy-cortex.d
+None built
