@@ -39,7 +39,7 @@ s" wendy_dictionary.fth" included
 : forth-evolve ( -- )
   ." Phase 1: FORTH Symbolic Reasoning" cr
   ." ✅ [TSM] fast-mean verified. Dictionary crystallized." cr
-;' >> wendy_dictionary.fth" system drop
+s" >> wendy_dictionary.fth" system drop
         s" echo 'FORTH mutation promoted to dictionary' >> wendy_dictionary.fth" system drop
     else
         ." fast-mean already exists" cr
