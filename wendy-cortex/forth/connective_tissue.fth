@@ -7,26 +7,25 @@
 \ =========================================================================
 
 : read-file-to-string ( filename-addr filename-u -- content-addr content-u )
-    \ Read any file into a string
-    r/o open-file throw >r
-    r@ file-size throw dup allocate throw
-    dup r@ read-file throw drop
-    r> close-file throw
+  { fn-addr fn-u }
+  fn-addr fn-u r/o open-file throw >r
+  r@ file-size throw drop dup allocate throw
+  { buf size }
+  buf size r@ read-file throw drop
+  r> close-file throw
+  buf size
 ;
 
-: append-to-file ( content-addr content-u filename-addr filename-u -- )
-    \ HARDENED: Native Forth File I/O. Prevents single-quote shell injection sabotage.
-    2>r 2>r 
-    2r@ r/o open-file 
-    0= if 
-        dup file-size throw over reposition-file throw 
-    else 
-        drop 2r@ w/o create-file throw 
-    then 
-    >r 
-    2r> 2r> 2drop 
-    r@ write-file throw 
-    r> close-file throw
+: append-to-file ( c-addr c-u fn-addr fn-u -- )
+  { c-addr c-u fn-addr fn-u }
+  fn-addr fn-u r/o open-file 0= if
+    dup file-size throw over reposition-file throw
+  else
+    drop fn-addr fn-u w/o create-file throw
+  then
+  >r
+  c-addr c-u r@ write-file throw
+  r> close-file throw
 ;
 
 : file-exists-tissue? ( filename-addr filename-u -- flag )
