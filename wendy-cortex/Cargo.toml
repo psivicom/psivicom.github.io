@@ -1,12 +1,9 @@
-[package]
-name = "wendy-cortex"
-version = "0.4.0"
-edition = "2021"
-
 [dependencies]
-tokio = { version = "1", features = ["full"] }
-anyhow = "1"
+# ... existing dependencies ...
+libc = "0.2"           # For Unix mlock (VRAM Bypass)
+thiserror = "1.0"      # Zero-cost error propagation
+log = "0.4"            # Standard logging interface
+chrono = "0.4"         # Zulu timestamp generation
 
-[[bin]]
-name = "wendy-cortex"
-path = "src/main.rs"
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = ["Win32_System_Memory"] } # For VirtualLock
