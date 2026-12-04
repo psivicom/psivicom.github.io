@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Appends the fast-mean word to the dictionary file
 
-DICT_FILE="wendy_dictionary.fth"
+DICT_FILE="../forth/wendy_dictionary.fth"
 
 cat >> "$DICT_FILE" << 'PROMOTE_EOF'
 
