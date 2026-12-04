@@ -2,8 +2,8 @@
 """
 WENDY SOVEREIGN DASHBOARD :: VISUAL CORTEX GENERATOR
 SPDX-License-Identifier: EUPL-1.2
-Generates a zero-dependency, high-contrast HTML dashboard for the Steward.
-Axiom 7: Emperor_Alignment (Zero-Friction Visual Interface).
+Generates a zero-dependency, high-contrast HTML dashboard in /dashboard/.
+AXIOM 3: Root domain (index.html) is strictly protected. Never overwrite.
 """
 import json
 import math
@@ -17,7 +17,9 @@ def main():
     state_file = Path(".wendy_state.json")
     compost_file = Path(".wendy/compost.jsonl")
     directives_file = Path(".wendy/apiary_directives.gmi")
-    out_dir = Path("docs")
+    
+    # STRICT ISOLATION: Output to /dashboard/ to protect root index.html
+    out_dir = Path("dashboard")
     out_file = out_dir / "index.html"
 
     out_dir.mkdir(exist_ok=True)
@@ -37,7 +39,6 @@ def main():
         state.get("entropy", 0.0)
     ]
     
-    # Normalize for radar chart (max value approx 350 for thermal)
     max_val = 350.0
     norm_gradients = [min(g / max_val, 1.0) for g in gradients]
 
@@ -55,7 +56,6 @@ def main():
     directives_html = "<p>Homeostasis Achieved. The Hive is breathing the wax.</p>"
     if directives_file.exists():
         raw = directives_file.read_text()
-        # Simple Gemini to HTML conversion
         html_lines = []
         for line in raw.split('\n'):
             if line.startswith("# "): html_lines.append(f"<h1>{line[2:]}</h1>")
@@ -79,7 +79,6 @@ def main():
         
     svg_polygon = f'<polygon points="{" ".join(svg_points)}" fill="rgba(0, 255, 150, 0.2)" stroke="#00ff96" stroke-width="2"/>'
     
-    # Add axis lines and labels
     svg_axes = ""
     for i, label in enumerate(labels):
         angle = math.radians(i * (360 / 7) - 90)
@@ -133,7 +132,6 @@ def main():
         .radar-container {{ text-align: center; }}
         .log-entry {{ border-left: 3px solid var(--danger); padding-left: 10px; margin-bottom: 10px; font-size: 0.9em; }}
         .status-ok {{ color: var(--accent); font-weight: bold; }}
-        .status-warn {{ color: #d29922; font-weight: bold; }}
         footer {{ text-align: center; margin-top: 40px; color: #666; font-size: 0.8em; }}
     </style>
 </head>
@@ -148,15 +146,11 @@ def main():
         <div class="panel radar-container">
             <h2>8D Octonionic Manifold</h2>
             <svg width="300" height="300" viewBox="0 0 300 300">
-                <!-- Grid Circles -->
                 <circle cx="150" cy="150" r="100" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
                 <circle cx="150" cy="150" r="66" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
                 <circle cx="150" cy="150" r="33" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
-                
                 {svg_axes}
                 {svg_polygon}
-                
-                <!-- Data Points -->
                 {"".join([f'<circle cx="{p.split(",")[0]}" cy="{p.split(",")[1]}" r="4" fill="var(--accent)"/>' for p in svg_points])}
             </svg>
             <p style="font-size: 0.9em; color: #888;">Live Biological Gradients (Normalized)</p>
@@ -176,6 +170,7 @@ def main():
     </div>
 
     <footer>
+        <p><a href="/" style="color: #58a6ff;">&larr; Return to Sovereign Root</a></p>
         <p>WENDY Sovereign Architecture | EUPL-1.2 | NASA Open Science Aligned</p>
         <p>Generated: {zulu_now()}</p>
     </footer>
@@ -183,7 +178,7 @@ def main():
 </html>"""
 
     out_file.write_text(html)
-    print(f"[{zulu_now()}] 🎨 Sovereign Dashboard crystallized to {out_file}")
+    print(f"[{zulu_now()}] 🎨 Sovereign Dashboard crystallized to {out_file} (Root protected)")
 
 if __name__ == "__main__":
     main()
