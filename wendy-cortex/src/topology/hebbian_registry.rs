@@ -1,4 +1,3 @@
-pub mod hebbian_registry;
 //! # WENDY Lock-Free Hebbian Edge Registry (LF-HER)
 //! 
 //! ## Epistemic Axioms (Gemini Symbolic Math)
