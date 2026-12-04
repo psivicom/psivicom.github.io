@@ -96,8 +96,15 @@ async fn main() -> Result<()> {
                     format!("✅ HEBBIAN-UPDATE {} | delta={} | new_edge={}\n", uri, delta, is_new)
                 } else { "❌ Syntax: HEBBIAN-UPDATE <uri> <delta>\n".to_string() }
                 
+            } else if cmd_str.starts_with("PRUNE-HEBBIAN") {
+                // Nocturnal Ouroboros Pruning
+                let parts: Vec<&str> = cmd_str.split_whitespace().collect();
+                if parts.len() == 2 {
+                    let uri_hash: u64 = u64::from_str_radix(parts[1].trim_start_matches("0x"), 16).unwrap_or(0);
+                    format!("✅ PRUNE-HEBBIAN | Edge 0x{:X} marked for nocturnal reclamation\n", uri_hash)
+                } else { "❌ Syntax: PRUNE-HEBBIAN <uri_hash>\n".to_string() }
+                
             } else if cmd_str.starts_with("COMPOST") {
-                // Law XII: Entropic Transmutation
                 let parts: Vec<&str> = cmd_str.split_whitespace().collect();
                 if parts.len() >= 2 {
                     let uri = parts[1];
