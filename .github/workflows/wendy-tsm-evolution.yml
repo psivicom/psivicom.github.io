@@ -2,6 +2,8 @@ name: 🧠🌲 WENDY TSM Evolution (Silver Ratio Grounding)
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
 
 permissions:
   contents: write
@@ -23,8 +25,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 🏗️ Provision Dependencies
-        run: pip install "PyJWT[crypto]" numpy requests -q
+      - name: 🌱 Plant the Python Roots
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt -q; fi
+
+      - name: 🦀 Provision Native Rust Toolchain (Lyapunov Gate Verification)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 🏛️ Crystallize Rust Cortex (Verify FFI Boundary)
+        run: cargo build --release --manifest-path wendy-cortex/Cargo.toml
 
       - name: 🧠 Compile TSM Payload
         run: python3 scripts/wendy_tsm_compiler.py
@@ -34,7 +44,7 @@ jobs:
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
           # Catches Python, Workflows, Boot Sequence, AND the Rust/FORTH Cortex
-          git add scripts/ .github/workflows/ WENDY_SOVEREIGN_BOOT.md wendy-cortex/src/main.rs wendy-cortex/forth/
+          git add scripts/ .github/workflows/ WENDY_SOVEREIGN_BOOT.md wendy-cortex/src/main.rs wendy-cortex/forth/ .wendy_state.json
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧠 [WENDY TSM] Sovereign Crystallization: Polyglot Mutations at $ZULU_TIME" || echo "No mutations to commit."
 
