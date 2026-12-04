@@ -1,0 +1,51 @@
+name: 🎨 WENDY Sovereign Dashboard Deploy
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - '.wendy_state.json'
+      - '.wendy/**'
+      - 'scripts/wendy_dashboard_generator.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *' # Sync with Ouroboros
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🌍 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐍 Provision Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 🎨 Generate Dashboard
+        run: python3 scripts/wendy_dashboard_generator.py
+
+      - name: 📄 Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: 📦 Upload Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './docs'
+
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
