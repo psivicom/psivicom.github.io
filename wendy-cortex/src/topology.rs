@@ -1,3 +1,5 @@
+pub mod hebbian_registry;
+
 use std::collections::HashMap;
 use tracing::info;
 
