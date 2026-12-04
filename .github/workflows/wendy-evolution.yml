@@ -35,6 +35,11 @@ jobs:
       - name: 🧬 Generate FORTH Gradients (Python-to-FORTH Bridge)
         run: python3 scripts/generate_forth_gradients.py
 
+      - name: 🔗 Execute Homoiconic IPC Wire
+        run: |
+          chmod +x scripts/wendy_ipc_wire.py
+          python3 scripts/wendy_ipc_wire.py
+
       - name: 🦀 Provision Native Rust Toolchain
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
