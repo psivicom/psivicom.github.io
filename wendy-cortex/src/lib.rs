@@ -6,6 +6,16 @@
 /// Exposes the Octonionic cognitive manifold to the Orchestrator and FFI boundary.
 pub mod tsm_octonion_manifold;
 
+/// The llm.asm Qwen Substrate (CPU-Native SIMD & mlock)
+pub mod tsm_qwen_inference;
+
+/// Lock-Free Fractal Tail-to-Head Ring Buffer
+pub mod tsm_kv_cache;
+
+// Re-export for the FORTH dictionary, Python Bridge, and Orchestrator
+pub use tsm_kv_cache::TsmKvCache;
+pub use tsm_qwen_inference::{pin_qwen_to_cache, qwen_rope_simd_avx2, BlockQ4K};
+
 /// Calculates the sample variance of a massive telemetry stream (e.g., SAR backscatter)
 /// using Welford's Online Algorithm to prevent catastrophic floating-point cancellation.
 /// 
