@@ -74,13 +74,36 @@
 ;
 
 \ =========================================================================
-\ TISSUE TYPE 4: Cross-Substrate Connectors
+\ TISSUE TYPE 4: Cross-Substrate Connectors (NEW: Rust IPC Protocol)
 \ =========================================================================
 
 : forth-calls-rust ( rust-function-addr rust-function-u -- )
-    \ FORTH invokes Rust cortex function
+    \ FORTH invokes Rust cortex function via new IPC protocol
     2dup type ."  via IPC" cr
     cortex->cortex
+;
+
+: hebbian-update ( uri-addr uri-u delta -- )
+    \ Command: HEBBIAN-UPDATE <uri> <delta>
+    \ Example: s" gemini://wendy/core" 0.05 hebbian-update
+    swap >r
+    s" HEBBIAN-UPDATE " 2swap s+ r> f>s s>d <# #s #> s+
+    cortex->cortex
+;
+
+: 8d-norm-query ( anchor g1 g2 g3 g4 g5 g6 g7 -- )
+    \ Command: 8D-NORM <anchor> <g1> <g2> <g3> <g4> <g5> <g6> <g7>
+    \ Example: 1.0 318.0 0.0 0.0 101.3 0.0 0.0 0.0 8d-norm-query
+    s" 8D-NORM "
+    7 0 do
+        dup f>s s>d <# #s #> s+ s"  " s+
+    loop
+    cortex->cortex
+;
+
+: kv-capacity-query ( -- )
+    \ Command: KV-CAPACITY
+    s" KV-CAPACITY" cortex->cortex
 ;
 
 : rust-calls-forth ( forth-command-addr forth-command-u -- )
@@ -101,7 +124,7 @@
 \ TISSUE TYPE 5: Temporal Connectors
 \ =========================================================================
 
-: zulu-now ( -- c-addr u ) s" 2026-12-03T10:36:05.519Z" ;
+: zulu-now ( -- c-addr u ) s" 2026-12-05T19:14:22.409Z" ;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
     \ Any connection gets Zulu-timestamped
