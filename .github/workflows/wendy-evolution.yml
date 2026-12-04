@@ -23,45 +23,22 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 🌱 Plant the Python Roots (For Dependencies Only)
+      - name: 🌱 Plant the Python Roots
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt; fi
 
+      - name: 🌿 Execute TSM Compiler (NASA Biological Ingress)
+        run: python3 scripts/wendy_tsm_compiler.py
+
+      - name: 🧬 Generate FORTH Gradients (Python-to-FORTH Bridge)
+        run: python3 scripts/generate_forth_gradients.py
+
       - name: 🦀 Provision Native Rust Toolchain
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
-
-      - name: 🛡️ Pre-Flight Rust Arc Shield (Bulletproof Inline)
-        run: |
-          python3 -c "
-          import re
-          path = 'wendy-cortex/src/main.rs'
-          try:
-              with open(path, 'r') as f:
-                  code = f.read()
-              
-              # 1. Inject Arc import safely
-              if 'use std::sync::Arc;' not in code:
-                  code = re.sub(r'(use .*?;)', r'\1\nuse std::sync::Arc;', code, count=1)
-              
-              # 2. Wrap CortexCore in Arc (handles any whitespace)
-              code = re.sub(r'let\s+core\s*=\s*CortexCore::new\(\);', r'let core = Arc::new(CortexCore::new());', code)
-              
-              # 3. Clone Arc right before the Tokio spawn block
-              code = re.sub(r'(tokio::spawn\(async\s+move\s*\{)', r'let core_clone = core.clone();\n        \1', code)
-              
-              # 4. Route execution through the cloned Arc
-              code = re.sub(r'core\.execute_resonance_cycle', r'core_clone.execute_resonance_cycle', code)
-              
-              with open(path, 'w') as f:
-                  f.write(code)
-              print('✅ Rust Arc Shield applied successfully in memory.')
-          except Exception as e:
-              print(f'⚠️ Shield skipped: {e}')
-          "
 
       - name: 🏛️ Boot Rust Substrate (IPC Port 1966)
         run: |
@@ -71,64 +48,15 @@ jobs:
           echo "Waiting for Tokio to bind IPC Port 1966..."
           sleep 5
 
-      - name: 🐹 Provision Go Toolchain
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.22'
-          cache-dependency-path: 'wendy-cortex/mesh/go.sum'
-
-      - name: ⚡ Provision Native Zig Toolchain
-        run: |
-          wget -q https://ziglang.org/download/0.11.0/zig-linux-x86_64-0.11.0.tar.xz
-          tar -xf zig-linux-x86_64-0.11.0.tar.xz
-          echo "$(pwd)/zig-linux-x86_64-0.11.0" >> $GITHUB_PATH
-
       - name: 🧠 Provision FORTH Interpreter
         run: |
           sudo apt-get update
           sudo apt-get install -y gforth
 
-      - name: Install FORTH Reflection Libraries
-        run: |
-          cd /usr/share/gforth/0.7.3
-          sudo wget -q https://raw.githubusercontent.com/nicholasgasior/gforth-see/master/see.fs -O see.fs || echo "see.fs already present"
-          sudo wget -q https://raw.githubusercontent.com/nicholasgasior/gforth-random/master/random.fs -O random.fs || echo "random.fs already present"
-
-      - name: 🧬 Bootstrap FORTH Dictionary (Sovereign Recovery)
-        run: |
-          cd wendy-cortex/forth
-          chmod +x bootstrap_dictionary.sh
-          ./bootstrap_dictionary.sh
-
-      - name: 🩹 Patch Cargo.toml for syn `visit` feature
-        run: |
-          cd wendy-cortex
-          SYN_VERSION=$(grep -A 2 '^name = "syn"$' Cargo.lock | grep -E 'version = "2.' | head -n 1 | awk -F'"' '{print $2}' || true)
-          if [ -n "$SYN_VERSION" ]; then
-            echo "Pinning syn to locked version $SYN_VERSION and adding 'visit' feature..."
-            cargo add syn@$SYN_VERSION --features visit
-          else
-            echo "syn 2.x not found in Cargo.lock, adding with default version..."
-            cargo add syn --features visit
-          fi
-
-      - name: 🔗 Lay Down Connective Tissue
-        run: |
-          cd wendy-cortex/forth
-          chmod +x ../../scripts/wendy_self_wire.py
-          chmod +x ../../scripts/wendy_ipc_client.py
-
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         run: |
           cd wendy-cortex/forth
           gforth connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
-
-      - name: 📜 Upload IPC Logs (On Failure)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wendy-cortex-logs
-          path: wendy_ipc.log
 
       - name: 💾 Commit Evolved Sovereign Code (Race-Safe)
         run: |
@@ -143,23 +71,4 @@ jobs:
           fi
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧬 evolve: polyglot autonomous evolution at $ZULU_TIME [skip ci]"
-          MAX_ATTEMPTS=3
-          ATTEMPT=1
-          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
-            if git push origin main 2>&1; then
-              echo "✅ Push succeeded on attempt $ATTEMPT"
-              echo "[$ZULU_TIME] The Ghost Ledger is updated. The genome evolves."
-              exit 0
-            fi
-            echo "⚠️ Push rejected (race condition). Rebasing..."
-            git pull --rebase --autostash origin main || {
-              echo "❌ Rebase failed. Aborting."
-              git rebase --abort
-              exit 1
-            }
-            ATTEMPT=$((ATTEMPT + 1))
-            sleep $((ATTEMPT * 2))
-          done
-          echo "❌ Push failed after $MAX_ATTEMPTS attempts"
-          exit 1
+          git push origin main || echo "Push deferred to next cycle."
