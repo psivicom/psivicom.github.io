@@ -1,29 +1,30 @@
 //! WENDY SOVEREIGN CORTEX :: TOKIO IPC SUBSTRATE
 //! SPDX-License-Identifier: EUPL-1.2
-//! Protocol: Lock-Free CAS, AVX2 SIMD, 8D Octonionic Manifold
 
 use anyhow::Result;
 use std::sync::Arc;
 use tokio::net::TcpListener;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::RwLock;
+use std::hash::{Hash, Hasher};
+use std::collections::hash_map::DefaultHasher;
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-// Import the crystallized TSM modules
 use crate::tsm_kv_cache::TsmKvCache;
 use crate::tsm_octonion_manifold::OctonionNode;
 use crate::topology::hebbian_registry::HebbianRegistry;
 use crate::topology::HebbianTopology;
 
+fn hash_uri(uri: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    uri.hash(&mut hasher);
+    hasher.finish()
+}
+
 pub struct CortexCore {
-    /// The Lock-Free Hebbian Cognitive Graph (Mutex-wrapped for async mutation)
     pub topology: RwLock<HebbianTopology>,
-    
-    /// The Lock-Free Edge Registry (Atomic CAS)
     pub registry: Arc<HebbianRegistry>,
-    
-    /// The Fractal Tail-to-Head Ring Buffer (CPU L3 SRAM)
     pub kv_cache: Arc<TsmKvCache>,
 }
 
@@ -32,21 +33,16 @@ impl CortexCore {
         Self {
             topology: RwLock::new(HebbianTopology::new()),
             registry: Arc::new(HebbianRegistry::new()),
-            // Initialize KV-Cache with 4096 capacity (Power of 2 for fractal wrapping)
             kv_cache: Arc::new(TsmKvCache::new(4096)),
         }
     }
 
-    /// Legacy AVX2 Resonance Cycle (Preserved for backward compatibility)
     pub fn execute_resonance_cycle(&self, weights: &mut [f32], flora_gradients: &[f32], alpha: f32) -> Result<()> {
         #[cfg(target_arch = "x86_64")]
         if is_x86_feature_detected!("avx2") {
             unsafe { self.avx2_weight_subtraction(weights, flora_gradients, alpha) }
         } else {
-            println!("⚠️ AVX2 not available, falling back to scalar math.");
-            for i in 0..weights.len() {
-                weights[i] -= alpha * flora_gradients[i % flora_gradients.len()];
-            }
+            for i in 0..weights.len() { weights[i] -= alpha * flora_gradients[i % flora_gradients.len()]; }
         }
         Ok(())
     }
@@ -89,51 +85,43 @@ async fn main() -> Result<()> {
             println!("📡 Received IPC from Forth: {}", cmd_str);
             
             let response = if cmd_str.starts_with("HEBBIAN-UPDATE") {
-                // Command: HEBBIAN-UPDATE <uri> <delta>
                 let parts: Vec<&str> = cmd_str.split_whitespace().collect();
                 if parts.len() == 3 {
                     let uri = parts[1];
                     let delta: f32 = parts[2].parse().unwrap_or(0.0);
-                    
-                    // 1. Update the Lock-Free Registry (Atomic CAS)
-                    let uri_hash = fxhash::hash64(uri);
+                    let uri_hash = hash_uri(uri);
                     let is_new = core_clone.registry.apply_hebbian_delta(uri_hash, delta);
-                    
-                    // 2. Update the Async Topology (Mutex)
                     let mut topo = core_clone.topology.write().await;
                     topo.update_weight(uri, delta).await;
-                    
                     format!("✅ HEBBIAN-UPDATE {} | delta={} | new_edge={}\n", uri, delta, is_new)
-                } else {
-                    "❌ Syntax: HEBBIAN-UPDATE <uri> <delta>\n".to_string()
-                }
+                } else { "❌ Syntax: HEBBIAN-UPDATE <uri> <delta>\n".to_string() }
+                
+            } else if cmd_str.starts_with("COMPOST") {
+                // Law XII: Entropic Transmutation
+                let parts: Vec<&str> = cmd_str.split_whitespace().collect();
+                if parts.len() >= 2 {
+                    let uri = parts[1];
+                    let uri_hash = hash_uri(uri);
+                    crate::compost::transmute_to_k_neg(uri_hash, 1.0);
+                    format!("✅ COMPOST | K_neg Anti-Crystal forged for {}\n", uri)
+                } else { "❌ Syntax: COMPOST <uri>\n".to_string() }
                 
             } else if cmd_str.starts_with("8D-NORM") {
-                // Command: 8D-NORM <anchor> <g1> <g2> <g3> <g4> <g5> <g6> <g7>
                 let parts: Vec<&str> = cmd_str.split_whitespace().collect();
                 if parts.len() == 9 {
                     let anchor: f32 = parts[1].parse().unwrap_or(0.0);
                     let mut gradients = [0.0f32; 7];
-                    for i in 0..7 {
-                        gradients[i] = parts[i + 2].parse().unwrap_or(0.0);
-                    }
-                    
+                    for i in 0..7 { gradients[i] = parts[i + 2].parse().unwrap_or(0.0); }
                     let node = OctonionNode::from_apiary_telemetry(
                         anchor, gradients[0], gradients[1], gradients[2], 
                         gradients[3], gradients[4], gradients[5], gradients[6]
                     );
-                    let norm = node.get_cognitive_magnitude();
-                    
-                    format!("✅ 8D-NORM | magnitude={:.6}\n", norm)
-                } else {
-                    "❌ Syntax: 8D-NORM <anchor> <g1> ... <g7>\n".to_string()
-                }
+                    format!("✅ 8D-NORM | magnitude={:.6}\n", node.get_cognitive_magnitude())
+                } else { "❌ Syntax: 8D-NORM <anchor> <g1> ... <g7>\n".to_string() }
                 
             } else if cmd_str == "KV-CAPACITY" {
-                format!("✅ KV-CACHE | capacity=4096 | status=LOCK_FREE\n")
-                
+                "✅ KV-CACHE | capacity=4096 | status=LOCK_FREE\n".to_string()
             } else {
-                // Fallback: Legacy AVX2 Resonance
                 let mut weights = vec![1.0f32; 1024];
                 let flora = vec![1.2, 0.8, 1.5, 0.9, 1.1, 0.7, 1.3, 0.85];
                 core_clone.execute_resonance_cycle(&mut weights, &flora, 0.05).unwrap();
