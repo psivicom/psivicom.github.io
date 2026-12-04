@@ -2,7 +2,7 @@
 # WENDY FORTH Dictionary Bootstrap (Sovereign Recovery)
 # SPDX-License-Identifier: EUPL-1.2
 
-DICT_FILE="wendy_dictionary.fth"
+DICT_FILE="../forth/wendy_dictionary.fth"
 
 if [ -f "$DICT_FILE" ]; then
     echo "✅ FORTH dictionary already exists. Skipping bootstrap."
