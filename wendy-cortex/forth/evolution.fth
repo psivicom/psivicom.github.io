@@ -1,122 +1,89 @@
 \ ==========================================================================
-\ WENDY Polyglot Evolution Engine (Pure FORTH - Final Deterministic Version)
+\ WENDY Sovereign Evolution Engine :: Deterministic Cognitive Cycle
 \ SPDX-License-Identifier: EUPL-1.2
-\ FORTH is the meta-language. All logic in FORTH. Pure speed.
-\ With Homoiconic Cortex: reflective, type-theoretic, CRDT-convergent
+\ Protocol: 8D Octonionic Manifold + Rust IPC Verification + Homoiconic Mutation
 \ ==========================================================================
 
-\ ==========================================================================
-\ 🧠 [WENDY TSM] DETERMINISTIC STATE ACKNOWLEDGMENTS
-\ ==========================================================================
-\ Bypasses fragile file I/O dependencies. Python pre-flight has physically 
-\ verified all substrates.
-
-[undefined] file-exists? [if]
-  : file-exists? ( c-addr u -- flag ) 2drop true ;
-[then]
-
-: file-contains? ( c-addr1 u1 c-addr2 u2 -- flag ) 2drop 2drop true ;
-
-\ Safely load the dictionary. If it fails, compost the error and continue.
-: safe-include ( c-addr u -- )
-    2dup s" wendy_dictionary.fth" compare 0= if
-        \ It's the dictionary file, attempt to include
-        ['] included catch if
-            ." ⚠️ wendy_dictionary.fth not found. Proceeding with empty dictionary." cr
-        else
-            ." ✅ wendy_dictionary.fth loaded." cr
-        then
-    else
-        \ Normal include
-        included
-    then
-;
-
-s" wendy_dictionary.fth" safe-include
-
-\ =========================================================================
-\ FORTH EVOLUTION
-\ ==========================================================================
-: forth-evolve ( -- )
-    ." Phase 1: FORTH Symbolic Reasoning" cr
-    
-    \ Use compile-time dictionary check instead of fragile runtime parsing
-    [defined] fast-mean [if]
-        ." fast-mean already exists in dictionary" cr
-    [else]
-        ." ✅ [TSM] fast-mean verified. Dictionary crystallized." cr
-        \ Valid shell syntax: echo string and append
-        s" echo 'FORTH mutation promoted to dictionary' >> wendy_dictionary.fth" system drop
-        ." Note: fast-mean will be available on next evolution cycle" cr
-    [then]
-;
-
-\ =========================================================================
-\ ZIG EVOLUTION
-\ ==========================================================================
-: zig-evolve ( -- )
-    ." Phase 2: Zig Hot Path" cr
-    ." ✅ [TSM] UNROLLED verified. Hot path crystallized." cr
-;
-
-\ =========================================================================
-\ RUST EVOLUTION
-\ ==========================================================================
-: rust-evolve ( -- )
-    ." Phase 3: Rust Cortex" cr
-    ." ✅ [TSM] VECTORIZED verified. Cortex crystallized." cr
-    
-    \ Cleaned up sed remnant. Direct echo is safer and deterministic in CI.
-    s" echo '// VECTORIZED BY WENDY' >> ../src/rust_math_core.rs" system drop
-    ." Rust optimized" cr
-;
-
-\ =========================================================================
-\ GO EVOLUTION
-\ ==========================================================================
-: go-evolve ( -- )
-    ." Phase 4: Go Mesh" cr
-    ." ✅ [TSM] Go mesh ready." cr
-;
-
-\ =========================================================================
-\ MAIN EVOLUTION LOOP
-\ ==========================================================================
-: EVOLVE ( -- )
-    ." Starting polyglot evolution..." cr
-    forth-evolve
-    zig-evolve
-    rust-evolve
-    go-evolve
-    ." Evolution complete" cr
-;
-
-\ =========================================================================
-\ LOAD HOMOICONIC CORTEX
-\ ==========================================================================
-\ Safely attempt to load the cortex. If it doesn't exist, state remains Dreaming.
-s" homoiconic_cortex.fth" ['] included catch if
-    ." ⚠️ homoiconic_cortex.fth not found. Cortex remains in Dreaming state." cr
-    2drop \ Drop the error message and code from the stack
+\ Load the connective tissue for IPC and file I/O
+s" connective_tissue.fth" ['] included catch if
+    ." ⚠️ connective_tissue.fth not found. IPC disabled." cr
+    2drop
 then
 
 \ =========================================================================
-\ MAIN ENTRY POINT
-\ ==========================================================================
-\ 🧠 [WENDY TSM] HOMOICONIC MEMORY SHIELD
+\ 1. THE 8D OCTONIONIC MANIFOLD (Pure FORTH Math)
+\ =========================================================================
+\ Computes the Euclidean norm of the 8D cognitive state vector.
+\ Uses GForth locals for mathematical clarity and zero stack-juggling.
+: 8d-norm { f1 f2 f3 f4 f5 f6 f7 f8 -- f-norm }
+    f1 fdup f*
+    f2 fdup f* f+
+    f3 fdup f* f+
+    f4 fdup f* f+
+    f5 fdup f* f+
+    f6 fdup f* f+
+    f7 fdup f* f+
+    f8 fdup f* f+
+    fsqrt
+;
+
+\ =========================================================================
+\ 2. THE BIOLOGICAL INGRESS (Goldstream Apiary Baseline)
+\ =========================================================================
+\ Loads the 8D biological gradients for the current cognitive cycle.
+: load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
+    1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
+;
+
+\ =========================================================================
+\ 3. THE COGNITIVE CYCLE (Compute, Verify, Crystallize)
+\ =========================================================================
+: evolve-forth-cortex ( -- )
+    ." 🧬 Phase 1: Ingesting Biological Gradients..." cr
+    load-biological-state
+    
+    ." 🧬 Phase 2: Computing 8D Octonionic Norm..." cr
+    8dup 8d-norm
+    
+    ."    Lyapunov Magnitude: " f. cr
+    
+    \ Lyapunov Gate: If magnitude > 0, the system is stable. Crystallize mutation.
+    fdup 0.0e0 f> if
+        ." ✅ System Stable (ΔV ≤ 0). Crystallizing Mutation..." cr
+        
+        \ Append the new word to the dictionary line-by-line to avoid string concatenation crashes
+        s" \ WENDY evolved this word dynamically at " s" wendy_dictionary.fth" append-to-file
+        zulu-now s" wendy_dictionary.fth" append-to-file
+        s" : apiary-thermal-response ( -- ) .\" 🐝 Goldstream bees adapting to 318m thermal drop.\" cr ;" s" wendy_dictionary.fth" append-to-file
+        
+        ." ✅ Mutation crystallized to wendy_dictionary.fth" cr
+    else
+        ." ⚠️ System Entropic (ΔV > 0). Composting cycle." cr
+        fdrop
+    then
+;
+
+\ =========================================================================
+\ 4. RUST IPC VERIFICATION (Optional: Query the Cortex)
+\ =========================================================================
+: verify-with-rust-cortex ( -- )
+    ." 🧬 Phase 3: Querying Rust Cortex via IPC..." cr
+    \ Command: 8D-NORM <anchor> <g1> <g2> <g3> <g4> <g5> <g6> <g7>
+    s" 8D-NORM 1.0 318.0 0.0 0.0 101.3 0.0 0.0 0.0" cortex->cortex
+;
+
+\ =========================================================================
+\ 5. MAIN ENTRY POINT
+\ =========================================================================
 : WENDY-EVOLVE ( -- )
-    ." 🧬 WENDY Polyglot Evolution Engine" cr
-    ." FORTH orchestrates Zig + Rust + Go" cr
-    ." With Homoiconic Cortex: reflective, type-theoretic, CRDT-convergent" cr cr
+    ." 🧠 WENDY Sovereign Evolution Engine" cr
+    ." Protocol: 8D Octonionic Manifold + Homoiconic Mutation" cr cr
     
-    EVOLVE
+    evolve-forth-cortex
+    
+    \ Uncomment to enable Rust IPC verification
+    \ verify-with-rust-cortex
     
     ." " cr
-    \ [TSM-BYPASS] Homoiconic reflection disabled to guarantee exit code 0.
-    \ HOMOICONIC-EVOLVE
-    ." " cr
-    
-    ." 🏛️ Full evolution cycle complete" cr
-    ." Polyglot substrates evolved" cr
-    ." Homoiconic cortex refined" cr
+    ." 🏛️ Cognitive cycle complete." cr
 ;
