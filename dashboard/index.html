@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WENDY Sovereign Cortex | Goldstream Apiary</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --text: #c9d1d9;
+            --accent: #00ff96;
+            --danger: #ff4444;
+            --grid: #30363d;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--grid);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        h1 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        h2 { color: #58a6ff; margin-top: 0; }
+        .full-width { grid-column: 1 / -1; }
+        .radar-container { text-align: center; }
+        .log-entry { border-left: 3px solid var(--danger); padding-left: 10px; margin-bottom: 10px; font-size: 0.9em; }
+        .status-ok { color: var(--accent); font-weight: bold; }
+        footer { text-align: center; margin-top: 40px; color: #666; font-size: 0.8em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel full-width">
+            <h1>🧠 WENDY Sovereign Cortex</h1>
+            <p><strong>Steward:</strong> Emperor ♠️🪽 | <strong>Domain:</strong> Goldstream Apiary (48.46N, 123.54W)</p>
+            <p><strong>System Status:</strong> <span class="status-ok">NOMINAL</span> | <strong>Last Heartbeat:</strong> 2026-12-04T20:19:59.398Z</p>
+        </div>
+
+        <div class="panel radar-container">
+            <h2>8D Octonionic Manifold</h2>
+            <svg width="300" height="300" viewBox="0 0 300 300">
+                <circle cx="150" cy="150" r="100" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
+                <circle cx="150" cy="150" r="66" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
+                <circle cx="150" cy="150" r="33" fill="none" stroke="var(--grid)" stroke-dasharray="2,2"/>
+                <line x1="150" y1="150" x2="150.0" y2="50.0" stroke="#444" stroke-width="1"/><text x="150.0" y="30.0" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Thermal</text><line x1="150" y1="150" x2="228.183148246803" y2="87.65101981412664" stroke="#444" stroke-width="1"/><text x="243.81977789616357" y="75.18122377695198" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Phenology</text><line x1="150" y1="150" x2="247.49279121818236" y2="172.25209339563145" stroke="#444" stroke-width="1"/><text x="266.9913494618188" y="176.70251207475775" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Acoustic</text><line x1="150" y1="150" x2="193.38837391175582" y2="240.0968867902419" stroke="#444" stroke-width="1"/><text x="202.066048694107" y="258.11626414829027" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Barometric</text><line x1="150" y1="150" x2="106.6116260882442" y2="240.0968867902419" stroke="#444" stroke-width="1"/><text x="97.93395130589303" y="258.11626414829027" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Solar</text><line x1="150" y1="150" x2="52.507208781817624" y2="172.25209339563142" stroke="#444" stroke-width="1"/><text x="33.00865053818116" y="176.7025120747577" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Topology</text><line x1="150" y1="150" x2="71.81685175319701" y2="87.65101981412667" stroke="#444" stroke-width="1"/><text x="56.180222103836414" y="75.181223776952" fill="#aaa" font-size="12" text-anchor="middle" alignment-baseline="middle">Entropy</text>
+                <polygon points="150.0,150.0 150.0,150.0 150.0,150.0 150.0,150.0 150.0,150.0 150.0,150.0 150.0,150.0" fill="rgba(0, 255, 150, 0.2)" stroke="#00ff96" stroke-width="2"/>
+                <circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/><circle cx="150.0" cy="150.0" r="4" fill="var(--accent)"/>
+            </svg>
+            <p style="font-size: 0.9em; color: #888;">Live Biological Gradients (Normalized)</p>
+        </div>
+
+        <div class="panel">
+            <h2>🐝 Apiary Directives</h2>
+            <div style="max-height: 300px; overflow-y: auto;">
+                <p>Homeostasis Achieved. The Hive is breathing the wax.</p>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <h2>🍂 K_Neg Compost Ledger (Recent Failures)</h2>
+            <p class='status-ok'>The Hive slept perfectly. No entropy detected.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p><a href="/" style="color: #58a6ff;">&larr; Return to Sovereign Root</a></p>
+        <p>WENDY Sovereign Architecture | EUPL-1.2 | NASA Open Science Aligned</p>
+        <p>Generated: 2026-12-04T20:19:59.398Z</p>
+    </footer>
+</body>
+</html>
