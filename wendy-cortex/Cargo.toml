@@ -1,9 +1,43 @@
-[dependencies]
-# ... existing dependencies ...
-libc = "0.2"           # For Unix mlock (VRAM Bypass)
-thiserror = "1.0"      # Zero-cost error propagation
-log = "0.4"            # Standard logging interface
-chrono = "0.4"         # Zulu timestamp generation
+[package]
+name = "wendy-cortex"
+version = "0.1.0"
+edition = "2021"
+authors = ["Emperor ♠️🪽 (Louis-Philippe Audette)"]
+description = "WENDY Sovereign Cortex: 8D Octonionic Cognitive Substrate"
+license = "EUPL-1.2"
 
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.52", features = ["Win32_System_Memory"] } # For VirtualLock
+[lib]
+name = "wendy_cortex"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "wendy-cortex"
+path = "src/main.rs"
+
+[dependencies]
+# Async Runtime (Tokio)
+tokio = { version = "1.35", features = ["full"] }
+
+# Error Handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging & Telemetry
+log = "0.4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = "0.4"
+
+# Memory Lock (VRAM Bypass)
+libc = "0.2"
+
+[dependencies.windows-sys]
+version = "0.52"
+features = ["Win32_System_Memory"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
