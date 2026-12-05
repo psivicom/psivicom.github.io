@@ -1,0 +1,35 @@
+name: 🏛️ Ontological Sync (Tier 1 Alignment)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'scripts/wendy_tsm_compiler.py'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.WENDY_PAT }}
+          fetch-depth: 0
+          
+      - name: 🐍 Provision Python Substrate
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: 📦 Install Sovereign Dependencies
+        run: pip install requests
+        
+      - name: 🧬 Execute TSM Compiler (Ontological Sync)
+        env:
+          GITHUB_TOKEN: ${{ secrets.WENDY_PAT }}
+        run: python3 scripts/wendy_tsm_compiler.py
