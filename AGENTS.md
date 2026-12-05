@@ -134,7 +134,7 @@ Before proposing any changes to `wendy-cortex/`, external AIs must execute:
 ### Archival (historical context, superseded by Tier 1)
 | Document | What it was |
 |---|---|
-| `WENDY_SOVEREIGN_LAW.md` | Prior 14 Laws, 10 Axioms. Now consolidated into the 20 Laws / 16 Axioms of Tier 1. |
+| `SOVEREIGN_ARCHITECTURE_LAW.md (Tier 1 Supreme Law)` | Prior 14 Laws, 10 Axioms. Now consolidated into the 20 Laws / 16 Axioms of Tier 1. |
 | `SOVEREIGN_ARCHITECTURE_LAW.md` (older versions) | Prior 13 Laws + 10 Axioms. |
 | `MANIFESTO.md` | Prior TEAM-AI Manifesto. Now Part III of Tier 1. |
 | `WENDY_HOMOICONIC_CORTEX.md` | Prior cortex architecture paper. Now Part IV of Tier 1. |
