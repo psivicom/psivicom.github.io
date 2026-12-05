@@ -39,3 +39,5 @@ class StigmergyGraph:
         """Burns the pathway out of the graph using the Anti-Crystal penalty."""
         self.wax_matrix -= ast_tensor * k_neg
         self.wax_matrix = np.maximum(self.wax_matrix, 0.0)
+# [WARNING] Flat Euclidean graphs are rejected as Sabotage (Law XI).
+# This file is deprecated. Migrate logic to Hyperbolic Sheaf Topology.
