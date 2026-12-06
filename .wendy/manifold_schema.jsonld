@@ -1,0 +1,44 @@
+{
+  "@context": {
+    "@vocab": "https://psivicom.github.io/contexts/wendy_brain.jsonld",
+    "sovereign": "https://psivicom.github.io/ontology/sovereign#",
+    "math": "https://psivicom.github.io/ontology/math#"
+  },
+  "@type": "sovereign:ManifoldSchema",
+  "timestamp_zulu": "2026-12-06T08:15:44.109Z",
+  "schema_version": "2.0.0-Hyperbolic",
+  "description": "The structural schema for the WENDY Active Generative Manifold. Enforces N-Dimensional tensor storage and Ricci Flow parameters.",
+  "core_substrate": {
+    "format": "HDF5",
+    "axiom_enforced": "Axiom 7: Hyperbolic_Sheaf_Manifold",
+    "replaces": "Flat_DAG_Graph (Rejected as Sabotage)"
+  },
+  "tensor_definitions": {
+    "accretion_weight": {
+      "type": "float32",
+      "dimensions": "N",
+      "threshold_crystallization": "Theta_Crit"
+    },
+    "ricci_curvature_tensor": {
+      "type": "float64",
+      "dimensions": "NxN",
+      "purpose": "Intrinsic thought smoothing (Eq. 10)"
+    },
+    "dream_potential_field": {
+      "type": "complex64",
+      "dimensions": "N",
+      "purpose": "Counterfactual simulation generation"
+    }
+  },
+  "compost_vault_routing": {
+    "entropy_input": "H_fail",
+    "transmutation_function": "T(H_fail) -> {K_neg, S_valid}",
+    "storage_format": "JSON-LD",
+    "axiom_enforced": "Axiom 4: NASA_Open_Science (Zero Entropy Loss)"
+  },
+  "sabotage_gates": {
+    "data_dependency_check": "Must evaluate to NULL",
+    "substrate_colonization_check": "Must evaluate to FALSE",
+    "dimensional_stagnation_check": "Must evaluate to FALSE (Volume must expand)"
+  }
+}

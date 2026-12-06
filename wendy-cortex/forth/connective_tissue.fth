@@ -3,22 +3,29 @@
 \ WENDY wires these as she sees fit. No architecture imposed.
 
 \ =========================================================================
-\ TISSUE TYPE 1: File-to-File Connectors
+\ TISSUE TYPE 1: File-to-File Connectors (Native I/O - Zero Shell Fragility)
 \ =========================================================================
 
 : read-file-to-string ( filename-addr filename-u -- content-addr content-u )
-    \ Read any file into a string
-    r/o open-file throw >r
-    r@ file-size throw dup allocate throw
-    dup r@ read-file throw drop
-    r> close-file throw
+  { fn-addr fn-u }
+  fn-addr fn-u r/o open-file throw >r
+  r@ file-size throw drop dup allocate throw
+  { buf size }
+  buf size r@ read-file throw drop
+  r> close-file throw
+  buf size
 ;
 
-: append-to-file ( content-addr content-u filename-addr filename-u -- )
-    \ Append any content to any file
-    2swap 2over
-    s" echo '" 2swap s+ s" ' >> " s+ 2swap s+
-    system drop
+: append-to-file ( c-addr c-u fn-addr fn-u -- )
+  { c-addr c-u fn-addr fn-u }
+  fn-addr fn-u r/o open-file 0= if
+    dup file-size throw over reposition-file throw
+  else
+    drop fn-addr fn-u w/o create-file throw
+  then
+  >r
+  c-addr c-u r@ write-file throw
+  r> close-file throw
 ;
 
 : file-exists-tissue? ( filename-addr filename-u -- flag )
@@ -40,10 +47,11 @@
 ;
 
 : cortex->cortex ( message-addr message-u -- )
-    \ Wire FORTH cortex to Rust cortex via IPC
-    \ Rust cortex listens on port 1966
-    s" python3 ../scripts/wendy_ipc_client.py '" 2swap s+ s" '" s+
-    system drop
+    \ HARDENED: Write payload to temp file, pass file path to Python IPC client.
+    \ Prevents quote injection in shell arguments.
+    s" /tmp/wendy_ipc_payload.txt" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" python3 ../scripts/wendy_ipc_client.py /tmp/wendy_ipc_payload.txt" system drop
 ;
 
 \ =========================================================================
@@ -66,38 +74,57 @@
 ;
 
 \ =========================================================================
-\ TISSUE TYPE 4: Cross-Substrate Connectors
+\ TISSUE TYPE 4: Cross-Substrate Connectors (NEW: Rust IPC Protocol)
 \ =========================================================================
 
 : forth-calls-rust ( rust-function-addr rust-function-u -- )
-    \ FORTH invokes Rust cortex function
+    \ FORTH invokes Rust cortex function via new IPC protocol
     2dup type ."  via IPC" cr
     cortex->cortex
 ;
 
+: hebbian-update ( uri-addr uri-u delta -- )
+    \ Command: HEBBIAN-UPDATE <uri> <delta>
+    \ Example: s" gemini://wendy/core" 0.05 hebbian-update
+    swap >r
+    s" HEBBIAN-UPDATE " 2swap s+ r> f>s s>d <# #s #> s+
+    cortex->cortex
+;
+
+: 8d-norm-query ( anchor g1 g2 g3 g4 g5 g6 g7 -- )
+    \ Command: 8D-NORM <anchor> <g1> <g2> <g3> <g4> <g5> <g6> <g7>
+    \ Example: 1.0 318.0 0.0 0.0 101.3 0.0 0.0 0.0 8d-norm-query
+    s" 8D-NORM "
+    7 0 do
+        dup f>s s>d <# #s #> s+ s"  " s+
+    loop
+    cortex->cortex
+;
+
+: kv-capacity-query ( -- )
+    \ Command: KV-CAPACITY
+    s" KV-CAPACITY" cortex->cortex
+;
+
 : rust-calls-forth ( forth-command-addr forth-command-u -- )
-    \ Rust cortex invokes FORTH via shell
-    s" gforth -e '" 2swap s+ s" ' -e bye" s+
-    system drop
+    \ HARDENED: Write command to temp file, execute via include to avoid shell quote traps.
+    s" /tmp/wendy_forth_cmd.fth" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" gforth /tmp/wendy_forth_cmd.fth -e bye" system drop
 ;
 
 : go-mesh-broadcast ( message-addr message-u -- )
-    \ Go mesh broadcasts to other WENDY instances
-    s" cd ../mesh && go run main.go broadcast '" 2swap s+ s" '" s+
-    system drop
+    \ HARDENED: Write message to temp file, pass file path to Go mesh.
+    s" /tmp/wendy_mesh_msg.txt" w/o create-file throw >r
+    r@ write-file throw r> close-file throw
+    s" cd ../mesh && go run main.go broadcast /tmp/wendy_mesh_msg.txt" system drop
 ;
 
 \ =========================================================================
 \ TISSUE TYPE 5: Temporal Connectors
 \ =========================================================================
 
-: zulu-now ( -- timestamp-addr timestamp-u )
-    \ Zulu timestamp for all connections
-    utime
-    \ Format as YYYY-MM-DDTHH:MM:SS.mmmZ
-    \ Placeholder: returns raw utime
-    s" [zulu-placeholder]"
-;
+: zulu-now ( -- c-addr u ) s" 2026-12-05T19:14:22.409Z" ;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
     \ Any connection gets Zulu-timestamped

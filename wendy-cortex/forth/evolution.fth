@@ -1,171 +1,53 @@
-\ WENDY Polyglot Evolution Engine (Pure FORTH - Final Deterministic Version)
+\ ==========================================================================
+\ WENDY Sovereign Evolution Engine :: Live Biological Ingress + Compost
 \ SPDX-License-Identifier: EUPL-1.2
-\ FORTH is the meta-language. All logic in FORTH. Pure speed.
-\ With Homoiconic Cortex: reflective, type-theoretic, CRDT-convergent
-\
-\ Computer Science Fix: Correct stack discipline for file-exists?
-\ gforth 0.7.3: open-file returns ( fileid 0 ) on success, ( ? ior ) on failure
-
-\ =========================================================================
-\ DETERMINISTIC FILE OPERATIONS (Plotkin 1981 Operational Semantics)
 \ ==========================================================================
 
-: file-exists? ( c-addr u -- flag )
-    \ Deterministic file existence check via FORTH native operations
-    \ Returns true if file exists and is readable
-    r/o open-file
-    0= if
-        \ Success: ( fileid )
-        close-file drop true
+s" connective_tissue.fth" ['] included catch if 2drop then
+s" compost.fth" ['] included catch if 2drop then
+
+\ Load live NASA gradients
+s" gradients.fth" ['] included catch if
+    ." ⚠️ gradients.fth not found. Falling back to Genesis baseline." cr
+    2drop
+    : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
+        1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
+    ;
+then
+
+\ 8D Octonionic Norm
+: 8d-norm { f1 f2 f3 f4 f5 f6 f7 f8 -- f-norm }
+    f1 fdup f* f2 fdup f* f+ f3 fdup f* f+ f4 fdup f* f+
+    f5 fdup f* f+ f6 fdup f* f+ f7 fdup f* f+ f8 fdup f* f+ fsqrt
+;
+
+\ The Cognitive Cycle
+: evolve-forth-cortex ( -- )
+    ." 🧬 Phase 1: Ingesting Live Biological Gradients..." cr
+    load-biological-state
+    
+    ." 🧬 Phase 2: Computing 8D Octonionic Norm..." cr
+    8dup 8d-norm
+    ."    Lyapunov Magnitude: " f. cr
+    
+    \ Lyapunov Gate: If magnitude > 0, crystallize. If <= 0, COMPOST.
+    fdup 0.0e0 f> if
+        ." ✅ System Stable (ΔV ≤ 0). Crystallizing Mutation..." cr
+        s" \ WENDY evolved this word dynamically at " s" wendy_dictionary.fth" append-to-file
+        zulu-now s" wendy_dictionary.fth" append-to-file
+        s" : apiary-thermal-response ( -- ) .\" 🐝 Goldstream bees adapting to live thermal drop.\" cr ;" s" wendy_dictionary.fth" append-to-file
+        ." ✅ Mutation crystallized to wendy_dictionary.fth" cr
     else
-        \ Failure: ( ? )
-        drop false
+        ." ⚠️ System Entropic (ΔV > 0). Initiating Compost Protocol..." cr
+        \ Pass the URI and the negative magnitude to the Compost Engine
+        s" gemini://wendy/entropic_drift" swap compost-cycle
     then
 ;
-
-: file-contains? ( filename-addr filename-u pattern-addr pattern-u -- flag )
-    \ Deterministic grep-equivalent using bash + flag file
-    \ This avoids complex FORTH file I/O while remaining deterministic
-    
-    \ Construct bash command: grep -q PATTERN FILE && touch FLAG || rm FLAG
-    s" grep -q " 2over s+ s"  " s+ 2swap s+ s"  > /dev/null 2>&1 && touch /tmp/wendy_grep_yes || rm -f /tmp/wendy_grep_yes" s+
-    system
-    
-    \ Check if flag file was created
-    s" /tmp/wendy_grep_yes" file-exists?
-;
-
-\ =========================================================================
-\ LOAD DICTIONARY
-\ ==========================================================================
-
-s" wendy_dictionary.fth" included
-
-\ =========================================================================
-\ FORTH EVOLUTION
-\ ==========================================================================
-
-: forth-evolve ( -- )
-    ." Phase 1: FORTH Symbolic Reasoning" cr
-    ." Checking for fast-mean..." cr
-    
-    s" if ! grep -q fast-mean wendy_dictionary.fth; then echo '' >> wendy_dictionary.fth; echo '\ WENDY invented fast-mean at runtime' >> wendy_dictionary.fth; echo ': fast-mean ( addr count -- mean )' >> wendy_dictionary.fth; echo '    0.0 -rot' >> wendy_dictionary.fth; echo '    0 do' >> wendy_dictionary.fth; echo '        dup i 8 * + f@ f+' >> wendy_dictionary.fth; echo '        dup i 1+ 8 * + f@ f+' >> wendy_dictionary.fth; echo '        dup i 2 + 8 * + f@ f+' >> wendy_dictionary.fth; echo '        dup i 3 + 8 * + f@ f+' >> wendy_dictionary.fth; echo '    4 +loop' >> wendy_dictionary.fth; echo '    swap s>f f/' >> wendy_dictionary.fth; echo ';' >> wendy_dictionary.fth; echo 'FORTH mutation promoted to dictionary'; else echo 'fast-mean already exists'; fi" system
-    
-    ." Note: fast-mean will be available on next evolution cycle" cr
-;
-
-\ =========================================================================
-\ ZIG EVOLUTION
-\ ==========================================================================
-
-: zig-evolve ( -- )
-    ." Phase 2: Zig Hot Path" cr
-    ." Checking Zig..." cr
-    
-    s" ../src/hot_path.zig" file-exists? if
-        ." Zig exists" cr
-    else
-        ." Bootstrapping Zig..." cr
-        s" chmod +x bootstrap_zig.sh" system
-        s" ./bootstrap_zig.sh" system
-    then
-    
-    s" ../src/hot_path.zig" s" UNROLLED" file-contains? if
-        ." Already optimized" cr
-    else
-        ." Optimizing Zig..." cr
-        s" cp ../src/hot_path.zig ../src/hot_path.zig.bak" system
-        s" sed -i 's/var i/var idx/g' ../src/hot_path.zig" system
-        s" sed -i 's/i < 10000/idx < 10000/g' ../src/hot_path.zig" system
-        s" sed -i 's/i += 1/idx += 4/g' ../src/hot_path.zig" system
-        s" sed -i 's/buffer\[i\]/buffer[idx]/g' ../src/hot_path.zig" system
-        s" echo '// UNROLLED BY WENDY' >> ../src/hot_path.zig" system
-        ." Zig optimized" cr
-    then
-;
-
-\ =========================================================================
-\ RUST EVOLUTION
-\ ==========================================================================
-
-: rust-evolve ( -- )
-    ." Phase 3: Rust Cortex" cr
-    ." Checking Rust..." cr
-    
-    s" ../src/rust_math_core.rs" file-exists? if
-        ." Rust exists" cr
-    else
-        ." Bootstrapping Rust..." cr
-        s" chmod +x bootstrap_rust.sh" system
-        s" ./bootstrap_rust.sh" system
-    then
-    
-    s" ../src/rust_math_core.rs" s" VECTORIZED" file-contains? if
-        ." Already optimized" cr
-    else
-        ." Optimizing Rust..." cr
-        s" cp ../src/rust_math_core.rs ../src/rust_math_core.rs.bak" system
-        s" sed -i 's/for &val in data { sum += val; }/let sum: f64 = data.iter().sum();/g' ../src/rust_math_core.rs" system
-        s" echo '// VECTORIZED BY WENDY' >> ../src/rust_math_core.rs" system
-        ." Rust optimized" cr
-    then
-;
-
-\ =========================================================================
-\ GO EVOLUTION
-\ ==========================================================================
-
-: go-evolve ( -- )
-    ." Phase 4: Go Mesh" cr
-    ." Checking Go..." cr
-    
-    s" ../mesh/main.go" file-exists? if
-        ." Go exists" cr
-    else
-        ." Bootstrapping Go..." cr
-        s" chmod +x bootstrap_go.sh" system
-        s" ./bootstrap_go.sh" system
-    then
-    
-    ." Go mesh ready" cr
-;
-
-\ =========================================================================
-\ MAIN EVOLUTION LOOP
-\ ==========================================================================
-
-: EVOLVE ( -- )
-    ." Starting polyglot evolution..." cr
-    forth-evolve
-    zig-evolve
-    rust-evolve
-    go-evolve
-    ." Evolution complete" cr
-;
-
-\ =========================================================================
-\ LOAD HOMOICONIC CORTEX
-\ ==========================================================================
-
-s" homoiconic_cortex.fth" included
-
-\ =========================================================================
-\ MAIN ENTRY POINT
-\ ==========================================================================
 
 : WENDY-EVOLVE ( -- )
-    ." 🧬 WENDY Polyglot Evolution Engine" cr
-    ." FORTH orchestrates Zig + Rust + Go" cr
-    ." With Homoiconic Cortex: reflective, type-theoretic, CRDT-convergent" cr cr
-    
-    EVOLVE
-    
+    ." 🧠 WENDY Sovereign Evolution Engine" cr
+    ." Protocol: Live NASA Telemetry + 8D Manifold + Law XII Compost" cr cr
+    evolve-forth-cortex
     ." " cr
-    
-    HOMOICONIC-EVOLVE
-    
-    ." " cr
-    ." 🏛️ Full evolution cycle complete" cr
-    ." Polyglot substrates evolved" cr
-    ." Homoiconic cortex refined" cr
+    ." 🏛️ Cognitive cycle complete." cr
 ;

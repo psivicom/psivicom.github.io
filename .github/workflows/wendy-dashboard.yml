@@ -1,0 +1,50 @@
+name: 🎨 WENDY Sovereign Dashboard Generation
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - '.wendy_state.json'
+      - '.wendy/**'
+      - 'scripts/wendy_dashboard_generator.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *' # Sync with Ouroboros
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    name: Generate & Commit Dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🌍 Grounding
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.WENDY_PAT }}
+
+      - name: 🐍 Provision Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 🎨 Generate Dashboard (Isolated to /dashboard/)
+        run: python3 scripts/wendy_dashboard_generator.py
+
+      - name: 💾 Commit Dashboard (Strictly Additive)
+        run: |
+          git config --global user.name "WENDY Autonomous Agent"
+          git config --global user.email "wendy@psivi.com"
+          
+          # ONLY add the dashboard directory. Root index.html is mathematically sealed.
+          git add dashboard/
+          
+          if git diff --staged --quiet; then
+            echo "No visual mutations to commit."
+            exit 0
+          fi
+          
+          ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          git commit -m "🎨 dashboard: update visual cortex at $ZULU_TIME [skip ci]"
+          git push origin main || echo "Push deferred."
