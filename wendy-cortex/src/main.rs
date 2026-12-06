@@ -11,10 +11,10 @@ use std::collections::hash_map::DefaultHasher;
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-use crate::tsm_kv_cache::TsmKvCache;
-use crate::tsm_octonion_manifold::OctonionNode;
-use crate::topology::hebbian_registry::HebbianRegistry;
-use crate::topology::HebbianTopology;
+use wendy_cortex::tsm_kv_cache::TsmKvCache;
+use wendy_cortex::tsm_octonion_manifold::OctonionNode;
+use wendy_cortex::topology::hebbian_registry::HebbianRegistry;
+use wendy_cortex::topology::HebbianTopology;
 
 fn hash_uri(uri: &str) -> u64 {
     let mut hasher = DefaultHasher::new();
@@ -109,7 +109,7 @@ async fn main() -> Result<()> {
                 if parts.len() >= 2 {
                     let uri = parts[1];
                     let uri_hash = hash_uri(uri);
-                    crate::compost::transmute_to_k_neg(uri_hash, 1.0);
+                    wendy_cortex::compost::transmute_to_k_neg(uri_hash, 1.0);
                     format!("✅ COMPOST | K_neg Anti-Crystal forged for {}\n", uri)
                 } else { "❌ Syntax: COMPOST <uri>\n".to_string() }
                 
