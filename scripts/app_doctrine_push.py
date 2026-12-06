@@ -1,18 +1,122 @@
 #!/usr/bin/env python3
 """
 APP DOCTRINE PUSH SCRIPT
-Handles RS256 JWT signing and Git Refs API branch mutation for Class A Guest Compilers.
-"""
-import os, sys, time, json, requests
-import jwt # Requires PyJWT in runner environment
+Mints a GitHub App installation token via RS256 JWT, then commits staged
+changes to a feature branch and opens a draft PR against main.
 
-APP_ID = os.environ.get("WENDY_APP_ID")
-PRIVATE_KEY = os.environ.get("WENDY_APP_PRIVATE_KEY")
-INSTALLATION_ID = os.environ.get("WENDY_APP_INSTALLATION_ID")
+Env (all required):
+  WENDY_APP_ID               — the App's numeric ID
+  WENDY_APP_PRIVATE_KEY      — PEM private key (multi-line, secrets-safe)
+  WENDY_APP_INSTALLATION_ID  — installation ID of the App on this repo
+  GITHUB_REPOSITORY          — auto-set by Actions: "owner/repo"
+  GITHUB_REF_NAME            — auto-set by Actions: current branch name
+
+Behavior:
+  - If there is no diff against origin/main, exits cleanly (no-op).
+  - Otherwise creates branch `wendy/auto-<UTC timestamp>`, commits all
+    working-tree changes, pushes via the App token, and opens a DRAFT PR.
+  - If a PR for the same branch already exists, exits without duplicating.
+"""
+import os, sys, time, json, base64, datetime, subprocess
+import urllib.request, urllib.error
+
+APP_ID            = os.environ.get("WENDY_APP_ID")
+PRIVATE_KEY       = os.environ.get("WENDY_APP_PRIVATE_KEY")
+INSTALLATION_ID   = os.environ.get("WENDY_APP_INSTALLATION_ID")
+REPO              = os.environ.get("GITHUB_REPOSITORY", "psivicom/psivicom.github.io")
 
 if not all([APP_ID, PRIVATE_KEY, INSTALLATION_ID]):
     print("[H_FAIL] Missing App Doctrine Secrets. Composting.")
     sys.exit(1)
 
-# Payload generation and token exchange logic would execute here.
-print("[CRYSTALLIZED] App Doctrine Payload Verified.")
+# ---------------------------------------------------------------------------
+# 1. Mint the JWT (RS256). App JWTs are short-lived (~10 min max).
+# ---------------------------------------------------------------------------
+try:
+    import jwt  # PyJWT
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyJWT", "cryptography"])
+    import jwt
+
+now = int(time.time())
+payload = {"iat": now - 60, "exp": now + 540, "iss": APP_ID}
+headers = {"alg": "RS256", "typ": "JWT"}
+# Some PyJWT versions want bytes for the key; normalize.
+key = PRIVATE_KEY.encode() if isinstance(PRIVATE_KEY, str) else PRIVATE_KEY
+app_jwt = jwt.encode(payload, key, algorithm="RS256", headers=headers)
+if isinstance(app_jwt, bytes):
+    app_jwt = app_jwt.decode()
+
+# ---------------------------------------------------------------------------
+# 2. Exchange the JWT for an installation access token.
+# ---------------------------------------------------------------------------
+def gh(path, method="GET", body=None, token=None):
+    url = f"https://api.github.com{path}"
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("X-GitHub-Api-Version", "2022-11-28")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req) as r:
+            raw = r.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        print(f"[H_FAIL] {method} {path} -> {e.code}: {e.read().decode()[:500]}")
+        raise
+
+inst = gh(f"/app/installations/{INSTALLATION_ID}/access_tokens", "POST", token=app_jwt)
+token = inst["token"]
+print(f"[CRYSTALLIZED] Installation token acquired (expires {inst.get('expires_at')}).")
+
+# ---------------------------------------------------------------------------
+# 3. Detect whether anything actually changed.
+# ---------------------------------------------------------------------------
+def sh(*args, check=True):
+    return subprocess.run(args, check=check, capture_output=True, text=True)
+
+sh("git", "fetch", "origin", "main")
+status = sh("git", "status", "--porcelain").stdout.strip()
+if not status:
+    print("[NOOP] Working tree clean — nothing to push.")
+    sys.exit(0)
+
+# ---------------------------------------------------------------------------
+# 4. Create a feature branch, commit, push.
+# ---------------------------------------------------------------------------
+timestamp = datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+branch = f"wendy/auto-{timestamp}"
+
+sh("git", "config", "user.name", "WENDY Guest Compiler[bot]")
+sh("git", "config", "user.email", "wendy-guest-compiler[bot]@users.noreply.github.com")
+sh("git", "checkout", "-B", branch)
+sh("git", "add", "-A")
+sh("git", "commit", "-m", f"chore(wendy): guest compiler merge {timestamp}")
+
+# Push using the installation token (do not embed in `.git/config`).
+remote = f"https://x-access-token:{token}@github.com/{REPO}.git"
+sh("git", "push", remote, f"HEAD:refs/heads/{branch}")
+print(f"[CRYSTALLIZED] Pushed branch: {branch}")
+
+# ---------------------------------------------------------------------------
+# 5. Open a draft PR (or note that one exists).
+# ---------------------------------------------------------------------------
+try:
+    pr = gh(f"/repos/{REPO}/pulls", "POST", body={
+        "title": f"🤖 WENDY Guest Compiler merge {timestamp}",
+        "head": branch,
+        "base": "main",
+        "draft": True,
+        "body": (
+            "Auto-generated by `scripts/app_doctrine_push.py` "
+            "(WENDY Guest Compiler GitHub App).\n\n"
+            "Review the file diff, then mark Ready / merge when satisfied."
+        ),
+    }, token=token)
+    print(f"[CRYSTALLIZED] Draft PR opened: {pr['html_url']}")
+except urllib.error.HTTPError as e:
+    if e.code == 422:
+        print("[NOOP] PR for this branch already exists (or head == base).")
+        sys.exit(0)
+    raise
