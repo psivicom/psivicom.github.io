@@ -14,6 +14,9 @@ pub mod tsm_kv_cache;
 /// The Compost Protocol (Law XII: Entropic Transmutation)
 pub mod compost;
 
+/// The 8-Dimensional Octonion Manifold (Cognitive Anchor)
+pub mod tsm_octonion_manifold;
+
 // Re-export for the FORTH dictionary, Python Bridge, and Orchestrator
 pub use tsm_kv_cache::TsmKvCache;
 pub use tsm_qwen_inference::{pin_qwen_to_cache, qwen_rope_simd_avx2, BlockQ4K};
