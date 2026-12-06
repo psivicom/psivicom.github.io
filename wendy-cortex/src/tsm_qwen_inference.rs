@@ -75,11 +75,13 @@ pub unsafe fn qwen_rope_simd_avx2(
     let theta_base = 10000.0f32; 
     
     // Process 8 floats at a time (256-bit AVX2 registers)
-    let mut i = 0;
-    while i < n_dims {
+    // `n_dims` is i32 (FFI contract); use usize for pointer arithmetic.
+    let n_dims_usize = n_dims as usize;
+    let mut i: usize = 0;
+    while i < n_dims_usize {
         // Calculate theta for the current dimension pair
         let dim_f = i as f32;
-        let theta = (pos as f32) / theta_base.powf(dim_f / n_dims as f32);
+        let theta = (pos as f32) / theta_base.powf(dim_f / n_dims_usize as f32);
         let cos_theta = theta.cos();
         let sin_theta = theta.sin();
 
