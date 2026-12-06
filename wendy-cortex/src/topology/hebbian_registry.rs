@@ -12,7 +12,7 @@
 
 use std::sync::atomic::{AtomicPtr, AtomicU32, AtomicUsize, Ordering};
 use std::ptr;
-use std::fmt;
+
 
 // ============================================================================
 // 1. ATOMIC F32 WRAPPER (The Bit-Cast Crucible)
