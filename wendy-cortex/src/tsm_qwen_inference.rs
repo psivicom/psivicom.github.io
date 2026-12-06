@@ -5,6 +5,7 @@
 use std::os::raw::c_void;
 use thiserror::Error;
 use chrono::Utc;
+use half::f16;
 
 #[derive(Error, Debug)]
 pub enum TsmError {
