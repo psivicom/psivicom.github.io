@@ -1,4 +1,4 @@
-name: 🎄📄 Update Repository Tree 
+name: 🎄📄 Update Repository Tree
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - 'singularity/**'
 
   workflow_dispatch:
+
 jobs:
   update-tree:
     if: |
@@ -24,17 +25,77 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      
+
       - name: Generate Tree
         run: |
-          # Insert your existing tree generation logic here
-          # This placeholder preserves your original script's intent
-          echo "Tree generation preserved - insert original script body"
-      
+          python3 - <<'PY'
+          import os, stat, html, pathlib
+
+          ROOT = pathlib.Path('.')
+
+          # Directories never worth showing
+          SKIP_DIRS = {'.git', 'target', 'node_modules', '__pycache__', '.github/ISSUE_TEMPLATE'}
+          SKIP_FILES = {'.DS_Store'}
+
+          def is_executable(p: pathlib.Path) -> bool:
+              try:
+                  return bool(p.stat().st_mode & stat.S_IXUSR)
+              except OSError:
+                  return False
+
+          def build_tree(path: pathlib.Path, prefix: str = '', is_last: bool = True, is_root: bool = True):
+              """Yield lines of a tree(1)-style listing."""
+              if is_root:
+                  yield f'<span style="color:#80BFFF">./</span><br>'
+              children = sorted(
+                  [c for c in path.iterdir()
+                   if c.name not in SKIP_DIRS and c.name not in SKIP_FILES
+                   and not (path == ROOT and c.name in {'venv', '.venv', 'env'})],
+                  key=lambda c: (not c.is_dir(), c.name.lower())
+              )
+              for idx, child in enumerate(children):
+                  last = idx == len(children) - 1
+                  branch = '└── ' if last else '├── '
+                  if is_root:
+                      # Root level has no leading prefix
+                      prefix_here = ''
+                  else:
+                      prefix_here = prefix
+                  if child.is_dir():
+                      rel = child.relative_to(ROOT)
+                      label = html.escape(child.name) + '/'
+                      yield f'{prefix_here}{branch}<span style="color:#80BFFF">{label}</span><br>'
+                      deeper_prefix = prefix_here + ('    ' if last else '│   ')
+                      yield from build_tree(child, deeper_prefix, last, is_root=False)
+                  else:
+                      rel = child.relative_to(ROOT)
+                      color = '#80FF80' if is_executable(child) else '#ffffff'
+                      label = html.escape(child.name)
+                      suffix = '*' if is_executable(child) else ''
+                      yield f'{prefix_here}{branch}<span style="color:{color}">{label}{suffix}</span><br>'
+
+          lines = list(build_tree(ROOT))
+          body = '\n'.join(lines)
+          html_out = (
+              '<div style="font-family:monospace; line-height:1.5; background:#002FA7; '
+              'color:#ffffff; padding:24px; border-radius:12px;">\n'
+              f'{body}\n'
+              '</div>\n'
+          )
+          pathlib.Path('tree_snippet.html').write_text(html_out, encoding='utf-8')
+          print(f'Wrote tree_snippet.html ({len(lines)} entries)')
+          PY
+
       - name: Commit Tree Update
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
-          git diff --staged --quiet || git commit -m "chore: auto-update tree [skip ci]"
+          # Only stage the tree file — `git add .` would sweep up unrelated
+          # artifacts and the paths-ignore above can't stop a working-dir stray.
+          git add tree_snippet.html
+          if git diff --staged --quiet; then
+            echo "Tree unchanged; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: auto-update tree [skip ci]"
           git push
