@@ -40,7 +40,7 @@ jobs:
         run: cargo build --release --manifest-path wendy-cortex/Cargo.toml
 
       - name: 🧠 Compile TSM Payload
-        run: python3 scripts/wendy_tsm_compiler.py
+        run: python3 -m scripts/wendy_tsm_compiler.py
 
       - name: 💾 Stage Local Mutation (Wildcard Protocol)
         run: |
