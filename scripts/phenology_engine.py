@@ -97,7 +97,8 @@ if __name__ == '__main__':
 # =========================================================================
 import numpy as np
 import json
-import os
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.silver_ratio_phenology import SilverRatioPhenologyRouter
 from datetime import datetime, timezone
 
