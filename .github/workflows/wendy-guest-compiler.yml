@@ -24,22 +24,22 @@ jobs:
           pip install numpy requests
 
       - name: Execute Phenology Engine (12 Coastal Species)
-        run: python3 scripts/phenology_engine.py
+        run: python3 -m scripts/phenology_engine.py
 
       - name: Execute Topology Surgeon (CRD Terrain Injection)
-        run: python3 scripts/topology_surgeon.py
+        run: python3 -m scripts/topology_surgeon.py
 
       - name: Execute Weight-Space Surgeon (Cognitive Maintenance)
-        run: python3 scripts/weight_space_surgeon.py
+        run: python3 -m scripts/weight_space_surgeon.py
 
       - name: Execute Epistemic Scout (Curiosity Drift)
-        run: python3 scripts/epistemic_scout.py
+        run: python3 -m scripts/epistemic_scout.py
 
       - name: Execute Sovereign Researcher (OpenAlex Literature Search)
-        run: python3 scripts/sovereign_researcher.py
+        run: python3 -m scripts/sovereign_researcher.py
 
       - name: Execute Genesis Distillation (Scientific Genius Tensor)
-        run: python3 scripts/genesis_distillation.py
+        run: python3 -m scripts/genesis_distillation.py
 
       - name: Setup Class B Free Oracle (Local Ollama + Qwen)
         run: |
