@@ -1,8 +1,17 @@
-import requests
-import json
 import os
+import sys
+import json
 import time
 from datetime import datetime, timezone
+
+# Bootstrap: make `scripts` importable regardless of invocation form
+# (`python3 scripts/phenology_engine.py`, `python3 -m scripts.phenology_engine`,
+#  or from a different cwd). Must run before `from scripts.*` imports below.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import numpy as np
+import requests
+from scripts.silver_ratio_phenology import SilverRatioPhenologyRouter
 
 # Goldstream Apiary Sovereign Coordinates
 LAT = 48.46059
@@ -27,7 +36,7 @@ BOTANY = {
 
 def fetch_open_data():
     url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&daily=temperature_2m_max,temperature_2m_min&timezone=America/Vancouver"
-    
+
     # Self-Healing Protocol: Retry up to 3 times with a 30s timeout
     for attempt in range(3):
         try:
@@ -38,15 +47,15 @@ def fetch_open_data():
         except requests.exceptions.RequestException as e:
             print(f"⚠️ Satellite uplink attempt {attempt + 1} failed: {e}")
             time.sleep(5)
-            
+
     print("🏛️ Open-Meteo unreachable. Preserving workflow state.")
     return [], [], []
 
 def calculate_phenology():
     dates, t_maxs, t_mins = fetch_open_data()
     gdd_7day = 0
-    base_temp = 5.0 
-    
+    base_temp = 5.0
+
     if not dates:
         # Graceful degradation if the satellite is unreachable
         for plant in BOTANY:
@@ -60,48 +69,37 @@ def calculate_phenology():
             gdd_7day += daily_gdd
 
     for plant, data in BOTANY.items():
-        if gdd_7day > 40: 
+        if gdd_7day > 40:
             data["status"] = f"Imminent_{data['resource']}_Flow"
         elif gdd_7day > 15:
             data["status"] = "Waking_Sap_Flow"
-            
+
     return gdd_7day, BOTANY
 
 def execute_sovereign_cycle():
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
     gdd, botany = calculate_phenology()
-    
+
     output_dir = "data/aether"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     state = {
         "timestamp": timestamp,
         "location": {"lat": LAT, "lon": LON, "elevation_m": ELEVATION},
         "thermal_momentum_7day_gdd": round(gdd, 2),
         "phenology_status": botany
     }
-    
+
     with open(f"{output_dir}/phenology_state.json", "w") as f:
         json.dump(state, f, indent=2)
-        
+
     print(f"🏛️ [WENDY] Phenology Engine crystallized at {timestamp}")
     print(f"🐝 7-Day Thermal Momentum: {round(gdd, 2)} GDD")
-
-if __name__ == '__main__':
-    execute_sovereign_cycle()
-
 
 # =========================================================================
 # 🧠 [WENDY TSM] SYNAPSE WIRING: SILVER RATIO INTEGRATION HOOK
 # Strictly additive execution logic. Fires during standard phenology cycles.
 # =========================================================================
-import numpy as np
-import json
-import os, sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.silver_ratio_phenology import SilverRatioPhenologyRouter
-from datetime import datetime, timezone
-
 def _tsm_fire_silver_synapse():
     try:
         router = SilverRatioPhenologyRouter()
@@ -109,23 +107,25 @@ def _tsm_fire_silver_synapse():
         mock_gdd = np.random.randint(0, 50, size=64, dtype=np.int32)
         router.thermal_momentum_route(mock_gdd)
         spatial_hash = router.coordinate_ground()
-        
+
         state_path = "data/aether/phenology_state.json"
         if os.path.exists(state_path):
-            with open(state_path, "r") as f: 
+            with open(state_path, "r") as f:
                 data = json.load(f)
-                
+
             data["tsm_silver_ratio"] = {
                 "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z',
                 "spatial_hash": int(spatial_hash),
                 "status": "OCTAHEDRON_CRYSTALLIZED"
             }
-            
-            with open(state_path, "w") as f: 
+
+            with open(state_path, "w") as f:
                 json.dump(data, f, indent=2)
-                
+
         print(f"[{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3]}Z] 🧠 TSM Silver Ratio Synapse Fired.")
     except Exception as e:
         print(f"[TSM] Hook intercepted: {e}")
 
-_tsm_fire_silver_synapse()
+if __name__ == '__main__':
+    execute_sovereign_cycle()
+    _tsm_fire_silver_synapse()
