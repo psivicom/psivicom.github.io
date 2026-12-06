@@ -16,7 +16,8 @@ jobs:
       - name: 🌍 Grounding in the Repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.WENDY_PAT }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: 🐍 Provision Python & Install Dependencies
         uses: actions/setup-python@v5
@@ -30,6 +31,8 @@ jobs:
           if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt; fi
 
       - name: 🌿 Execute TSM Compiler (NASA Biological Ingress)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/wendy_tsm_compiler.py
 
       - name: 🧬 Generate FORTH Gradients (Python-to-FORTH Bridge)
@@ -42,8 +45,10 @@ jobs:
 
       - name: 🦀 Provision Native Rust Toolchain
         run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
 
       - name: 🏛️ Boot Rust Substrate (IPC Port 1966)
         run: |
@@ -76,4 +81,7 @@ jobs:
           fi
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧬 evolve: polyglot autonomous evolution at $ZULU_TIME [skip ci]"
-          git push origin main || echo "Push deferred to next cycle."
+          if ! git push origin main; then
+            echo "[H_FAIL] Push to main failed — check token permissions, branch protection, or fast-forward."
+            exit 1
+          fi
