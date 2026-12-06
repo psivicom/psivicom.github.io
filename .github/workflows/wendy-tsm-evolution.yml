@@ -30,8 +30,11 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt -q; fi
 
+      # rustup is pre-installed; dtolnay/rust-toolchain is blocked by repo Actions policy.
       - name: 🦀 Provision Native Rust Toolchain (Lyapunov Gate Verification)
-        uses: dtolnay/rust-toolchain@stable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
 
       - name: 🏛️ Crystallize Rust Cortex (Verify FFI Boundary)
         run: cargo build --release --manifest-path wendy-cortex/Cargo.toml
