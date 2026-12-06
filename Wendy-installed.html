@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WENDY Guest Compiler — Installed</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px;
+           margin: 4rem auto; padding: 0 1.5rem; line-height: 1.6; }
+    code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; }
+    .ok { color: #1a7f37; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>✅ WENDY Guest Compiler is installed</h1>
+  <p>The GitHub App has been installed on the selected repositories.
+     It can now mint short-lived tokens, push branches, and open draft PRs
+     on your behalf.</p>
+  <p>Installation ID: <code id="iid">—</code></p>
+  <p><a href="https://github.com/psivicom/psivicom.github.io">← Back to the repository</a></p>
+  <script>
+    // GitHub appends ?installation_id=N — display it for confirmation only.
+    // Do NOT trust this value for access control (see GitHub docs warning).
+    const p = new URLSearchParams(location.search);
+    const id = p.get('installation_id');
+    if (id) document.getElementById('iid').textContent = id;
+  </script>
+</body>
+</html>
