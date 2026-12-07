@@ -27,6 +27,21 @@ impl OctonionNode {
         }
     }
 
+    /// Constructs a fully-populated node from live apiary telemetry.
+    /// One anchor (Lyapunov energy) + seven gradient coefficients (Fano plane axes).
+    /// This is the natural constructor for the [8_1_7] topology — the 8 values
+    /// correspond exactly to the 8 dimensions of the octonion.
+    pub fn from_apiary_telemetry(
+        anchor: f32,
+        g1: f32, g2: f32, g3: f32, g4: f32,
+        g5: f32, g6: f32, g7: f32,
+    ) -> Self {
+        Self {
+            anchor,
+            gradients: [g1, g2, g3, g4, g5, g6, g7],
+        }
+    }
+
     /// Computes the norm (magnitude) of the 8D cognitive state.
     /// Used by the Compost Protocol to measure entropic drift.
     pub fn norm(&self) -> f32 {
@@ -35,6 +50,13 @@ impl OctonionNode {
             sum += g * g;
         }
         sum.sqrt()
+    }
+
+    /// Alias for `norm()` — the cognitive magnitude of the 8D state.
+    /// `main.rs`'s 8D-NORM IPC command expects this name; the underlying
+    /// computation is identical to `norm()`.
+    pub fn get_cognitive_magnitude(&self) -> f32 {
+        self.norm()
     }
 }
 
