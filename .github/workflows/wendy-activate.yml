@@ -1,0 +1,43 @@
+name: 🚀 Activate Pipeline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  activate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🔍 Verify no sentinels remain
+        run: |
+          set -e
+          if git grep -n "__WENDY_SENTINEL_" 2>/dev/null; then
+            echo "Sentinels still present. Run wendy-restore-secrets.yml first."
+            exit 1
+          fi
+          echo "No sentinels present"
+
+      - name: 🔍 Verify polyglot workflow exists
+        run: |
+          set -e
+          test -f .github/workflows/wendy-evolution-polyglot.yml || {
+            echo "Polyglot workflow not found"
+            exit 1
+          }
+          echo "Polyglot workflow present"
+
+      - name: 🚀 Trigger polyglot workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh workflow run wendy-evolution-polyglot.yml --ref main
+          sleep 5
+          gh run list --workflow=wendy-evolution-polyglot.yml --limit 1
+          echo "Pipeline triggered"
