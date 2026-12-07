@@ -4,12 +4,15 @@
 \ V(x) = Sum ((x - x*) / sigma)^2   -- normalized 8D Lyapunov function
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
+\
+\ Note: this file is interpreted (loaded), not compiled. So use ' (tick),
+\ not ['] (bracket-tick) — the latter is compile-only.
 
-s" connective_tissue.fth" ['] included catch if 2drop then
-s" compost.fth" ['] included catch if 2drop then
-s" contracts.fth" ['] included catch if 2drop then
+s" connective_tissue.fth" ' included catch if 2drop then
+s" compost.fth" ' included catch if 2drop then
+s" contracts.fth" ' included catch if 2drop then
 
-s" gradients.fth" ['] included catch if
+s" gradients.fth" ' included catch if
     ." gradients.fth not found. Falling back to Genesis baseline." cr
     2drop
     : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
