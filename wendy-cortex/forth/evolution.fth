@@ -7,10 +7,10 @@
 \
 \ sigma = 292.5645193882358 = 230 * sqrt(phi)
 \   (identity: sqrt(phi-1) * sqrt(phi) = 1, so 230/sqrt(phi-1) = 230*sqrt(phi))
-\   With f2=318 and x*=88, V(t) lands on phi-1 = 0.6180339887... to ~13 digits.
+\   With f2=318 and x*=88, V(t) lands on phi-1 to ~13 digits.
 \
-\ v-prev persistence: reads V_PREV_FROM_DISK env var (set by workflow from
-\ the last line of .wendy/telemetry/lyapunov.log). If unset, defaults to 0.
+\ v-prev persistence: reads V_PREV_FROM_DISK env var (set by workflow).
+\ Note: gforth's getenv returns ( c-addr u ) — 2 items, no flag. u=0 if not found.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -74,13 +74,13 @@ variable v-prev
 
 : load-v-prev ( -- )
     s" V_PREV_FROM_DISK" getenv
-    0= if
+    dup 0= if
         2drop
-        x-star 8d-lyapunov v-prev f!
+        0e v-prev f!
     else
         >float
         if   v-prev f!
-        else 2drop x-star 8d-lyapunov v-prev f!
+        else 0e v-prev f!
         then
     then
 ;
