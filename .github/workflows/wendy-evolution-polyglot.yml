@@ -64,6 +64,8 @@ jobs:
           exit $gforth_exit
 
       - name: Commit Evolved Sovereign Code
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config --global user.name "WENDY Autonomous Agent"
@@ -75,6 +77,7 @@ jobs:
           fi
           ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "evolve: polyglot autonomous evolution at $ZULU [skip ci]"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           if ! git push origin main; then
             echo "[H_FAIL] Push to main failed."
             exit 1
