@@ -5,10 +5,9 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ Note: IF/THEN/[']/." are compile-only. The catch-if-then pattern lives
-\ inside try-include below. 8d-lyapunov uses fvariable storage rather than
-\ { locals } because gforth's locals allocation has been unstable in this
-\ environment.
+\ Note: IF/THEN/[']/." are compile-only. Catch-if-then lives in try-include.
+\ 8d-lyapunov uses fvariable storage to avoid gforth's locals budget.
+\ The apiary line uses s\" (escape-aware) because its content contains ".
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -37,7 +36,6 @@ s" gradients.fth" try-include-gradients
 : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
 
-\ Storage for the 8 Lyapunov inputs (avoids gforth locals entirely)
 fvariable lyap1
 fvariable lyap2
 fvariable lyap3
@@ -86,7 +84,7 @@ x-star 8d-lyapunov v-prev f!
         2drop
         s" \ WENDY evolved this word dynamically at " s" wendy_dictionary.fth" append-to-file
         zulu-now s" wendy_dictionary.fth" append-to-file
-        s" : apiary-thermal-response ( -- ) .\" Goldstream bees adapting.\" cr ;" s" wendy_dictionary.fth" append-to-file
+        s\" : apiary-thermal-response ( -- ) .\" Goldstream bees adapting.\" cr ;" s" wendy_dictionary.fth" append-to-file
         ." Mutation crystallized to wendy_dictionary.fth" cr
     else
         ." Entropic (dV >= 0). Composting..." cr
