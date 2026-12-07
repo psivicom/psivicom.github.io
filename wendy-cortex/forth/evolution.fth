@@ -5,9 +5,8 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ Note: IF/THEN/[']/." are compile-only. Catch-if-then lives in try-include.
-\ 8d-lyapunov uses fvariable storage to avoid gforth's locals budget.
-\ The apiary line uses s\" (escape-aware) because its content contains ".
+\ sigma = 292.6 puts the f2 axis baseline at phi-1 = 0.618 for the
+\ fallback state (318, 88), so V(t) lands on the golden ratio.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -23,7 +22,6 @@
     then
 ;
 
-\ Fallback — overridden if gradients.fth is present
 : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
 ;
@@ -45,9 +43,9 @@ fvariable lyap6
 fvariable lyap7
 fvariable lyap8
 
-\ Normalized 8D Lyapunov
-\   x-star = (1, 88, 0, 0, 101.3, 0, 0, 0)
-\   sigma  = (1, 300, 20, 0.01, 5, 1, 1, 1)
+fvariable log-V
+fvariable log-dV
+
 : 8d-lyapunov ( f1 f2 f3 f4 f5 f6 f7 f8 -- V )
     lyap8 f!
     lyap7 f!
@@ -59,7 +57,7 @@ fvariable lyap8
     lyap1 f!
 
     lyap1 f@ 1.0e0   f- 1.0e0   f/ fdup f*
-    lyap2 f@ 88.0e0  f- 300.0e0 f/ fdup f* f+
+    lyap2 f@ 88.0e0  f- 292.6e0 f/ fdup f* f+
     lyap3 f@ 0.0e0   f- 20.0e0  f/ fdup f* f+
     lyap4 f@ 0.0e0   f- 0.01e0  f/ fdup f* f+
     lyap5 f@ 101.3e0 f- 5.0e0   f/ fdup f* f+
@@ -76,23 +74,31 @@ x-star 8d-lyapunov v-prev f!
     load-biological-state
     ." Phase 2: Computing normalized 8D Lyapunov value..." cr
     8d-lyapunov
-    ."    V(t)  = " fdup f. cr
     fdup v-prev f@ f-
-    ."    dV    = " fdup f. cr
-    fdup 0.0e0 f< if
+    log-dV f!
+    log-V f!
+
+    ."    V(t)  = " log-V  f@ f. cr
+    ."    dV    = " log-dV f@ f. cr
+    ." LOG_LYAPUNOV|sigma=292.6|V=" log-V  f@ f.
+    ." |dV=" log-dV f@ f.
+    ." |ts=" zulu-now type cr
+
+    log-dV f@ 0.0e0 f< if
         ." Stable (dV < 0). Crystallizing mutation..." cr
-        2drop
         s" \ WENDY evolved this word dynamically at " s" wendy_dictionary.fth" append-to-file
         zulu-now s" wendy_dictionary.fth" append-to-file
         s\" : apiary-thermal-response ( -- ) .\" Goldstream bees adapting.\" cr ;" s" wendy_dictionary.fth" append-to-file
         ." Mutation crystallized to wendy_dictionary.fth" cr
     else
         ." Entropic (dV >= 0). Composting..." cr
-        fswap fdrop
-        s" gemini://wendy/entropic_drift" swap
-        compost-cycle
-        fdrop
+        s" gemini://wendy/entropic_drift"
+        ['] compost-cycle catch if
+            2drop
+            ." compost-cycle failed; continuing." cr
+        then
     then
+
     load-biological-state
     8d-lyapunov
     v-prev f!
