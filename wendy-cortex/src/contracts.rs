@@ -1,28 +1,28 @@
 //! Contracted core for the WENDY Cortex.
 //!
-//! Every function here is annotated with `#[requires]` and `#[ensures]`,
-//! which Creusot translates to WhyML and proves via Z3.
-//! The same functions are exported via `#[no_mangle] extern "C"` so
-//! Forth can call them.
+//! Hoare/Meyer contracts for these functions are enforced at the Forth
+//! boundary (see `wendy-cortex/forth/contracts.fth`), where preconditions
+//! and postconditions are checked at each call site and violations abort
+//! the cycle.
 //!
-//! Static proofs (Creusot) + runtime checks (Forth) both apply.
+//! The functions here are the FFI surface. Their runtime behavior is
+//! contract-verified from above; their static types are verified by rustc.
+//!
+//! Note: Creusot annotations (`#[requires]` / `#[ensures]`) are not present
+//! because the Creusot toolchain is not wired into the current build. When
+//! Creusot is added (opam install creusot + cargo-creusot subcommand), the
+//! annotations can be re-introduced here without changing function bodies.
 
-use creusot_std::prelude::*;
-
-/// Simple contracted function: proves the full pipeline works.
-#[requires(n > 0)]
-#[ensures(result > n)]
-#[ensures(result == n + 1)]
+/// Accumulate: n -> n + 1.
+/// Contract (enforced in Forth): requires n > 0, ensures result == n + 1.
 #[no_mangle]
 pub extern "C" fn wendy_accumulate(n: i32) -> i32 {
     n + 1
 }
 
-/// 8D octonionic norm with contract.
-#[requires(anchor.is_finite())]
-#[requires(g.iter().all(|x| x.is_finite()))]
-#[ensures(result >= 0.0)]
-#[ensures(result.is_finite())]
+/// 8D octonionic norm: sqrt(anchor^2 + sum(g_i^2)).
+/// Contract (enforced in Forth): requires all inputs finite,
+/// ensures result >= 0 and finite.
 pub fn wendy_octonionic_norm_safe(anchor: f32, g: &[f32; 7]) -> f32 {
     let mut sum = anchor * anchor;
     let mut i = 0;
@@ -34,9 +34,8 @@ pub fn wendy_octonionic_norm_safe(anchor: f32, g: &[f32; 7]) -> f32 {
 }
 
 /// FFI wrapper for Forth.
-#[requires(!gradients.is_null())]
-#[requires(len == 7)]
-#[ensures(result >= 0.0)]
+/// Contract (enforced in Forth): requires gradients non-null, len == 7,
+/// ensures result >= 0.
 #[no_mangle]
 pub extern "C" fn wendy_octonionic_norm(
     anchor: f32,
@@ -51,11 +50,10 @@ pub extern "C" fn wendy_octonionic_norm(
     wendy_octonionic_norm_safe(anchor, g)
 }
 
-/// Welford variance with contract.
-#[requires(data.is_null() == (len == 0))]
-#[requires(len <= 10_000_000)]
-#[ensures(result >= 0.0)]
-#[ensures(len < 2 ==> result == 0.0)]
+/// Welford online variance.
+/// Contract (enforced in Forth): requires data non-null iff len > 0,
+/// requires len <= 10_000_000, ensures result >= 0,
+/// ensures len < 2 => result == 0.
 #[no_mangle]
 pub extern "C" fn wendy_welford_variance(data: *const f64, len: usize) -> f64 {
     if data.is_null() || len < 2 {
@@ -77,6 +75,7 @@ pub extern "C" fn wendy_welford_variance(data: *const f64, len: usize) -> f64 {
 }
 
 /// Runtime contract-verify bridge for Forth.
+/// Returns 1 if the precondition for the identified contract holds, 0 otherwise.
 #[no_mangle]
 pub extern "C" fn wendy_contract_verify(id: u32, arg0: f64, arg1: f64) -> i32 {
     match id {
