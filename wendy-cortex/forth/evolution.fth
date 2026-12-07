@@ -5,14 +5,10 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ Note: this file is interpreted (loaded), not compiled. In standard Forth,
-\ IF, THEN, ['], and ." are compile-only — they only work inside
-\ : ... ; definitions. So the "try to include, continue on failure" pattern
-\ lives in try-include below, not at file scope.
-\
-\ Note 2: 8d-lyapunov's constants are inlined rather than pushed into
-\ extra locals. gforth has a per-word locals budget, and 25 locals (8 input
-\ + 1 output + 8 x-star + 8 sigma) overflows it. Inlining reduces to 9.
+\ Note: IF/THEN/[']/." are compile-only. The catch-if-then pattern lives
+\ inside try-include below. 8d-lyapunov uses fvariable storage rather than
+\ { locals } because gforth's locals allocation has been unstable in this
+\ environment.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -28,7 +24,7 @@
     then
 ;
 
-\ Fallback definition — will be overridden if gradients.fth is present
+\ Fallback — overridden if gradients.fth is present
 : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
 ;
@@ -41,18 +37,37 @@ s" gradients.fth" try-include-gradients
 : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
 
-\ Normalized 8D Lyapunov. Constants inlined to avoid gforth's locals budget:
+\ Storage for the 8 Lyapunov inputs (avoids gforth locals entirely)
+fvariable lyap1
+fvariable lyap2
+fvariable lyap3
+fvariable lyap4
+fvariable lyap5
+fvariable lyap6
+fvariable lyap7
+fvariable lyap8
+
+\ Normalized 8D Lyapunov
 \   x-star = (1, 88, 0, 0, 101.3, 0, 0, 0)
 \   sigma  = (1, 300, 20, 0.01, 5, 1, 1, 1)
-: 8d-lyapunov { f1 f2 f3 f4 f5 f6 f7 f8 -- V }
-    f1 1.0e0   f- 1.0e0   f/ fdup f*
-    f2 88.0e0  f- 300.0e0 f/ fdup f* f+
-    f3 0.0e0   f- 20.0e0  f/ fdup f* f+
-    f4 0.0e0   f- 0.01e0  f/ fdup f* f+
-    f5 101.3e0 f- 5.0e0   f/ fdup f* f+
-    f6 0.0e0   f- 1.0e0   f/ fdup f* f+
-    f7 0.0e0   f- 1.0e0   f/ fdup f* f+
-    f8 0.0e0   f- 1.0e0   f/ fdup f* f+
+: 8d-lyapunov ( f1 f2 f3 f4 f5 f6 f7 f8 -- V )
+    lyap8 f!
+    lyap7 f!
+    lyap6 f!
+    lyap5 f!
+    lyap4 f!
+    lyap3 f!
+    lyap2 f!
+    lyap1 f!
+
+    lyap1 f@ 1.0e0   f- 1.0e0   f/ fdup f*
+    lyap2 f@ 88.0e0  f- 300.0e0 f/ fdup f* f+
+    lyap3 f@ 0.0e0   f- 20.0e0  f/ fdup f* f+
+    lyap4 f@ 0.0e0   f- 0.01e0  f/ fdup f* f+
+    lyap5 f@ 101.3e0 f- 5.0e0   f/ fdup f* f+
+    lyap6 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
+    lyap7 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
+    lyap8 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
 ;
 
 variable v-prev
