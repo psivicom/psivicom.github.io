@@ -14,14 +14,29 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@v4
 
-      - name: 🔍 Verify no sentinels remain
+      - name: 🔍 Verify no sentinels remain in payload files
         run: |
           set -e
-          if git grep -n "__WENDY_SENTINEL_" 2>/dev/null; then
-            echo "Sentinels still present. Run wendy-restore-secrets.yml first."
+          # Only the file that can carry sentinels as runtime values.
+          # Machinery workflows (bootstrap/restore/activate) legitimately
+          # contain the string as part of their own logic and must not
+          # be scanned — that's the self-reference trap.
+          TARGET_FILES=".github/workflows/wendy-evolution-polyglot.yml"
+
+          found=0
+          for file in $TARGET_FILES; do
+            [ -f "$file" ] || continue
+            if grep -n "__WENDY_SENTINEL_" "$file" 2>/dev/null; then
+              echo "Sentinel found in $file"
+              found=1
+            fi
+          done
+
+          if [ "$found" = "1" ]; then
+            echo "Sentinels still present in payload. Merge the restore PR first."
             exit 1
           fi
-          echo "No sentinels present"
+          echo "No sentinels present in payload files"
 
       - name: 🔍 Verify polyglot workflow exists
         run: |
