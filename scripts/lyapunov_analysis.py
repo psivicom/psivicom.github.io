@@ -5,9 +5,18 @@ Lyapunov analysis from .wendy/telemetry/lyapunov.log
 Parses LOG_LYAPUNOV lines and computes:
   - Per-run ratio: |dV_n / dV_{n-1}|
   - Per-sigma Lyapunov exponent: mean(log(ratio)) per run
-  - Verdict: stable (λ < 0), marginal (λ ≈ 0), chaotic (λ > 0)
+  - Verdict: stable (lambda < 0), marginal (lambda ~ 0), chaotic (lambda > 0)
 
-Run locally after ≥3 log entries exist:
+Why the regex uses [^|\\s]+ : gforth's `f.` emits a trailing space after
+every number, so a line looks like
+
+    LOG_LYAPUNOV|sigma=292.6|V=0.617899 |dV=0.617899 |ts=2026-12-07T20:15:37Z
+
+The `[0-9.eE+-]+` class would stop at the space and then fail to find the
+literal `|dV=` that follows. `[^|\\s]+` matches any run of non-pipe,
+non-whitespace characters, which is robust to the trailing space.
+
+Run locally after >= 3 log entries exist:
     python3 scripts/lyapunov_analysis.py
 """
 import re
@@ -17,8 +26,13 @@ from pathlib import Path
 from collections import defaultdict
 
 LOG_PATH = Path(".wendy/telemetry/lyapunov.log")
+
+# [^|\s]+ : one-or-more characters that are neither pipe nor whitespace.
+# Matches gforth's trailing-space output, scientific notation, and sign.
 PATTERN = re.compile(
-    r"LOG_LYAPUNOV\|sigma=(?P<sigma>[0-9.]+)\|V=(?P<V>[0-9.eE+-]+)\|dV=(?P<dV>[0-9.eE+-]+)"
+    r"LOG_LYAPUNOV\|sigma=(?P<sigma>[^|\s]+)"
+    r"\|V=(?P<V>[^|\s]+)"
+    r"\|dV=(?P<dV>[^|\s]+)"
 )
 
 
@@ -28,15 +42,17 @@ def parse_log(path):
     records = []
     for line in path.read_text().splitlines():
         m = PATTERN.search(line)
-        if m:
-            try:
-                records.append({
-                    "sigma": float(m.group("sigma")),
-                    "V": float(m.group("V")),
-                    "dV": float(m.group("dV")),
-                })
-            except ValueError:
-                continue
+        if not m:
+            continue
+        try:
+            records.append({
+                "sigma": float(m.group("sigma")),
+                "V":     float(m.group("V")),
+                "dV":    float(m.group("dV")),
+            })
+        except ValueError:
+            # Malformed numeric token; skip silently rather than crash.
+            continue
     return records
 
 
@@ -55,7 +71,7 @@ def compute_lambda(records):
         log_ratios.append(math.log(ratio))
 
     if not log_ratios:
-        return None, 0, "no valid |dV| ratios (all |dV| near zero — system is trivially stationary)"
+        return None, 0, "no valid |dV| ratios (all |dV| near zero - system is trivially stationary)"
 
     lam = sum(log_ratios) / len(log_ratios)
     return lam, len(log_ratios), "ok"
