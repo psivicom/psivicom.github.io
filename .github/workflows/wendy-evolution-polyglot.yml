@@ -91,7 +91,40 @@ jobs:
           ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "evolve: polyglot autonomous evolution at $ZULU [skip ci]"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
-          if ! git push origin main; then
-            echo "[H_FAIL] Push to main failed."
-            exit 1
-          fi
+
+          # Retry loop: handle concurrent runs racing to push to main
+          for attempt in 1 2 3; do
+            if git push origin main 2>/dev/null; then
+              echo "Push succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt; rebasing onto latest main..."
+            git fetch origin main
+
+            if git rebase origin/main 2>/dev/null; then
+              continue
+            fi
+
+            # Rebase conflicted; recover our log additions and replay on main
+            echo "Rebase conflict; recovering log lines and replaying..."
+            git rebase --abort 2>/dev/null || true
+
+            OUR_NEW_LINES=$(git diff origin/main..HEAD -- .wendy/telemetry/lyapunov.log 2>/dev/null \
+                            | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)
+
+            git reset --hard origin/main
+            if [ -n "$OUR_NEW_LINES" ]; then
+              echo "$OUR_NEW_LINES" >> .wendy/telemetry/lyapunov.log
+            fi
+
+            git add -A
+            if git diff --staged --quiet; then
+              echo "Nothing to re-commit; our changes already on main."
+              exit 0
+            fi
+            git commit -m "evolve: polyglot autonomous evolution (recovered) [skip ci]"
+            sleep 5
+          done
+
+          echo "[H_FAIL] Push failed after 3 attempts."
+          exit 1
