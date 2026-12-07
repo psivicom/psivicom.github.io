@@ -5,10 +5,12 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ sigma = 292.564519388 = 230 / sqrt(phi-1)
-\   phi = (1+sqrt(5))/2 = 1.6180339887...
-\   phi-1 = 0.6180339887...  (the golden ratio conjugate)
-\   With f2=318 (fallback) and x*=88, V(t) lands on phi-1 to 10+ digits.
+\ sigma = 292.5645193882358 = 230 * sqrt(phi)
+\   (identity: sqrt(phi-1) * sqrt(phi) = 1, so 230/sqrt(phi-1) = 230*sqrt(phi))
+\   With f2=318 and x*=88, V(t) lands on phi-1 = 0.6180339887... to ~13 digits.
+\
+\ v-prev persistence: reads V_PREV_FROM_DISK env var (set by workflow from
+\ the last line of .wendy/telemetry/lyapunov.log). If unset, defaults to 0.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -58,18 +60,32 @@ fvariable log-dV
     lyap2 f!
     lyap1 f!
 
-    lyap1 f@ 1.0e0           f- 1.0e0           f/ fdup f*
-    lyap2 f@ 88.0e0          f- 292.564519388e0 f/ fdup f* f+
-    lyap3 f@ 0.0e0           f- 20.0e0          f/ fdup f* f+
-    lyap4 f@ 0.0e0           f- 0.01e0          f/ fdup f* f+
-    lyap5 f@ 101.3e0         f- 5.0e0           f/ fdup f* f+
-    lyap6 f@ 0.0e0           f- 1.0e0           f/ fdup f* f+
-    lyap7 f@ 0.0e0           f- 1.0e0           f/ fdup f* f+
-    lyap8 f@ 0.0e0           f- 1.0e0           f/ fdup f* f+
+    lyap1 f@ 1.0e0               f- 1.0e0               f/ fdup f*
+    lyap2 f@ 88.0e0              f- 292.5645193882358e0 f/ fdup f* f+
+    lyap3 f@ 0.0e0               f- 20.0e0              f/ fdup f* f+
+    lyap4 f@ 0.0e0               f- 0.01e0              f/ fdup f* f+
+    lyap5 f@ 101.3e0             f- 5.0e0               f/ fdup f* f+
+    lyap6 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
+    lyap7 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
+    lyap8 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
 ;
 
 variable v-prev
-x-star 8d-lyapunov v-prev f!
+
+: load-v-prev ( -- )
+    s" V_PREV_FROM_DISK" getenv
+    0= if
+        2drop
+        x-star 8d-lyapunov v-prev f!
+    else
+        >float
+        if   v-prev f!
+        else 2drop x-star 8d-lyapunov v-prev f!
+        then
+    then
+;
+
+load-v-prev
 
 : evolve-forth-cortex ( -- )
     ." Phase 1: Ingesting Live Biological Gradients..." cr
@@ -82,7 +98,7 @@ x-star 8d-lyapunov v-prev f!
 
     ."    V(t)  = " log-V  f@ f. cr
     ."    dV    = " log-dV f@ f. cr
-    ." LOG_LYAPUNOV|sigma=292.564519388|V=" log-V  f@ f.
+    ." LOG_LYAPUNOV|sigma=292.5645193882358|V=" log-V  f@ f.
     ." |dV=" log-dV f@ f.
     ." |ts=" zulu-now type cr
 
