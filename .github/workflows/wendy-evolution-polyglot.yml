@@ -15,7 +15,7 @@ jobs:
       - name: Grounding in the Repository
         uses: actions/checkout@v4
         with:
-          token: __WENDY_SENTINEL_GITHUB_TOKEN__
+          token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
       - name: Provision Python
@@ -32,7 +32,7 @@ jobs:
 
       - name: Execute TSM Compiler
         env:
-          GITHUB_TOKEN: __WENDY_SENTINEL_GITHUB_TOKEN__
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/wendy_tsm_compiler.py
 
       - name: Provision Rust Toolchain
@@ -51,7 +51,7 @@ jobs:
 
       - name: Execute Evolution
         env:
-          LD_LIBRARY_PATH: __WENDY_SENTINEL_GITHUB_WORKSPACE__/wendy-cortex/target/release
+          LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |
           cd wendy-cortex/forth
           gforth connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
