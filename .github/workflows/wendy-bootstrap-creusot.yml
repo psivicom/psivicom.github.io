@@ -1,0 +1,445 @@
+name: ☢️🧬 Bootstrap Creusot Pipeline Files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
+
+      - name: 🔐 Mint App Installation Token
+        id: app-token
+        env:
+          WENDY_APP_ID: ${{ secrets.WENDY_APP_ID }}
+          WENDY_APP_PRIVATE_KEY: ${{ secrets.WENDY_APP_PRIVATE_KEY }}
+          WENDY_APP_INSTALLATION_ID: ${{ secrets.WENDY_APP_INSTALLATION_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, time, json, base64, urllib.request
+          from cryptography.hazmat.primitives import serialization, hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+
+          app_id = os.environ['WENDY_APP_ID']
+          key = serialization.load_pem_private_key(
+              os.environ['WENDY_APP_PRIVATE_KEY'].encode(), password=None)
+          now = int(time.time())
+          header = {"alg": "RS256", "typ": "JWT"}
+          payload = {"iat": now - 60, "exp": now + 540, "iss": app_id}
+          b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=')
+          signing = b'.'.join([b64(json.dumps(header).encode()),
+                               b64(json.dumps(payload).encode())])
+          sig = key.sign(signing, padding.PKCS1v15(), hashes.SHA256())
+          jwt = (signing + b'.' + b64(sig)).decode()
+
+          req = urllib.request.Request(
+              f"https://api.github.com/app/installations/"
+              f"{os.environ['WENDY_APP_INSTALLATION_ID']}/access_tokens",
+              method="POST")
+          req.add_header("Authorization", f"Bearer {jwt}")
+          req.add_header("Accept", "application/vnd.github+json")
+          with urllib.request.urlopen(req) as r:
+              token = json.loads(r.read())["token"]
+          print(f"::add-mask::{token}")
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"token={token}\n")
+          PY
+
+      - name: 📝 Write files with sentinels
+        run: |
+          set -e
+
+          cat > wendy-cortex/src/contracts.rs <<'RUST_EOF'
+          //! Contracted core for the WENDY Cortex.
+          //!
+          //! Every function here is annotated with `#[requires]` and `#[ensures]`,
+          //! which Creusot translates to WhyML and proves via Z3.
+          //! The same functions are exported via `#[no_mangle] extern "C"` so
+          //! Forth can call them.
+          //!
+          //! Static proofs (Creusot) + runtime checks (Forth) both apply.
+
+          use creusot_std::prelude::*;
+
+          /// Simple contracted function: proves the full pipeline works.
+          #[requires(n > 0)]
+          #[ensures(result > n)]
+          #[ensures(result == n + 1)]
+          #[no_mangle]
+          pub extern "C" fn wendy_accumulate(n: i32) -> i32 {
+              n + 1
+          }
+
+          /// 8D octonionic norm with contract.
+          #[requires(anchor.is_finite())]
+          #[requires(g.iter().all(|x| x.is_finite()))]
+          #[ensures(result >= 0.0)]
+          #[ensures(result.is_finite())]
+          pub fn wendy_octonionic_norm_safe(anchor: f32, g: &[f32; 7]) -> f32 {
+              let mut sum = anchor * anchor;
+              let mut i = 0;
+              while i < 7 {
+                  sum += g[i] * g[i];
+                  i += 1;
+              }
+              sum.sqrt()
+          }
+
+          /// FFI wrapper for Forth.
+          #[requires(!gradients.is_null())]
+          #[requires(len == 7)]
+          #[ensures(result >= 0.0)]
+          #[no_mangle]
+          pub extern "C" fn wendy_octonionic_norm(
+              anchor: f32,
+              gradients: *const f32,
+              len: usize,
+          ) -> f32 {
+              if gradients.is_null() || len != 7 {
+                  return anchor;
+              }
+              let slice = unsafe { std::slice::from_raw_parts(gradients, 7) };
+              let g: &[f32; 7] = slice.try_into().unwrap();
+              wendy_octonionic_norm_safe(anchor, g)
+          }
+
+          /// Welford variance with contract.
+          #[requires(data.is_null() == (len == 0))]
+          #[requires(len <= 10_000_000)]
+          #[ensures(result >= 0.0)]
+          #[ensures(len < 2 ==> result == 0.0)]
+          #[no_mangle]
+          pub extern "C" fn wendy_welford_variance(data: *const f64, len: usize) -> f64 {
+              if data.is_null() || len < 2 {
+                  return 0.0;
+              }
+              let slice = unsafe { std::slice::from_raw_parts(data, len) };
+              let mut count = 0.0f64;
+              let mut mean = 0.0f64;
+              let mut m2 = 0.0f64;
+              for &x in slice {
+                  count += 1.0;
+                  let delta = x - mean;
+                  mean += delta / count;
+                  let delta2 = x - mean;
+                  m2 += delta * delta2;
+              }
+              if count < 2.0 { return 0.0; }
+              m2 / (count - 1.0)
+          }
+
+          /// Runtime contract-verify bridge for Forth.
+          #[no_mangle]
+          pub extern "C" fn wendy_contract_verify(id: u32, arg0: f64, arg1: f64) -> i32 {
+              match id {
+                  1 => if arg0 > 0.0 && arg0.fract() == 0.0 { 1 } else { 0 },
+                  2 => if arg0.is_finite() && arg1.is_finite() && arg1 == 7.0 { 1 } else { 0 },
+                  3 => if arg0 >= 0.0 && arg1 <= 10_000_000.0 { 1 } else { 0 },
+                  _ => 0,
+              }
+          }
+          RUST_EOF
+
+          cat > wendy-cortex/forth/contracts.fth <<'FORTH_EOF'
+          \ WENDY CONTRACTS BRIDGE
+
+          s" libwendy_cortex.so" c-library wendy_cortex
+              c-function wendy-accumulate wendy_accumulate n -- n
+              c-function wendy-octonionic-norm wendy_octonionic_norm r n n -- r
+              c-function wendy-welford-variance wendy_welford_variance a n -- r
+              c-function wendy-contract-verify wendy_contract_verify n r r -- n
+          end-c-library
+
+          VARIABLE contract-violations
+          0 contract-violations !
+
+          : check-pre ( pre-addr pre-u -- )
+              evaluate 0= if
+                  ." CONTRACT VIOLATION (precondition)" cr
+                  1 contract-violations +!
+                  abort
+              then
+          ;
+
+          : check-post ( post-addr post-u -- )
+              evaluate 0= if
+                  ." CONTRACT VIOLATION (postcondition)" cr
+                  1 contract-violations +!
+                  abort
+              then
+          ;
+
+          : hoare-with-post ( xt pre-addr pre-u post-addr post-u -- )
+              2>r 2>r
+              2r@ check-pre
+              execute
+              2r> check-post
+              2r> 2drop
+          ;
+
+          : accumulate-contracted ( n -- n+1 )
+              ['] wendy-accumulate
+              s" dup 0 >"
+              s" dup >r 1 + r> = swap"
+              2>r 2>r
+              2r@ check-pre
+              execute
+              2r> check-post
+              2r> 2drop
+          ;
+
+          : octonionic-contracted ( anchor grad-addr len -- norm )
+              dup 7 <> if
+                  ." CONTRACT VIOLATION (octonionic): len must be 7" cr
+                  1 contract-violations +!
+                  abort
+              then
+              wendy-octonionic-norm
+              fdup 0e f< if
+                  ." CONTRACT VIOLATION (octonionic): result < 0" cr
+                  1 contract-violations +!
+                  abort
+              then
+          ;
+
+          : welford-contracted ( data-addr len -- variance )
+              dup 0< if
+                  ." CONTRACT VIOLATION (welford): len must be >= 0" cr
+                  1 contract-violations +!
+                  abort
+              then
+              wendy-welford-variance
+              fdup 0e f< if
+                  ." CONTRACT VIOLATION (welford): result < 0" cr
+                  1 contract-violations +!
+                  abort
+              then
+          ;
+          FORTH_EOF
+
+          cat > wendy-cortex/forth/evolution.fth <<'EVOLUTION_EOF'
+          \ WENDY Sovereign Evolution Engine :: Live Biological Ingress + Compost
+          \ SPDX-License-Identifier: EUPL-1.2
+          \
+          \ V(x) = Sum ((x - x*) / sigma)^2   -- normalized 8D Lyapunov function
+          \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
+          \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
+
+          s" connective_tissue.fth" ['] included catch if 2drop then
+          s" compost.fth" ['] included catch if 2drop then
+          s" contracts.fth" ['] included catch if 2drop then
+
+          s" gradients.fth" ['] included catch if
+              ." gradients.fth not found. Falling back to Genesis baseline." cr
+              2drop
+              : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
+                  1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
+              ;
+          then
+
+          : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
+              1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
+
+          : sigma ( -- s1 s2 s3 s4 s5 s6 s7 s8 )
+              1.0e0 300.0e0 20.0e0 0.01e0 5.0e0 1.0e0 1.0e0 1.0e0 ;
+
+          : 8d-lyapunov { f1 f2 f3 f4 f5 f6 f7 f8 -- V }
+              x-star { b1 b2 b3 b4 b5 b6 b7 b8 }
+              sigma  { s1 s2 s3 s4 s5 s6 s7 s8 }
+              f1 b1 f- s1 f/  fdup f*
+              f2 b2 f- s2 f/  fdup f*  f+
+              f3 b3 f- s3 f/  fdup f*  f+
+              f4 b4 f- s4 f/  fdup f*  f+
+              f5 b5 f- s5 f/  fdup f*  f+
+              f6 b6 f- s6 f/  fdup f*  f+
+              f7 b7 f- s7 f/  fdup f*  f+
+              f8 b8 f- s8 f/  fdup f*  f+
+          ;
+
+          variable v-prev
+          x-star 8d-lyapunov v-prev f!
+
+          : evolve-forth-cortex ( -- )
+              ." Phase 1: Ingesting Live Biological Gradients..." cr
+              load-biological-state
+              ." Phase 2: Computing normalized 8D Lyapunov value..." cr
+              8d-lyapunov
+              ."    V(t)  = " fdup f. cr
+              fdup v-prev f@ f-
+              ."    dV    = " fdup f. cr
+              fdup 0.0e0 f< if
+                  ." Stable (dV < 0). Crystallizing mutation..." cr
+                  2drop
+                  s" \ WENDY evolved this word dynamically at " s" wendy_dictionary.fth" append-to-file
+                  zulu-now s" wendy_dictionary.fth" append-to-file
+                  s" : apiary-thermal-response ( -- ) .\" Goldstream bees adapting.\" cr ;" s" wendy_dictionary.fth" append-to-file
+                  ." Mutation crystallized to wendy_dictionary.fth" cr
+              else
+                  ." Entropic (dV >= 0). Composting..." cr
+                  fswap fdrop
+                  s" gemini://wendy/entropic_drift" swap
+                  compost-cycle
+                  fdrop
+              then
+              load-biological-state
+              8d-lyapunov
+              v-prev f!
+          ;
+
+          : WENDY-EVOLVE ( -- )
+              ." WENDY Sovereign Evolution Engine" cr
+              ." Metric: V(x) = Sum ((x-x*)/sigma)^2, dV = V(t) - V(t-1)" cr cr
+              evolve-forth-cortex
+              ." " cr
+              ." Cognitive cycle complete." cr
+          ;
+          EVOLUTION_EOF
+
+          # Patch lib.rs
+          if ! grep -q "pub mod contracts" wendy-cortex/src/lib.rs; then
+              python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("wendy-cortex/src/lib.rs")
+          txt = p.read_text()
+          lines = txt.splitlines()
+          insert_at = 0
+          for i, line in enumerate(lines):
+              if line.startswith("pub mod"):
+                  insert_at = i
+                  break
+              if line.startswith("//!"):
+                  insert_at = i + 1
+          lines.insert(insert_at, "")
+          lines.insert(insert_at + 1,
+              "/// Contracted core: Hoare-style requires/ensures, verified by Creusot.")
+          lines.insert(insert_at + 2, "pub mod contracts;")
+          p.write_text("\n".join(lines) + "\n")
+          print(f"Inserted pub mod contracts at line {insert_at + 3}")
+          PY
+          fi
+
+          # Patch Cargo.toml
+          if ! grep -q "\[dev-dependencies\]" wendy-cortex/Cargo.toml; then
+              cat >> wendy-cortex/Cargo.toml <<'TOML_EOF'
+
+          [dev-dependencies]
+          creusot-std = "0.5"
+          TOML_EOF
+          fi
+
+          # Write polyglot workflow WITH SENTINELS
+          cat > .github/workflows/wendy-evolution-polyglot.yml <<'WORKFLOW_EOF'
+          name: WENDY Evolution Polyglot
+
+          on:
+            workflow_dispatch:
+            schedule:
+              - cron: '0 */6 * * *'
+
+          permissions:
+            contents: write
+
+          jobs:
+            evolve:
+              runs-on: ubuntu-latest
+              steps:
+                - name: Grounding in the Repository
+                  uses: actions/checkout@v4
+                  with:
+                    token: __WENDY_SENTINEL_GITHUB_TOKEN__
+                    persist-credentials: false
+
+                - name: Provision Python
+                  uses: actions/setup-python@v5
+                  with:
+                    python-version: '3.11'
+
+                - name: Plant the Python Roots
+                  run: |
+                    python -m pip install --upgrade pip
+                    if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+                    if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt; fi
+                    python -m pip install -q PyJWT cryptography
+
+                - name: Execute TSM Compiler
+                  env:
+                    GITHUB_TOKEN: __WENDY_SENTINEL_GITHUB_TOKEN__
+                  run: python3 scripts/wendy_tsm_compiler.py
+
+                - name: Provision Rust Toolchain
+                  run: |
+                    rustup toolchain install stable --profile minimal
+                    rustup default stable
+                    rustc --version
+                    cargo --version
+
+                - name: Build Rust Shared Library
+                  working-directory: wendy-cortex
+                  run: cargo build --release
+
+                - name: Provision FORTH
+                  run: sudo apt-get install -y gforth
+
+                - name: Execute Evolution
+                  env:
+                    LD_LIBRARY_PATH: __WENDY_SENTINEL_GITHUB_WORKSPACE__/wendy-cortex/target/release
+                  run: |
+                    cd wendy-cortex/forth
+                    gforth connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
+
+                - name: Commit Evolved Sovereign Code
+                  run: |
+                    set -euo pipefail
+                    git config --global user.name "WENDY Autonomous Agent"
+                    git config --global user.email "wendy@psivi.com"
+                    git add -A
+                    if git diff --staged --quiet; then
+                      echo "No mutations to promote."
+                      exit 0
+                    fi
+                    ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+                    git commit -m "evolve: polyglot autonomous evolution at $ZULU [skip ci]"
+                    if ! git push origin main; then
+                      echo "[H_FAIL] Push to main failed."
+                      exit 1
+                    fi
+          WORKFLOW_EOF
+
+      - name: 🔧 Configure Git
+        run: |
+          git config user.name "WENDY Guest Compiler[bot]"
+          git config user.email "wendy-guest-compiler[bot]@users.noreply.github.com"
+
+      - name: 📤 Commit and Push
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -e
+          BRANCH="wendy/bootstrap-$(date +%Y%m%dT%H%M%S)"
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "feat(cortex): bootstrap Creusot pipeline files (sentinels)"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin "$BRANCH"
+          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
+
+      - name: 🧬 Open Draft PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh pr create \
+            --draft \
+            --title "feat(cortex): Bootstrap Creusot pipeline files" \
+            --body "Files contain __WENDY_SENTINEL_*__ placeholders. After merge, run wendy-restore-secrets.yml to replace them with real GitHub Actions expressions." \
+            --head "$BRANCH" \
+            --base main
