@@ -6,10 +6,13 @@
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
 \ Note: this file is interpreted (loaded), not compiled. In standard Forth,
-\ IF, THEN, ['], and ." are all compile-only — they only work inside
-\ : ... ; definitions. The catch-if-then pattern for "try to include a
-\ file, continue if it fails" must therefore live inside a colon word.
-\ See try-include below.
+\ IF, THEN, ['], and ." are compile-only — they only work inside
+\ : ... ; definitions. So the "try to include, continue on failure" pattern
+\ lives in try-include below, not at file scope.
+\
+\ Note 2: 8d-lyapunov's constants are inlined rather than pushed into
+\ extra locals. gforth has a per-word locals budget, and 25 locals (8 input
+\ + 1 output + 8 x-star + 8 sigma) overflows it. Inlining reduces to 9.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -38,20 +41,18 @@ s" gradients.fth" try-include-gradients
 : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
 
-: sigma ( -- s1 s2 s3 s4 s5 s6 s7 s8 )
-    1.0e0 300.0e0 20.0e0 0.01e0 5.0e0 1.0e0 1.0e0 1.0e0 ;
-
+\ Normalized 8D Lyapunov. Constants inlined to avoid gforth's locals budget:
+\   x-star = (1, 88, 0, 0, 101.3, 0, 0, 0)
+\   sigma  = (1, 300, 20, 0.01, 5, 1, 1, 1)
 : 8d-lyapunov { f1 f2 f3 f4 f5 f6 f7 f8 -- V }
-    x-star { b1 b2 b3 b4 b5 b6 b7 b8 }
-    sigma  { s1 s2 s3 s4 s5 s6 s7 s8 }
-    f1 b1 f- s1 f/  fdup f*
-    f2 b2 f- s2 f/  fdup f*  f+
-    f3 b3 f- s3 f/  fdup f*  f+
-    f4 b4 f- s4 f/  fdup f*  f+
-    f5 b5 f- s5 f/  fdup f*  f+
-    f6 b6 f- s6 f/  fdup f*  f+
-    f7 b7 f- s7 f/  fdup f*  f+
-    f8 b8 f- s8 f/  fdup f*  f+
+    f1 1.0e0   f- 1.0e0   f/ fdup f*
+    f2 88.0e0  f- 300.0e0 f/ fdup f* f+
+    f3 0.0e0   f- 20.0e0  f/ fdup f* f+
+    f4 0.0e0   f- 0.01e0  f/ fdup f* f+
+    f5 101.3e0 f- 5.0e0   f/ fdup f* f+
+    f6 0.0e0   f- 1.0e0   f/ fdup f* f+
+    f7 0.0e0   f- 1.0e0   f/ fdup f* f+
+    f8 0.0e0   f- 1.0e0   f/ fdup f* f+
 ;
 
 variable v-prev
