@@ -3,6 +3,9 @@
 //! Hard real-time, numerically stable telemetry processing.
 
 /// The [8_1_7] Topological State Mesh
+
+/// Contracted core: Hoare-style requires/ensures, verified by Creusot.
+pub mod contracts;
 pub mod topology;
 
 /// The llm.asm Qwen Substrate (CPU-Native SIMD & mlock)
