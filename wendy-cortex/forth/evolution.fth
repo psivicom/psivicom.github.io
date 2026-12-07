@@ -5,20 +5,35 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ Note: this file is interpreted (loaded), not compiled. So use ' (tick),
-\ not ['] (bracket-tick) — the latter is compile-only.
+\ Note: this file is interpreted (loaded), not compiled. In standard Forth,
+\ IF, THEN, ['], and ." are all compile-only — they only work inside
+\ : ... ; definitions. The catch-if-then pattern for "try to include a
+\ file, continue if it fails" must therefore live inside a colon word.
+\ See try-include below.
 
-s" connective_tissue.fth" ' included catch if 2drop then
-s" compost.fth" ' included catch if 2drop then
-s" contracts.fth" ' included catch if 2drop then
+: try-include ( c-addr u -- )
+    ['] included catch
+    if  2drop
+    then
+;
 
-s" gradients.fth" ' included catch if
-    ." gradients.fth not found. Falling back to Genesis baseline." cr
-    2drop
-    : load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
-        1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
-    ;
-then
+: try-include-gradients ( c-addr u -- )
+    ['] included catch
+    if
+        2drop
+        ." gradients.fth not found. Falling back to Genesis baseline." cr
+    then
+;
+
+\ Fallback definition — will be overridden if gradients.fth is present
+: load-biological-state ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
+    1.0e0 318.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0
+;
+
+s" connective_tissue.fth" try-include
+s" compost.fth" try-include
+s" contracts.fth" try-include
+s" gradients.fth" try-include-gradients
 
 : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
     1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
