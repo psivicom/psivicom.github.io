@@ -49,11 +49,24 @@ jobs:
       - name: Provision FORTH
         run: sudo apt-get install -y gforth
 
-      - name: Execute Evolution
-        env:
-          LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
+      - name: Compute v-prev from prior log
+        id: vprev
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.wendy/telemetry"
+          if [ -f "$GITHUB_WORKSPACE/.wendy/telemetry/lyapunov.log" ] && [ -s "$GITHUB_WORKSPACE/.wendy/telemetry/lyapunov.log" ]; then
+            V_PREV=$(tail -1 "$GITHUB_WORKSPACE/.wendy/telemetry/lyapunov.log" | sed -E 's/.*\|V=([0-9.eE+-]+).*/\1/')
+            echo "Prior V detected: $V_PREV"
+          else
+            V_PREV="0.0"
+            echo "No prior log; v-prev initialized to 0.0"
+          fi
+          echo "value=$V_PREV" >> $GITHUB_OUTPUT
+
+      - name: Execute Evolution
+        env:
+          V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
+          LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
+        run: |
           cd wendy-cortex/forth
           set +e
           gforth -m 32M -d 16M connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye" 2>&1 | tee /tmp/evolution-full.log
