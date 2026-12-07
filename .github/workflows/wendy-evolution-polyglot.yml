@@ -54,7 +54,7 @@ jobs:
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |
           cd wendy-cortex/forth
-          gforth connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
+          gforth -m 32M connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
 
       - name: Commit Evolved Sovereign Code
         run: |
