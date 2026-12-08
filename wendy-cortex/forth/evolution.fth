@@ -5,12 +5,15 @@
 \ dV   = V(t) - V(t-1)              -- discrete-time Lyapunov derivative
 \ Gate:  dV < 0 -> stable (crystallize);  dV >= 0 -> entropic (compost)
 \
-\ sigma = 292.5645193882358 = 230 * sqrt(phi)
-\   (identity: sqrt(phi-1) * sqrt(phi) = 1, so 230/sqrt(phi-1) = 230*sqrt(phi))
-\   With f2=318 and x*=88, V(t) lands on phi-1 to ~13 digits.
-\
-\ v-prev persistence: reads V_PREV_FROM_DISK env var (set by workflow).
-\ Note: gforth's getenv returns ( c-addr u ) — 2 items, no flag. u=0 if not found.
+\ sigma_v2 (climatic reference frame):
+\   The sigma vector was re-derived for LIVE WEATHER units, not for the
+\   earlier fallback state (318, 0, 0, 0, 101.3). Each dimension is now
+\   normalized by its climatological standard deviation for coastal BC:
+\     f2 temperature:  sigma 10 °C      (annual std)
+\     f3 humidity:     sigma 25 %       (annual std)
+\     f4 wind speed:   sigma 15 km/h    (annual std)
+\     f5 pressure:     sigma 2 kPa      (synoptic std)
+\   x-star values are climatological means: 10°C, 70%, 10 km/h, 101.3 kPa.
 
 : try-include ( c-addr u -- )
     ['] included catch
@@ -36,7 +39,7 @@ s" contracts.fth" try-include
 s" gradients.fth" try-include-gradients
 
 : x-star ( -- f1 f2 f3 f4 f5 f6 f7 f8 )
-    1.0e0 88.0e0 0.0e0 0.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
+    1.0e0 10.0e0 70.0e0 10.0e0 101.3e0 0.0e0 0.0e0 0.0e0 ;
 
 fvariable lyap1
 fvariable lyap2
@@ -60,14 +63,14 @@ fvariable log-dV
     lyap2 f!
     lyap1 f!
 
-    lyap1 f@ 1.0e0               f- 1.0e0               f/ fdup f*
-    lyap2 f@ 88.0e0              f- 292.5645193882358e0 f/ fdup f* f+
-    lyap3 f@ 0.0e0               f- 20.0e0              f/ fdup f* f+
-    lyap4 f@ 0.0e0               f- 0.01e0              f/ fdup f* f+
-    lyap5 f@ 101.3e0             f- 5.0e0               f/ fdup f* f+
-    lyap6 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
-    lyap7 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
-    lyap8 f@ 0.0e0               f- 1.0e0               f/ fdup f* f+
+    lyap1 f@ 1.0e0   f- 1.0e0   f/ fdup f*
+    lyap2 f@ 10.0e0  f- 10.0e0  f/ fdup f* f+
+    lyap3 f@ 70.0e0  f- 25.0e0  f/ fdup f* f+
+    lyap4 f@ 10.0e0  f- 15.0e0  f/ fdup f* f+
+    lyap5 f@ 101.3e0 f- 2.0e0   f/ fdup f* f+
+    lyap6 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
+    lyap7 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
+    lyap8 f@ 0.0e0   f- 1.0e0   f/ fdup f* f+
 ;
 
 variable v-prev
@@ -98,7 +101,7 @@ load-v-prev
 
     ."    V(t)  = " log-V  f@ f. cr
     ."    dV    = " log-dV f@ f. cr
-    ." LOG_LYAPUNOV|sigma=292.5645193882358|V=" log-V  f@ f.
+    ." LOG_LYAPUNOV|sigma=clim_v2|V=" log-V  f@ f.
     ." |dV=" log-dV f@ f.
     ." |ts=" zulu-now type cr
 
