@@ -67,6 +67,7 @@ jobs:
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |
+          printf '%s' "$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")" > /tmp/wendy-zulu.txt
           cd wendy-cortex/forth
           set +e
           gforth -m 32M -d 16M connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye" 2>&1 | tee /tmp/evolution-full.log
