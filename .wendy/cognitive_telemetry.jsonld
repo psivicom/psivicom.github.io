@@ -1,0 +1,22 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "wendy": "https://psivicom.github.io/ontology#"
+  },
+  "@type": "wendy:CognitiveState",
+  "name": "WENDY Sovereign Cortex",
+  "steward": "Emperor \u2660\ufe0f\ud83e\udebd (Louis-Philippe Audette)",
+  "timestamp": "2026-12-08T09:15:31.442Z",
+  "evolution_cycle": 1,
+  "biological_gradients": {
+    "thermal_drop": 0.0,
+    "phenology": 0.0,
+    "acoustic": 0.0,
+    "barometric": 0.0,
+    "solar": 0.0,
+    "topology": 0.0,
+    "entropy": 0.0
+  },
+  "license": "EUPL-1.2",
+  "open_science_alignment": "NASA OS101"
+}
