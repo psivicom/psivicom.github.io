@@ -1,0 +1,16 @@
+name: 🤖QWEN_OUTSIDE_CONNECT
+
+on:
+  workflow_dispatch:
+
+jobs:
+  execute-connect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Sovereign Domain
+        uses: actions/checkout@v4
+
+      - name: Execute 🤖QWEN_OUTSIDE_CONNECT Script
+        env:
+          WENDY_PAT: ${{ secrets.WENDY_PAT }}
+        run: python3 scripts/qwen_outside_connect.py
