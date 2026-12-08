@@ -51,7 +51,7 @@
     \ Prevents quote injection in shell arguments.
     s" /tmp/wendy_ipc_payload.txt" w/o create-file throw >r
     r@ write-file throw r> close-file throw
-    s" python3 ../scripts/wendy_ipc_client.py /tmp/wendy_ipc_payload.txt" system drop
+    s" python3 ../../scripts/wendy_ipc_client.py /tmp/wendy_ipc_payload.txt" system drop
 ;
 
 \ =========================================================================
