@@ -1,7 +1,5 @@
 {
-  "timestamp": "2026-11-30T14:45:28.034Z",
-  "timestamp": "2026-11-29T12:49:53.595Z",
-  "timestamp": "2026-12-01T23:22:22.593Z",
+  "timestamp": "2026-12-07T14:29:50.143Z",
   "module": "Weight-Space Surgeon",
   "target_layer": "MLP_Layer_15",
   "operation": "Vector_Subtraction",
