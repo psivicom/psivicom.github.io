@@ -4,17 +4,21 @@ Lyapunov analysis from .wendy/telemetry/lyapunov.log
 
 Parses LOG_LYAPUNOV lines and computes:
   - Per-run ratio: |dV_n / dV_{n-1}|
-  - Per-sigma Lyapunov exponent: mean(log(ratio)) per run
+  - Per-group Lyapunov exponent: mean(log(ratio)) per run
   - Verdict: stable (lambda < 0), marginal (lambda ~ 0), chaotic (lambda > 0)
 
 Why the regex uses [^|\\s]+ : gforth's `f.` emits a trailing space after
 every number, so a line looks like
 
-    LOG_LYAPUNOV|sigma=292.6|V=0.617899 |dV=0.617899 |ts=2026-12-07T20:15:37Z
+    LOG_LYAPUNOV|sigma=clim_v2|V=0.7390 |dV=-0.1230 |ts=2026-12-08T22:20:30Z
 
 The `[0-9.eE+-]+` class would stop at the space and then fail to find the
 literal `|dV=` that follows. `[^|\\s]+` matches any run of non-pipe,
 non-whitespace characters, which is robust to the trailing space.
+
+Why sigma is treated as a string, not a float: the sigma field is now
+an opaque group key ("clim_v2", or any label). It groups runs by
+reference frame but its numeric value is never needed for lambda.
 
 Run locally after >= 3 log entries exist:
     python3 scripts/lyapunov_analysis.py
@@ -46,7 +50,7 @@ def parse_log(path):
             continue
         try:
             records.append({
-                "sigma": float(m.group("sigma")),
+                "sigma": m.group("sigma"),           # string, opaque group key
                 "V":     float(m.group("V")),
                 "dV":    float(m.group("dV")),
             })
@@ -94,7 +98,7 @@ def main():
     for sigma in sorted(by_sigma.keys()):
         group = by_sigma[sigma]
         lam, n, note = compute_lambda(group)
-        print(f"=== sigma = {sigma} ===")
+        print(f"=== reference frame = {sigma} ===")
         print(f"  runs:        {len(group)}")
         print(f"  V range:     {min(r['V'] for r in group):.6f} .. {max(r['V'] for r in group):.6f}")
         print(f"  dV values:   {[round(r['dV'], 6) for r in group]}")
