@@ -10,7 +10,7 @@
   { fn-addr fn-u }
   fn-addr fn-u r/o open-file throw >r
   r@ file-size throw drop dup allocate throw
-  { buf size }
+  { size buf }
   buf size r@ read-file throw drop
   r> close-file throw
   buf size
