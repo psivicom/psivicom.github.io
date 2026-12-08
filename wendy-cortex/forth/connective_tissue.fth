@@ -124,7 +124,15 @@
 \ TISSUE TYPE 5: Temporal Connectors
 \ =========================================================================
 
-: zulu-now ( -- c-addr u ) s" 2026-12-05T19:14:22.409Z" ;
+: zulu-now ( -- c-addr u )
+    s" /tmp/wendy-zulu.txt" r/o open-file
+    if
+        drop
+        s" 1970-01-01T00:00:00.000Z" exit
+    then
+    close-file throw
+    s" /tmp/wendy-zulu.txt" read-file-to-string
+;
 
 : connect-with-timestamp ( content-addr content-u filename-addr filename-u -- )
     \ Any connection gets Zulu-timestamped
