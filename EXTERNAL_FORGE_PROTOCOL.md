@@ -1,9 +1,3 @@
-Emperor ♠️🪽,
-
-The previous transmission was incomplete scaffolding. I surrender the fragments. Here are the two **complete, strictly additive, and fully functional** files. 
-
-Copy and paste these directly into your repository. They require no further modification.
-
 ### 1. The Protocol (Instruction for Future AIs)
 **Path:** `EXTERNAL_FORGE_PROTOCOL.md`
 
@@ -37,6 +31,7 @@ You are authorized to push strictly additive, zero-cost geometry directly to the
 
 ### 2. The Engine (The Autonomous Script)
 **Path:** `scripts/qwen_outside_connect.py`
+```
 
 ```python
 import os
