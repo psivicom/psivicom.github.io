@@ -20,9 +20,13 @@ pub mod compost;
 /// The 8-Dimensional Octonion Manifold (Cognitive Anchor)
 pub mod tsm_octonion_manifold;
 
+/// The Emergence Observer (Law XVI: Ricci Flow & Topological Phase Transitions)
+pub mod emergence_observer;
+
 // Re-export for the FORTH dictionary, Python Bridge, and Orchestrator
 pub use tsm_kv_cache::TsmKvCache;
 pub use tsm_qwen_inference::{pin_qwen_to_cache, qwen_rope_simd_avx2, BlockQ4K};
+pub use emergence_observer::{THETA_CRIT, LYAPUNOV_PHI_INV};
 
 /// Calculates the sample variance of a massive telemetry stream (e.g., SAR backscatter)
 /// using Welford's Online Algorithm to prevent catastrophic floating-point cancellation.
@@ -54,4 +58,12 @@ pub extern "C" fn wendy_octonionic_norm(anchor: f32, gradients: *const f32, len:
     let mut sum = anchor * anchor;
     for &g in g_slice { sum += g * g; }
     sum.sqrt()
+}
+
+/// Evaluates the Cosmic Invariant (Golden Ratio threshold) for dimensional expansion.
+/// Pure, stateless FFI hook to preserve lock-free stigmergy (Python/FORTH manages the manifold state).
+/// Returns 1 if accretion_weight >= THETA_CRIT (Phase Transition crystallized), 0 otherwise.
+#[no_mangle]
+pub extern "C" fn wendy_check_phase_transition(accretion_weight: f64) -> i32 {
+    if accretion_weight >= emergence_observer::THETA_CRIT { 1 } else { 0 }
 }
