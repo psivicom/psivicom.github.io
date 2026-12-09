@@ -1,4 +1,4 @@
-name: 🛸WENDY Evolution Polyglot
+name: 🧠 WENDY Evolution (Polyglot + Live Weather + IPC)
 
 on:
   workflow_dispatch:
@@ -12,47 +12,57 @@ jobs:
   evolve:
     runs-on: ubuntu-latest
     steps:
-      - name: Grounding in the Repository
+      - name: 🌍 Grounding in the Repository
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
-      - name: Provision Python
+      - name: 🐍 Provision Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Plant the Python Roots
+      - name: 🌱 Plant the Python Roots
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt; fi
           python -m pip install -q PyJWT cryptography
 
-      - name: Execute TSM Compiler
+      - name: 🌿 Execute TSM Compiler
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/wendy_tsm_compiler.py
 
-      - name: Provision Rust Toolchain
+      - name: 🦀 Provision Rust Toolchain
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
           rustc --version
           cargo --version
 
-      - name: Build Rust Shared Library
+      - name: 🏛️ Build Rust Shared Library
         working-directory: wendy-cortex
         run: cargo build --release
 
-      - name: Provision FORTH
-        run: sudo apt-get install -y gforth
+      - name: 🏛️ Boot Rust Substrate (IPC Port 1966)
+        run: |
+          # Launch from repo root so any relative .wendy/ writes land in
+          # the real telemetry directory, not inside wendy-cortex/.
+          nohup ./wendy-cortex/target/release/wendy-cortex > wendy_ipc.log 2>&1 &
+          echo "Waiting for Tokio to bind IPC Port 1966..."
+          sleep 5
+          echo "--- IPC log head ---"
+          head -10 wendy_ipc.log || true
 
-      - name: Fetch Live Weather Gradients
+      - name: 🧠 Provision FORTH Interpreter
+        run: sudo apt-get update && sudo apt-get install -y gforth
+
+      - name: 🌤️ Fetch Live Weather Gradients
         run: python3 scripts/generate_gradients.py
 
-      - name: Compute v-prev from prior log
+      - name: 📊 Compute v-prev from prior log
         id: vprev
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.wendy/telemetry"
@@ -65,7 +75,7 @@ jobs:
           fi
           echo "value=$V_PREV" >> $GITHUB_OUTPUT
 
-      - name: Execute Evolution
+      - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
@@ -80,7 +90,14 @@ jobs:
           fi
           exit $gforth_exit
 
-      - name: Commit Evolved Sovereign Code
+      - name: 🛑 Stop Rust Substrate
+        if: always()
+        run: |
+          pkill -f "wendy-cortex/target/release/wendy-cortex" || true
+          echo "--- IPC log tail ---"
+          tail -20 wendy_ipc.log 2>/dev/null || true
+
+      - name: 💾 Commit Evolved Sovereign Code
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -89,14 +106,14 @@ jobs:
           git config --global user.email "wendy@psivi.com"
           git add -A
           if git diff --staged --quiet; then
-            echo "No mutations to promote."
+            ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+            echo "[$ZULU] No mutations to promote."
             exit 0
           fi
           ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-          git commit -m "evolve: polyglot autonomous evolution at $ZULU [skip ci]"
+          git commit -m "🧬 evolve: polyglot autonomous evolution at $ZULU [skip ci]"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
 
-          # Retry loop: handle concurrent runs racing to push to main
           for attempt in 1 2 3; do
             if git push origin main 2>/dev/null; then
               echo "Push succeeded on attempt $attempt"
@@ -104,31 +121,24 @@ jobs:
             fi
             echo "Push rejected on attempt $attempt; rebasing onto latest main..."
             git fetch origin main
-
             if git rebase origin/main 2>/dev/null; then
               continue
             fi
-
-            # Rebase conflicted; recover our log additions and replay on main
             echo "Rebase conflict; recovering log lines and replaying..."
             git rebase --abort 2>/dev/null || true
-
             OUR_NEW_LINES=$(git diff origin/main..HEAD -- .wendy/telemetry/lyapunov.log 2>/dev/null \
                             | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)
-
             git reset --hard origin/main
             if [ -n "$OUR_NEW_LINES" ]; then
               echo "$OUR_NEW_LINES" >> .wendy/telemetry/lyapunov.log
             fi
-
             git add -A
             if git diff --staged --quiet; then
               echo "Nothing to re-commit; our changes already on main."
               exit 0
             fi
-            git commit -m "evolve: polyglot autonomous evolution (recovered) [skip ci]"
+            git commit -m "🧬 evolve: polyglot autonomous evolution (recovered) [skip ci]"
             sleep 5
           done
-
           echo "[H_FAIL] Push failed after 3 attempts."
           exit 1
