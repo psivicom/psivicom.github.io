@@ -69,6 +69,8 @@ jobs:
           gforth connective_tissue.fth evolution.fth -e "WENDY-EVOLVE" -e "bye"
 
       - name: 💾 Commit Evolved Sovereign Code (Race-Safe)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config --global user.name "WENDY Autonomous Agent"
@@ -81,7 +83,43 @@ jobs:
           fi
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧬 evolve: polyglot autonomous evolution at $ZULU_TIME [skip ci]"
-          if ! git push origin main; then
-            echo "[H_FAIL] Push to main failed — check token permissions, branch protection, or fast-forward."
-            exit 1
-          fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          # Retry loop: handle concurrent runs racing to push to main
+          for attempt in 1 2 3; do
+            if git push origin main 2>/dev/null; then
+              echo "Push succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt; rebasing onto latest main..."
+            git fetch origin main
+
+            if git rebase origin/main 2>/dev/null; then
+              continue
+            fi
+
+            # Rebase conflicted; recover our changes and replay on main
+            echo "Rebase conflict; recovering and replaying..."
+            git rebase --abort 2>/dev/null || true
+
+            OUR_NEW_FILES=$(git diff --name-only origin/main..HEAD 2>/dev/null || true)
+            git reset --hard origin/main
+
+            # Re-apply our working-tree changes on top of main
+            if [ -n "$OUR_NEW_FILES" ]; then
+              git checkout HEAD -- . 2>/dev/null || true
+              for f in $OUR_NEW_FILES; do
+                [ -f "$f" ] && git add "$f"
+              done
+            fi
+
+            if git diff --staged --quiet; then
+              echo "Nothing to re-commit; our changes already on main."
+              exit 0
+            fi
+            git commit -m "🧬 evolve: polyglot autonomous evolution (recovered) [skip ci]"
+            sleep 5
+          done
+
+          echo "[H_FAIL] Push failed after 3 attempts."
+          exit 1
