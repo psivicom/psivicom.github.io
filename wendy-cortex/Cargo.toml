@@ -15,6 +15,14 @@ crate-type = ["cdylib", "rlib"]
 name = "wendy-cortex"
 path = "src/main.rs"
 
+[[bin]]
+name = "wendy-autonomous-core"
+path = "src/autonomous_core.rs"
+
+[[bin]]
+name = "wendy-crystalline-executor"
+path = "src/crystalline_executor.rs"
+
 [dependencies]
 # Async Runtime (Tokio)
 tokio = { version = "1.35", features = ["full"] }
