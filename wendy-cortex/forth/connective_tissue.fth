@@ -18,8 +18,8 @@
 
 : append-to-file ( c-addr c-u fn-addr fn-u -- )
   { c-addr c-u fn-addr fn-u }
-  fn-addr fn-u r/o open-file 0= if
-    dup file-size throw rot reposition-file throw
+  fn-addr fn-u r/w open-file 0= if
+    dup dup file-size throw rot reposition-file throw
   else
     drop fn-addr fn-u w/o create-file throw
   then
