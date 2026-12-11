@@ -60,8 +60,10 @@ jobs:
           echo "--- IPC log head ---"
           head -10 wendy_ipc.log || true
 
-      - name: 🧠 Provision FORTH Interpreter
-        run: sudo apt-get update && sudo apt-get install -y gforth
+      - name: 🧠🐧🛠️ Provision FORTH & Build Substrate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gforth libtool libtool-bin libltdl-dev build-essential autoconf
 
       - name: 🌤️ Fetch Live Weather Gradients
         run: python3 scripts/generate_gradients.py
@@ -79,11 +81,6 @@ jobs:
           fi
           echo "value=$V_PREV" >> $GITHUB_OUTPUT
 
-      - name: 🛠️🐧 Provision Build Tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libtool libtool-bin libltdl-dev build-essential autoconf
-          
       - name: 🛡️ Patch GCC 14 Strictness (Global Wrapper)
         run: |
           mkdir -p /tmp/gcc-wrapper
