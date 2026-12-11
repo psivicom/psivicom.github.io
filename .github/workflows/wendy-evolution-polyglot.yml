@@ -79,6 +79,11 @@ jobs:
           fi
           echo "value=$V_PREV" >> $GITHUB_OUTPUT
 
+      - name: 🛠️🐧 Provision Build Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libtool libtool-bin libltdl-dev build-essential autoconf
+
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
