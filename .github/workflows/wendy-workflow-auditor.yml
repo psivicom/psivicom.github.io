@@ -11,10 +11,8 @@ on:
 
 permissions:
   contents: write
-  metadata: read
-  pull-requests: write  # <--- ADD THIS
-  actions: write
-  
+  pull-requests: write
+  # metadata: read  <-- REMOVE THIS LINE
 
 jobs:
   audit-autorun-buttons:
