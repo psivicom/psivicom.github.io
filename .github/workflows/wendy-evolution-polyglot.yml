@@ -60,11 +60,6 @@ jobs:
           echo "--- IPC log head ---"
           head -10 wendy_ipc.log || true
 
-      - name: 🐧 Provision Sovereign Build Tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libtool libtool-bin libltdl-dev build-essential autoconf automake
-
       - name: 🧠 Provision FORTH Interpreter
         run: sudo apt-get update && sudo apt-get install -y gforth
 
