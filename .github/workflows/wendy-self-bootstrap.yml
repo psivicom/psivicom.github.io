@@ -10,8 +10,10 @@ on:
 
 permissions:
   contents: write
-  metadata: read
-  pull-requests: write  # <--- ADD THIS
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
 
 jobs:
   fix-permissions:
