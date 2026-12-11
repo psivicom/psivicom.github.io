@@ -8,8 +8,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: write
+  metadata: read
+  pull-requests: write  # <--- ADD THIS
+  id-token: write
   checks: write
 
 env:
