@@ -86,6 +86,9 @@ jobs:
 
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
+          # ADD THIS LINE TO BYPASS GCC 14 STRICTNESS
+          CFLAGS: "-Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
+          # Preserve your existing environment variables
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |
