@@ -21,7 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      metadata: read
       pull-requests: write  # <--- ADD THIS
     steps:
       - name: 📥 Checkout
