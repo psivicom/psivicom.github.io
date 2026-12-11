@@ -9,7 +9,9 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  metadata: read
+  pull-requests: write  # <--- ADD THIS
+
 
 jobs:
   sync:
