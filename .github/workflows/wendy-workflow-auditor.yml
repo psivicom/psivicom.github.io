@@ -12,7 +12,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  # metadata: read  <-- REMOVE THIS LINE
+  issues: write
+  actions: read      # Use 'actions' instead of 'workflows' to read workflow runs
+  id-token: write    # Required for OIDC secure deployments
 
 jobs:
   audit-autorun-buttons:
