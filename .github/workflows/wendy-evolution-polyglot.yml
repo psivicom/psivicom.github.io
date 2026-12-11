@@ -7,8 +7,10 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write  # <--- ADD THIS
-
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
 
 jobs:
   evolve:
@@ -58,8 +60,10 @@ jobs:
           echo "--- IPC log head ---"
           head -10 wendy_ipc.log || true
 
-      - name: 🧠 Provision FORTH Interpreter
-        run: sudo apt-get update && sudo apt-get install -y gforth
+      - name: 🧠🐧🛠️ Provision FORTH & Build Substrate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gforth libtool libtool-bin libltdl-dev build-essential autoconf
 
       - name: 🌤️ Fetch Live Weather Gradients
         run: python3 scripts/generate_gradients.py
@@ -77,8 +81,22 @@ jobs:
           fi
           echo "value=$V_PREV" >> $GITHUB_OUTPUT
 
+      - name: 🛡️ Patch GCC 14 Strictness (Global Wrapper)
+        run: |
+          mkdir -p /tmp/gcc-wrapper
+          cat << 'EOF' > /tmp/gcc-wrapper/gcc
+          #!/bin/bash
+          exec /usr/bin/gcc -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=return-type "$@"
+          EOF
+          cp /tmp/gcc-wrapper/gcc /tmp/gcc-wrapper/cc
+          chmod +x /tmp/gcc-wrapper/gcc /tmp/gcc-wrapper/cc
+          echo "/tmp/gcc-wrapper" >> $GITHUB_PATH
+
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
+          # ADD THIS LINE TO BYPASS GCC 14 STRICTNESS
+          CFLAGS: "-Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
+          # Preserve your existing environment variables
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |

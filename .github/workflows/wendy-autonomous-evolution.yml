@@ -37,6 +37,11 @@ jobs:
       - name: 📦 Install Sovereign Dependencies
         run: pip install -r requirements-core.txt
 
+      - name: 🐧🛠️ Provision Build Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libtool libtool-bin libltdl-dev build-essential autoconf
+
       - name: 🧬 Run Evolution & Open Science Foraging
         env:
           # INJECT: The Polite Pool Variable for OpenAlex / Unpaywall
