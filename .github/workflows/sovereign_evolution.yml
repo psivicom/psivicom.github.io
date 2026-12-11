@@ -17,7 +17,10 @@ jobs:
       !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+       contents: write
+       metadata: read
+       pull-requests: write  # <--- ADD THIS
+
     steps:
       - uses: actions/checkout@v4
         with:
