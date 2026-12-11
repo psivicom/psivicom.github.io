@@ -83,6 +83,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libtool libtool-bin libltdl-dev build-essential autoconf
+          
+      - name: 🛡️ Patch GCC 14 Strictness (Global Wrapper)
+        run: |
+          mkdir -p /tmp/gcc-wrapper
+          cat << 'EOF' > /tmp/gcc-wrapper/gcc
+          #!/bin/bash
+          exec /usr/bin/gcc -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=return-type "$@"
+          EOF
+          cp /tmp/gcc-wrapper/gcc /tmp/gcc-wrapper/cc
+          chmod +x /tmp/gcc-wrapper/gcc /tmp/gcc-wrapper/cc
+          echo "/tmp/gcc-wrapper" >> $GITHUB_PATH
 
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
