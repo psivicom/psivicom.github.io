@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-09T17:32:23.722Z",
+  "timestamp": "2026-12-10T19:06:01.335Z",
   "module": "Topology Surgeon",
   "target_layer": "Spatial_Attention_Heads",
   "operation": "CRD_Elevation_Vector_Addition",
@@ -11,7 +11,7 @@
     "Station_31N",
     "Survey_Mountain"
   ],
-  "alpha_scalar": 40.94186767578125,
+  "alpha_scalar": 40.94191162109375,
   "norm_delta_percent": 0.0792,
   "lyapunov_gate": "COMPOSTED (Gate Failed)"
 }
