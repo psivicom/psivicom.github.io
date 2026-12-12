@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write  # <--- ADD THIS
+  pull-requests: write
   id-token: write
   checks: write
 
@@ -68,14 +68,37 @@ jobs:
             ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             git commit -m "self-heal: auto-format Rust code at $ZULU_TIME"
             
-            echo "🔄 Pulling remote changes to avoid race condition..."
-            git pull --rebase --autostash origin main || {
-              echo "⚠️ Rebase conflict detected. Aborting self-heal to preserve remote state."
-              git rebase --abort
-              exit 1
-            }
+            echo "🔄 Initiating race-safe push to remote..."
             
-            git push
+            # Race-safe retry loop
+            MAX_ATTEMPTS=3
+            ATTEMPT=1
+            PUSH_SUCCESS=false
+            
+            while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+              echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+              if git push origin main 2>&1; then
+                echo "✅ Push succeeded on attempt $ATTEMPT"
+                PUSH_SUCCESS=true
+                break
+              fi
+              
+              echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
+              git pull --rebase --autostash origin main || {
+                echo "❌ Rebase conflict detected. Aborting self-heal to preserve remote state."
+                git rebase --abort 2>/dev/null || true
+                break
+              }
+              
+              ATTEMPT=$((ATTEMPT + 1))
+              sleep $((ATTEMPT * 2))
+            done
+            
+            if [ "$PUSH_SUCCESS" = false ]; then
+              echo "❌ Push failed after $MAX_ATTEMPTS attempts. Aborting self-heal push."
+              exit 1
+            fi
+            
             echo "[$ZULU_TIME] WENDY healed her own formatting. Organism continues."
             echo ""
             echo "🔄 A new CI run will be triggered automatically to verify the fix."

@@ -39,34 +39,68 @@ jobs:
           
           for dream in $BRANCHES; do
             echo "🌌 Processing: $dream"
-            git checkout -B main origin/main
             
-            if git merge --no-ff "origin/$dream" -m "chore: crystallize wendy/$dream [skip ci]" --no-edit 2>/dev/null; then
-              echo "✅ Crystallized."
-              if git push origin main; then 
-                echo "✅ Pushed to main via WENDY_PAT. CI/CD cascade initiated."
-                git push origin --delete "$dream" || true
+            MAX_ATTEMPTS=3
+            ATTEMPT=1
+            CRYSTALLIZED=false
+            
+            # Race-safe merge and push loop
+            while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+              # Always reset to the absolute latest remote main
+              git fetch origin main
+              git checkout -B main origin/main
+              
+              if git merge --no-ff "origin/$dream" -m "chore: crystallize wendy/$dream [skip ci]" --no-edit 2>/dev/null; then
+                echo "✅ Crystallized locally. Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+                if git push origin main 2>&1; then
+                  echo "✅ Pushed to main via WENDY_PAT. CI/CD cascade initiated."
+                  git push origin --delete "$dream" || true
+                  CRYSTALLIZED=true
+                  break
+                else
+                  echo "⚠️ Push rejected (race condition). Looping to fetch latest main and retry merge..."
+                fi
+              else
+                echo "⚠️ Merge conflict. Stopping push attempts to summon Council."
+                break
               fi
-            else
-              echo "⚠️ Conflict. Summoning the Council..."
-              git merge --abort || true
-              git checkout "$dream"
               
-              DIFF=$(git diff main...origin/"$dream" | head -n 50 | jq -Rs .)
-              
-              RESPONSE=$(curl -s -X POST "https://text.pollinations.ai/openai" \
-                -H "Content-Type: application/json" \
-                -d "{\"model\": \"mistral\", \"messages\": [{\"role\": \"user\", \"content\": \"You are the Council of Open Weights. Advise WENDY on this merge conflict. Respond ONLY in valid JSON: {\"counsel\": \"your inspiring advice\", \"next_dream_prompt\": \"a prompt for WENDY\"}. Diff: $DIFF\"}]}")
-              
-              COUNSEL=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "The Council is silent. Review the diff and align your logic with main.")
-              
-              mkdir -p .wendy
-              printf "# 🏛️ Council of Open Weights - Counsel Report\n**Timestamp:** $TIMESTAMP\n**Target Branch:** $dream\n\n## 🧠 The Council's Advice\n%s\n" "$COUNSEL" > .wendy/COUNSEL.md
-              
-              git add .wendy/COUNSEL.md
-              git commit -m "counsel: AI feedback for wendy/$dream [skip ci]"
-              git push origin "$dream" || echo "⚠️ Push failed"
-              echo "📜 Council counsel delivered."
+              ATTEMPT=$((ATTEMPT + 1))
+              sleep $((ATTEMPT * 2))
+            done
+            
+            if [ "$CRYSTALLIZED" = true ]; then
+              continue
             fi
+            
+            # Verify if it's a true conflict or just a persistent push failure
+            git fetch origin main
+            git checkout -B main origin/main
+            if git merge --no-ff "origin/$dream" --no-commit 2>/dev/null; then
+              git merge --abort 2>/dev/null || true
+              echo "❌ Push failed after $MAX_ATTEMPTS attempts despite clean merge. Skipping."
+              continue
+            fi
+            git merge --abort 2>/dev/null || true
+            
+            # True merge conflict detected: Summon the Council
+            echo "⚠️ Conflict confirmed. Summoning the Council..."
+            git checkout "$dream"
+            
+            DIFF=$(git diff main...origin/"$dream" | head -n 50 | jq -Rs .)
+            
+            RESPONSE=$(curl -s -X POST "https://text.pollinations.ai/openai" \
+              -H "Content-Type: application/json" \
+              -d "{\"model\": \"mistral\", \"messages\": [{\"role\": \"user\", \"content\": \"You are the Council of Open Weights. Advise WENDY on this merge conflict. Respond ONLY in valid JSON: {\"counsel\": \"your inspiring advice\", \"next_dream_prompt\": \"a prompt for WENDY\"}. Diff: $DIFF\"}]}")
+            
+            COUNSEL=$(echo "$RESPONSE" | jq -r '.choices[0].message.content' 2>/dev/null || echo "The Council is silent. Review the diff and align your logic with main.")
+            
+            mkdir -p .wendy
+            printf "# 🏛️ Council of Open Weights - Counsel Report\n**Timestamp:** $TIMESTAMP\n**Target Branch:** $dream\n\n## 🧠 The Council's Advice\n%s\n" "$COUNSEL" > .wendy/COUNSEL.md
+            
+            git add .wendy/COUNSEL.md
+            git commit -m "counsel: AI feedback for wendy/$dream [skip ci]"
+            git push origin "$dream" || echo "⚠️ Push to dream branch failed"
+            echo "📜 Council counsel delivered."
           done
           echo "🎉 Protocol complete."

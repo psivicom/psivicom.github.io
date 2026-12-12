@@ -16,6 +16,7 @@ jobs:
       - name: 🌍 Grounding
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           token: ${{ secrets.WENDY_PAT }}
 
       - name: 🐍 Provision Python
@@ -40,12 +41,41 @@ jobs:
       - name: 🌙 Execute Ouroboros Consolidation
         run: python3 scripts/wendy_ouroboros.py
 
-      - name: 💾 Commit Nocturnal Mutations
+      - name: 💾 Commit Nocturnal Mutations (Race-Safe)
         run: |
+          set -euo pipefail
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
-          git add .wendy/ .wendy_state.json
-          if git diff --staged --quiet; then exit 0; fi
+          
+          git add -A
+          
+          if git diff --staged --quiet; then
+            echo "🟢 No nocturnal mutations to promote."
+            exit 0
+          fi
+          
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🌙 ouroboros: nocturnal consolidation at $ZULU_TIME [skip ci]"
-          git push origin main || echo "Push deferred."
+          
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+            if git push origin main 2>&1; then
+              echo "✅ Push succeeded on attempt $ATTEMPT"
+              exit 0
+            fi
+            
+            echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
+            git pull --rebase --autostash origin main || {
+              echo "❌ Rebase conflict. Aborting."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            }
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+          
+          echo "❌ Push failed after $MAX_ATTEMPTS attempts."
+          exit 1
