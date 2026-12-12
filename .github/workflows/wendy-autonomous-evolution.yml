@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write  # <--- ADD THIS
+      pull-requests: write
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v4
@@ -50,13 +50,43 @@ jobs:
           # Executing the evolution engine with open-science routing enabled
           python3 scripts/wendy_evolution_engine.py
       
-      - name: 💾 Commit Evolution State
+      - name: 💾 Commit Evolution State (Race-Safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
-          # ADDITIVE: Added .wendy/ to capture the hive_memory cache and citation graph
-          git add .wendy_state.json .wendy_dream.gmi wendy_core/ .wendy/
+          # ADDITIVE: Capture the hive_memory cache and citation graph
+          # (|| true prevents failure if a file doesn't exist yet on the first run)
+          git add .wendy_state.json .wendy_dream.gmi wendy_core/ .wendy/ || true
           
-          git diff --staged --quiet || git commit -m "🧬 wendy: autonomous evolution cycle [skip ci]"
-          git push
+          # Exit cleanly if there are no actual changes to commit
+          if git diff --staged --quiet; then
+            echo "🟢 No mutations to promote."
+            exit 0
+          fi
+          
+          git commit -m "🧬 wendy: autonomous evolution cycle [skip ci]"
+          
+          # Race-safe retry loop
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+            if git push origin main 2>&1; then
+              echo "✅ Push succeeded on attempt $ATTEMPT"
+              exit 0
+            fi
+            
+            echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
+            git pull --rebase --autostash origin main || {
+              echo "❌ Rebase conflict. Aborting to prevent data corruption."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            }
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+          
+          echo "❌ Push failed after $MAX_ATTEMPTS attempts."
+          exit 1
