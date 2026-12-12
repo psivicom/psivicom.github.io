@@ -10,6 +10,7 @@ on:
       - '.github/workflows/**'
 
   workflow_dispatch:
+
 jobs:
   sovereign-evolve:
     if: |
@@ -17,8 +18,8 @@ jobs:
       !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     permissions:
-       contents: write
-       pull-requests: write  # <--- ADD THIS
+      contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +31,41 @@ jobs:
           # Insert your original sovereign evolution logic here
           echo "Sovereign evolution preserved - insert original script body"
       
-      - name: Commit Sovereign State
+      - name: 💾 Commit Sovereign State (Race-Safe)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .provenance/ .wendy/
-          git diff --staged --quiet || git commit -m "sovereign: state crystallization [skip ci]"
-          git push
+          
+          # Add the sovereign directories (|| true prevents failure if they are empty/missing)
+          git add .provenance/ .wendy/ || true
+          
+          if git diff --staged --quiet; then
+            echo "🟢 No sovereign state changes to commit."
+            exit 0
+          fi
+          
+          git commit -m "sovereign: state crystallization [skip ci]"
+          
+          # Race-safe retry loop
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+            if git push origin main 2>&1; then
+              echo "✅ Push succeeded on attempt $ATTEMPT"
+              exit 0
+            fi
+            
+            echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
+            git pull --rebase --autostash origin main || {
+              echo "❌ Rebase conflict. Aborting."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            }
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+          
+          echo "❌ Push failed after $MAX_ATTEMPTS attempts."
+          exit 1
