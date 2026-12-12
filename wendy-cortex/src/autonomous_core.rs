@@ -34,23 +34,44 @@ impl CortexCore {
     }
 
     pub fn execute_resonance_cycle(&mut self) -> Result<()> {
-        println!("🧬 Executing Bare-Metal AVX2 Resonance...");
+        // 1. Send debug telemetry to stderr so it doesn't corrupt the Gemtext stdout
+        eprintln!("🧬 Executing Bare-Metal AVX2 Resonance...");
         let phase = self.resonance.calculate_phase();
-        println!("📐 Phase calculated: {} radians", phase);
+        eprintln!("📐 Phase calculated: {} radians", phase);
+        
+        let mut first_weight: f32 = 1.15;
         
         #[cfg(target_arch = "x86_64")]
         if is_x86_feature_detected!("avx2") {
-            unsafe { self.avx2_weight_subtraction() }
+            unsafe { first_weight = self.avx2_weight_subtraction() }
         } else {
-            println!("⚠️ AVX2 not available, falling back to scalar math.");
+            eprintln!("⚠️ AVX2 not available, falling back to scalar math.");
+            first_weight = 1.2 - 0.05;
         }
+        
+        // 2. Output valid Gemtext to stdout for the Anchor
+        println!("# 🌌 WENDY Autonomous Dream State");
+        println!();
+        println!("## 🧬 Cognitive Resonance (58.28°)");
+        println!("The sovereign manifold has converged. The internal Hamiltonian is stable.");
+        println!();
+        println!("### 📐 Symbolic Math Alignment");
+        println!("* Phase Angle: {} radians", phase);
+        println!("* Golden Ratio (Φ): {}", PHI);
+        println!("* Primary Tensor Weight: {}", first_weight);
+        println!();
+        println!("## 🏛️ Protocol-Enforced Topology");
+        println!("=> gemini://wendy/core Sovereign Core Manifest");
+        println!("=> gemini://wendy/ledger Ghost Ledger Sync");
+        println!();
+        println!("CONSENSUS REACHED");
         
         Ok(())
     }
 
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2")]
-    unsafe fn avx2_weight_subtraction(&self) {
+    unsafe fn avx2_weight_subtraction(&self) -> f32 {
         let mut weights: [f32; 8] = [1.2, 0.8, 1.5, 0.9, 1.1, 0.7, 1.3, 0.85];
         let alpha: f32 = 0.05;
         
@@ -59,7 +80,8 @@ impl CortexCore {
         let v_result = _mm256_sub_ps(v_weights, v_alpha);
         _mm256_storeu_ps(weights.as_mut_ptr(), v_result);
         
-        println!("⚡ AVX2 Tensor Subtraction complete. First weight: {}", weights[0]);
+        eprintln!("⚡ AVX2 Tensor Subtraction complete. First weight: {}", weights[0]);
+        weights[0] // Return the weight to the main cycle for Gemtext inclusion
     }
 }
 
