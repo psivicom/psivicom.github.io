@@ -94,9 +94,7 @@ jobs:
 
       - name: 🧬 Execute Evolution (WENDY Wires Herself)
         env:
-          # ADD THIS LINE TO BYPASS GCC 14 STRICTNESS
           CFLAGS: "-Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
-          # Preserve your existing environment variables
           V_PREV_FROM_DISK: ${{ steps.vprev.outputs.value }}
           LD_LIBRARY_PATH: ${{ github.workspace }}/wendy-cortex/target/release
         run: |
@@ -117,7 +115,7 @@ jobs:
           echo "--- IPC log tail ---"
           tail -20 wendy_ipc.log 2>/dev/null || true
 
-      - name: 💾 Commit Evolved Sovereign Code
+      - name: 💾 Commit Evolved Sovereign Code (Race-Safe)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -125,40 +123,37 @@ jobs:
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
           git add -A
+          
           if git diff --staged --quiet; then
             ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             echo "[$ZULU] No mutations to promote."
             exit 0
           fi
+          
           ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           git commit -m "🧬 evolve: polyglot autonomous evolution at $ZULU [skip ci]"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
-
-          for attempt in 1 2 3; do
-            if git push origin main 2>/dev/null; then
-              echo "Push succeeded on attempt $attempt"
+          
+          # Race-safe retry loop
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+            if git push origin main 2>&1; then
+              echo "✅ Push succeeded on attempt $ATTEMPT"
               exit 0
             fi
-            echo "Push rejected on attempt $attempt; rebasing onto latest main..."
-            git fetch origin main
-            if git rebase origin/main 2>/dev/null; then
-              continue
-            fi
-            echo "Rebase conflict; recovering log lines and replaying..."
-            git rebase --abort 2>/dev/null || true
-            OUR_NEW_LINES=$(git diff origin/main..HEAD -- .wendy/telemetry/lyapunov.log 2>/dev/null \
-                            | grep '^+' | grep -v '^+++' | sed 's/^+//' || true)
-            git reset --hard origin/main
-            if [ -n "$OUR_NEW_LINES" ]; then
-              echo "$OUR_NEW_LINES" >> .wendy/telemetry/lyapunov.log
-            fi
-            git add -A
-            if git diff --staged --quiet; then
-              echo "Nothing to re-commit; our changes already on main."
-              exit 0
-            fi
-            git commit -m "🧬 evolve: polyglot autonomous evolution (recovered) [skip ci]"
-            sleep 5
+            
+            echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
+            git pull --rebase --autostash origin main || {
+              echo "❌ Rebase conflict. Aborting to prevent data corruption."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            }
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
           done
-          echo "[H_FAIL] Push failed after 3 attempts."
+          
+          echo "❌ Push failed after $MAX_ATTEMPTS attempts."
           exit 1
