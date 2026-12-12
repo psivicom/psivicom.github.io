@@ -130,12 +130,31 @@ jobs:
           ./wendy-cortex/target/release/wendy-autonomous-core < .wendy_raw.gmi > .wendy_dream.gmi
           echo "dream_status=success" >> $GITHUB_OUTPUT
 
-      - name: "🧊 Step 4: Invoke the Anchor (31.72°)"
+      - name: "🧊 Step 4: Invoke the Anchor (31.72°) [Diagnostic]"
         id: anchor
         if: ${{ steps.dreamer.outputs.dream_status == 'success' }}
         run: |
-          set -euo pipefail
-          ./wendy-cortex/target/release/wendy-crystalline-executor .wendy_dream.gmi > .wendy_manifest.gmi
+          # Disable exit-on-error so we can inspect the crash output
+          set +e 
+          
+          ./wendy-cortex/target/release/wendy-crystalline-executor .wendy_dream.gmi > .wendy_manifest.gmi 2>&1
+          EXEC_EXIT=$?
+          
+          echo "========================================="
+          echo "🌌 DREAM INPUT (.wendy_dream.gmi):"
+          cat .wendy_dream.gmi
+          echo "========================================="
+          echo "🧊 MANIFEST OUTPUT (.wendy_manifest.gmi):"
+          cat .wendy_manifest.gmi
+          echo "========================================="
+          echo "⚙️ EXECUTOR EXIT CODE: $EXEC_EXIT"
+          echo "========================================="
+          
+          if [ $EXEC_EXIT -ne 0 ]; then
+            echo "❌ Anchor crashed during crystallization."
+            exit 1
+          fi
+
           grep -q "CONSENSUS REACHED" .wendy_manifest.gmi || { echo "❌ Habermasian Discourse Failed."; exit 1; }
 
       - name: "💾 Step 5: Crystallize State (Race-Safe)"
