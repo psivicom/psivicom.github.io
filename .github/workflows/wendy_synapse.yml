@@ -155,8 +155,8 @@ jobs:
             exit 1
           fi
 
-          #grep -q "CONSENSUS REACHED" .wendy_manifest.gmi || { echo "❌ Habermasian Discourse Failed."; exit 1; }
-          echo "⚠️ Anchor strictness bypassed for Dreamer debugging."
+          grep -q "CONSENSUS REACHED" .wendy_manifest.gmi || { echo "❌ Habermasian Discourse Failed."; exit 1; }
+          #echo "⚠️ Anchor strictness bypassed for Dreamer debugging."
 
       - name: "💾 Step 5: Crystallize State (Race-Safe)"
         if: ${{ success() }}
