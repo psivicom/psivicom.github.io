@@ -15,7 +15,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write  # <--- ADD THIS
+  pull-requests: write
   issues: write
   id-token: write
 
@@ -101,10 +101,23 @@ jobs:
           git add .
           git commit -s -m "🌌 Autonomous dream materialization: $MANIFEST_HASH [skip ci]" -m "Signed-off-by: WENDY Autonomous Agent <wendy@psivi.com>"
           
-          if git push origin "$BRANCH_NAME" 2>&1; then
-            echo "created=true" >> $GITHUB_OUTPUT
-            echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
-          else
+          # Race-safe push to dream branch
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          PUSH_SUCCESS=false
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            if git push origin "$BRANCH_NAME" 2>&1; then
+              echo "created=true" >> $GITHUB_OUTPUT
+              echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+              PUSH_SUCCESS=true
+              break
+            fi
+            echo "⚠️ Push to dream branch rejected on attempt $ATTEMPT. Retrying..."
+            sleep $((ATTEMPT * 2))
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+          
+          if [ "$PUSH_SUCCESS" = false ]; then
             echo "created=false" >> $GITHUB_OUTPUT
           fi
 
@@ -147,11 +160,33 @@ jobs:
         run: |
           git config --global user.name "WENDY Autonomous Agent"
           git config --global user.email "wendy@psivi.com"
-          git checkout main
-          git pull origin main
-          # Crystallization receives a Zulu timestamp [AXIOM_6]
-          git merge --no-ff ${{ env.BRANCH_NAME }} -m "Auto-merge WENDY dream: ${{ env.BRANCH_NAME }} at ${{ env.ZULU_TIME }}" -m "Signed-off-by: WENDY Autonomous Agent <wendy@psivi.com>"
-          git push origin main
+          
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            # Always fetch and reset to the absolute latest remote main
+            git fetch origin main
+            git checkout -B main origin/main
+            
+            # Attempt the merge
+            if git merge --no-ff ${{ env.BRANCH_NAME }} -m "Auto-merge WENDY dream: ${{ env.BRANCH_NAME }} at ${{ env.ZULU_TIME }}" -m "Signed-off-by: WENDY Autonomous Agent <wendy@psivi.com>"; then
+              echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+              if git push origin main 2>&1; then
+                echo "✅ Crystallization pushed on attempt $ATTEMPT"
+                exit 0
+              fi
+            else
+              echo "❌ Merge conflict detected. Aborting crystallization."
+              exit 1
+            fi
+            
+            echo "⚠️ Push rejected (race condition). Looping to fetch latest main and retry merge..."
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+          
+          echo "❌ Push failed after $MAX_ATTEMPTS attempts."
+          exit 1
 
       - name: 🌿 Compost Protocol & Stigmergy (K_neg Response)
         if: ${{ failure() || steps.build.outcome == 'failure' }}
@@ -173,5 +208,25 @@ jobs:
           } >> .wendy/COUNSEL.md
           git add .wendy/COUNSEL.md
           git commit -s -m "counsel: crystallize failure from ${{ env.BRANCH_NAME }} [skip ci]" -m "Signed-off-by: WENDY Autonomous Agent <wendy@psivi.com>"
-          git push origin main
+          
+          MAX_ATTEMPTS=3
+          ATTEMPT=1
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
+            if git push origin main 2>&1; then
+              echo "✅ Compost pushed on attempt $ATTEMPT"
+              break
+            fi
+            
+            echo "⚠️ Push rejected (race condition). Rebasing..."
+            git pull --rebase --autostash origin main || {
+              echo "❌ Rebase conflict. Aborting."
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            }
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep $((ATTEMPT * 2))
+          done
+          
           git push origin --delete "${{ env.BRANCH_NAME }}" || true
