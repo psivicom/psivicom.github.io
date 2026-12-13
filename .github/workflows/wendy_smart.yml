@@ -23,6 +23,124 @@ jobs:
       fail-fast: false
       matrix:
         seed: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: python -m pip install --upgrade pip && pip install numpy
+      - name: Verify layout
+        run: |
+          test -f wendy-cortex/cortex.py
+          test -f wendy-cortex/active_inference.py
+          test -f scripts/wendy_smart_run.py
+      - name: Run Wendy
+        env:
+          STEPS: ${{ github.event.inputs.steps || '5000' }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          python scripts/wendy_smart_run.py --steps "$STEPS" --seed "$SEED" \
+            --out "runs/seed_${SEED}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wendy-smart-seed-${{ matrix.seed }}
+          path: runs/
+          if-no-files-found: warn
+          retention-days: 30
+
+  aggregate:
+    needs: run
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wendy-smart-seed-*
+          merge-multiple: true
+          path: all_runs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Aggregate and diagnose
+        run: |
+          python - <<'PY'
+          import json, glob, statistics as st, sys
+          files = sorted(glob.glob("all_runs/**/*.jsonl", recursive=True))
+          if not files:
+              print("no runs found"); sys.exit(0)
+          print(f"aggregating {len(files)} seed files\n")
+
+          per_t = {}
+          per_seed_fe = {}  # seed -> list of (t, fe_mean)
+          for f in files:
+              seed = None
+              for line in open(f):
+                  r = json.loads(line)
+                  seed = r["seed"]
+                  per_t.setdefault(r["t"], []).append(r["fe_mean"])
+                  per_seed_fe.setdefault(seed, []).append((r["t"], r["fe_mean"]))
+
+          header = f"{'t':>6}  {'mean_fe':>10}  {'std_fe':>10}  {'n':>4}  {'ratio':>7}"
+          print(header); print("-" * len(header))
+          for t in sorted(per_t):
+              vals = per_t[t]
+              m, s = st.mean(vals), st.pstdev(vals) if len(vals) > 1 else 0.0
+              ratio = abs(m) / (s + 1e-9)
+              print(f"{t:>6}  {m:>10.4f}  {s:>10.4f}  {len(vals):>4}  {ratio:>7.2f}")
+
+          # Learning detection: does mean_fe fall, and is the fall > across-seed std?
+          ts = sorted(per_t)
+          if len(ts) < 4:
+              print("\nnot enough timesteps"); sys.exit(0)
+          early = st.mean(per_t[ts[0]] + per_t[ts[1]])
+          late = st.mean(per_t[ts[-2]] + per_t[ts[-1]])
+          std_all = st.mean([st.pstdev(per_t[t]) for t in ts[-3:]])
+          drop = early - late
+          print()
+          print(f"early mean_fe (t={ts[0]},{ts[1]}): {early:.4f}")
+          print(f"late  mean_fe (t={ts[-2]},{ts[-1]}): {late:.4f}")
+          print(f"drop                            : {drop:+.4f}")
+          print(f"across-seed std at tail         : {std_all:.4f}")
+          print()
+          if drop > 2 * std_all and late < early:
+              print("VERDICT: LEARNING. mean_fe fell by more than 2σ across seeds.")
+          elif drop > 0 and drop <= 2 * std_all:
+              print("VERDICT: AMBIGUOUS. mean_fe fell but within 2σ of seed variance.")
+          elif abs(drop) <= 0.5:
+              print("VERDICT: FLAT. mean_fe is essentially unchanged — no learning, no divergence.")
+          else:
+              print(f"VERDICT: DIVERGENCE. mean_fe rose by {abs(drop):.4f}. Check per-seed trajectories below.")
+
+          # Per-seed trajectory for worst seed (highest final fe)
+          worst_seed = max(per_seed_fe.items(),
+                           key=lambda kv: kv[1][-1][1] if kv[1] else -1)
+          print(f"\nworst seed: {worst_seed[0]}")
+          for t, fe in worst_seed[1][::4]:
+              print(f"  t={t:>5}  fe={fe:>10.4f}")
+          PY  
+  
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Number of stream steps"
+        required: false
+        default: "5000"
+  push:
+    paths:
+      - "wendy-cortex/**"
+      - "scripts/wendy_smart_run.py"
+      - ".github/workflows/wendy_smart.yml"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]
 
     steps:
       - name: Checkout
