@@ -1,18 +1,13 @@
 """ACTIVE INFERENCE — Wendy's attention and action selection.
 
-Expected free energy = pragmatic (want predictable) + epistemic (want
-to learn). No reward function. The drive to explore comes from the
-epistemic term.
-
-Fully seeded: pass `seed` to ActiveInference for reproducible forward
-model init.
+Fully seeded, unchanged from v1. Uses cortex.free_energy() which now
+reads clamped precisions, so the action scores are bounded too.
 """
 from __future__ import annotations
 import numpy as np
 
 
 class ForwardModel:
-    """Predicts next observation given current observation + action."""
     def __init__(self, obs_dim, n_actions, lr=0.01, seed=0):
         self.rng = np.random.default_rng(seed)
         self.W = self.rng.standard_normal((obs_dim + n_actions, obs_dim)) * 0.01
