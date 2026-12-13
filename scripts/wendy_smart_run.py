@@ -1,15 +1,11 @@
-"""WENDY SMART RUN — continuous substrate learning on an unbounded stream.
+"""WENDY SMART RUN v2 — adds weight/precision/activity diagnostics.
 
-No gate, no tutor, no swarm at inference. The cortex IS the learner.
-Active inference is the attention policy.
-
-Fully seeded via SeedSequence.spawn — one master seed produces three
-independent, reproducible RNG streams (stream noise, cortex weights,
-forward model).
+The v1 run diverged because of a sign error in cortex.learn() plus
+unbounded precision. This runner tracks the internal state so the next
+divergence — if any — is visible in the log at the moment it starts.
 
 Usage:
     python scripts/wendy_smart_run.py --steps 5000 --seed 0
-    python scripts/wendy_smart_run.py --steps 5000 --seed 3 --out runs/seed_3
 """
 from __future__ import annotations
 import argparse
@@ -28,8 +24,6 @@ from active_inference import ActiveInference    # noqa: E402
 
 
 def make_stream(t, rng):
-    """Structured stream: two frequencies + slow drift + noise.
-    Regime change every ~1500 steps forces adaptation."""
     if (t // 1500) % 2 == 0:
         f1, f2 = 0.05, 0.11
     else:
@@ -52,13 +46,12 @@ def main():
     log_path = out / f"wendy_smart_seed{args.seed}.jsonl"
     log = log_path.open("w")
 
-    # One master seed → three independent, reproducible streams.
     master = np.random.SeedSequence(args.seed)
     stream_ss, cortex_ss, fwd_ss = master.spawn(3)
 
     rng = np.random.default_rng(stream_ss)
-    cortex = Cortex(dims=[2, 32, 24, 16, 8], lr=0.02,
-                    inference_steps=4, seed=cortex_ss)
+    cortex = Cortex(dims=[2, 32, 24, 16, 8], lr=0.002,
+                    inference_steps=4, act_lr=0.08, seed=cortex_ss)
     policy = ActiveInference(cortex, n_actions=4, obs_dim=2,
                              beta_prag=1.0, beta_epi=0.3, seed=fwd_ss)
 
@@ -85,8 +78,13 @@ def main():
                 "fe_mean": round(float(np.mean(fe_window)), 4),
                 "fe_std": round(float(np.std(fe_window)), 4),
                 "precisions": [round(p, 3) for p in cortex.precs],
+                "raw_precision_max": round(
+                    float(max(cortex.diagnostics["raw_precision"][-1])), 2),
+                "weight_norms": [round(n, 2) for n in
+                                 cortex.diagnostics["weight_norm"][-1]],
+                "activity_norms": [round(a, 3) for a in
+                                   cortex.diagnostics["activity_norm"][-1]],
                 "action_dist": (action_counts / action_counts.sum()).round(3).tolist(),
-                "top_norm": round(float(np.linalg.norm(cortex.xs[-1])), 3),
             }
             log.write(json.dumps(rec) + "\n")
             log.flush()
