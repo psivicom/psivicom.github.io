@@ -11,21 +11,28 @@ merely plastic.
 
 Runs continuously. Every observation is a training step. No batches,
 no epochs, no sleep phase.
+
+Fully seeded: pass `seed` to __init__ for reproducible weight init.
 """
 from __future__ import annotations
 import numpy as np
 
 
 class Cortex:
-    def __init__(self, dims, lr=0.01, inference_steps=4, act_lr=0.15):
+    def __init__(self, dims, lr=0.01, inference_steps=4, act_lr=0.15,
+                 seed=0):
+        self.rng = np.random.default_rng(seed)
         self.dims = list(dims)
         L = len(dims) - 1                         # number of weight matrices
-        self.Ws = [np.random.randn(dims[i], dims[i+1]) * 0.1 for i in range(L)]
+        self.Ws = [self.rng.standard_normal((dims[i], dims[i + 1])) * 0.1
+                   for i in range(L)]
         self.precs = [1.0] * L                    # precision per layer (learned)
         self.prec_preds = [1.0] * L               # prediction of future error
         self.xs = [np.zeros(d) for d in dims]     # activity per level
         self.epss = [np.zeros(d) for d in dims]   # prediction error per level
-        self.lr, self.inference_steps, self.act_lr = lr, inference_steps, act_lr
+        self.lr = lr
+        self.inference_steps = inference_steps
+        self.act_lr = act_lr
         self.L = L
         self.fe_history = []
         self.prec_history = []
@@ -35,19 +42,19 @@ class Cortex:
         for _ in range(self.inference_steps):
             # Top-down prediction and error at each layer
             for i in range(self.L):
-                pred = np.tanh(self.Ws[i] @ self.xs[i+1])
+                pred = np.tanh(self.Ws[i] @ self.xs[i + 1])
                 self.epss[i] = self.xs[i] - pred
-            self.epss[self.L] = np.zeros(self.dims[self.L])  # top has no error
+            self.epss[self.L] = np.zeros(self.dims[self.L])
             # Activity descent on free energy (levels 1..L)
             for i in range(1, self.L + 1):
-                err_own = -self.precs[i] * self.epss[i] if i < self.L else 0.0
-                err_above = self.precs[i-1] * (self.Ws[i-1].T @ self.epss[i-1])
+                err_own = (-self.precs[i] * self.epss[i]
+                           if i < self.L else 0.0)
+                err_above = self.precs[i - 1] * (self.Ws[i - 1].T @ self.epss[i - 1])
                 self.xs[i] = self.xs[i] + self.act_lr * (err_own + err_above)
 
     def learn(self):
         for i in range(self.L):
-            # Local Hebbian weight update on prediction error
-            dW = -self.lr * self.precs[i] * np.outer(self.epss[i], self.xs[i+1])
+            dW = -self.lr * self.precs[i] * np.outer(self.epss[i], self.xs[i + 1])
             self.Ws[i] += dW
             n = np.linalg.norm(self.Ws[i])
             if n > 10.0:
@@ -73,5 +80,4 @@ class Cortex:
         return fe
 
     def predict_next(self):
-        """Top-down prediction of the input (bottom-level prediction)."""
         return np.tanh(self.Ws[0] @ self.xs[1])
