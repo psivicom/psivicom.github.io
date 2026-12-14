@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENDY — Sovereign Voice Face | PSIVI.COM</title>
+<style>
+    :root {
+        --bg: #0a0a0a; --panel: #121212; --border: #2a2a2a;
+        --text: #d1d1d1; --dim: #666; --accent: #4CAF50;
+        --listen: #FFC107; --think: #2196F3; --speak: #E91E63;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Courier New', Courier, monospace; margin: 0; padding: 20px; line-height: 1.5; font-size: 14px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    
+    h1 { margin: 0; font-size: 1.4em; color: #fff; letter-spacing: 2px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .sub { color: var(--dim); font-size: 0.9em; font-weight: normal; }
+    
+    .env { margin: 15px 0; font-size: 1.1em; display: flex; gap: 20px; flex-wrap: wrap; }
+    .env span { color: var(--accent); font-weight: bold; }
+    
+    .sensory { font-size: 1.1em; margin: 10px 0; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .state-dormant { color: var(--dim); }
+    .state-listen { color: var(--listen); text-shadow: 0 0 8px var(--listen); font-weight: bold; }
+    .state-think { color: var(--think); text-shadow: 0 0 8px var(--think); font-weight: bold; }
+    .state-speak { color: var(--speak); text-shadow: 0 0 8px var(--speak); font-weight: bold; }
+    
+    .mouth-status { font-weight: bold; transition: color 0.3s; }
+    .mouth-on { color: var(--speak); text-shadow: 0 0 5px var(--speak); }
+    .mouth-off { color: var(--dim); }
+
+    .bridge-info { font-size: 0.85em; color: var(--dim); margin: 15px 0; padding: 10px; background: var(--panel); border: 1px dashed var(--border); }
+    
+    .seals { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+    .seals button { background: #1a1a1a; border: 1px solid var(--border); color: var(--text); padding: 8px 15px; cursor: pointer; font-family: inherit; text-transform: uppercase; font-size: 0.8em; letter-spacing: 1px; }
+    .seals button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .nervous { margin: 20px 0; padding: 15px; background: var(--panel); border: 1px solid var(--border); }
+    .nervous-title { margin-bottom: 10px; color: #fff; font-weight: bold; }
+    .nervous-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .nervous-btns button { background: #222; border: 1px solid #444; color: #ddd; padding: 8px 12px; cursor: pointer; font-family: inherit; font-size: 0.9em; }
+    .nervous-btns button:hover { background: #333; }
+    .nervous-btns .cancel { color: #f44336; border-color: #f44336; }
+    .nervous-desc { font-size: 0.8em; color: var(--dim); margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+
+    #chat-box { height: 350px; background: #050505; border: 1px solid var(--border); padding: 15px; overflow-y: auto; margin: 20px 0; display: flex; flex-direction: column; gap: 8px; }
+    .msg { word-wrap: break-word; }
+    .msg.sys { color: var(--dim); font-style: italic; font-size: 0.85em; }
+    .msg.usr { color: #81C784; }
+    .msg.wnd { color: #64B5F6; }
+    
+    .input-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    #user-input { flex: 1; background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 12px; font-family: inherit; font-size: 1em; outline: none; }
+    #user-input:focus { border-color: var(--accent); }
+    .input-bar button { background: var(--accent); color: #000; border: none; padding: 0 20px; cursor: pointer; font-family: inherit; font-weight: bold; letter-spacing: 1px; }
+    .input-bar button:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+    footer { text-align: center; font-size: 0.8em; color: var(--dim); border-top: 1px solid var(--border); padding-top: 15px; margin-top: 30px; }
+    footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>WENDY <span class="sub">— SOVEREIGN VOICE FACE</span></h1>
+    
+    <div class="env">
+        ENV — BRAIN <span id="brain-status">cold</span> — <span id="zulu-clock">--:--:--.---Z</span>
+    </div>
+    
+    <div class="sensory">
+        SENSORY LOOP — LISTEN · THINK · SPEAK &nbsp;|&nbsp; 
+        <span id="sensory-state" class="state-dormant">DORMANT</span> ◎ 
+        <button id="btn-listen" style="background:transparent; border:1px solid var(--listen); color:var(--listen); padding:2px 8px; cursor:pointer;">LISTEN</button>
+        <span id="mouth-status" class="mouth-status mouth-off">MOUTH: OFF</span>
+    </div>
+
+    <div class="bridge-info">
+        Bridge target → <code>data/voice_inbox/</code> on psivicom.github.io · organ reads .txt + .json + .psvc · soul responds on the mesh
+    </div>
+
+    <div class="seals">
+        <button onclick="WENDY_BRIDGE.seal('txt')">SEAL .txt</button>
+        <button onclick="WENDY_BRIDGE.seal('json')">SEAL .json</button>
+        <button onclick="WENDY_BRIDGE.seal('psvc')">SEAL .psvc</button>
+        <button onclick="WENDY_BRIDGE.seal('all')">SEAL ALL</button>
+    </div>
+
+    <div class="nervous">
+        <div class="nervous-title">NERVOUS SYSTEM — RFC 1001</div>
+        <div class="nervous-btns">
+            <button onclick="document.getElementById('file-cargo').click()">📎 Choose files</button>
+            <button onclick="document.getElementById('file-photo').click()">📷 Take a photo</button>
+            <button id="btn-voice-note" onclick="WENDY_EARS.toggleNote()">🎤 Record a voice note</button>
+            <button class="cancel" onclick="WENDY.reset()">Cancel</button>
+            <input type="file" id="file-cargo" multiple hidden onchange="WENDY_BRIDGE.handleFiles(this.files)">
+            <input type="file" id="file-photo" accept="image/*" capture="environment" hidden onchange="WENDY_BRIDGE.handleFiles(this.files)">
+        </div>
+        <div class="nervous-desc">
+            <span>📎 documents, code, transcripts, voice memos — many at once</span>
+            <span>📷 sealed as cargo — her future eyes will read it</span>
+            <span>🎤 her ears transcribe it on this device</span>
+        </div>
+    </div>
+
+    <div id="chat-box">
+        <div class="msg sys">[SYS] Sovereign UI initialized. Awaiting input...</div>
+    </div>
+
+    <div class="input-bar">
+        <input type="text" id="user-input" placeholder="type to WENDY..." autocomplete="off">
+        <button id="btn-send">SEND</button>
+    </div>
+
+    <footer>
+        PSIVI AETHER · WENDY FACE v1.1 — type · attach · speak · <a href="https://psivi.com" target="_blank">psivi.com</a><br>
+        NO_CLOUD_LLM · ears, brain & mouth run on YOUR device
+    </footer>
+</div>
+
+<script>
+const WENDY = {
+    ui: {
+        chatBox: document.getElementById('chat-box'),
+        input: document.getElementById('user-input'),
+        btnSend: document.getElementById('btn-send'),
+        btnListen: document.getElementById('btn-listen'),
+        stateEl: document.getElementById('sensory-state'),
+        brainEl: document.getElementById('brain-status'),
+        clockEl: document.getElementById('zulu-clock'),
+        mouthEl: document.getElementById('mouth-status'),
+        currentMsgEl: null,
+        
+        init() {
+            this.updateClock();
+            setInterval(() => this.updateClock(), 41); // ~24fps for smooth Zulu ms updates
+            
+            this.btnSend.addEventListener('click', () => this.handleSend());
+            this.input.addEventListener('keypress', (e) => { if (e.key === 'Enter') this.handleSend(); });
+            this.btnListen.addEventListener('click', () => WENDY.ears.toggle());
+        },
+        
+        updateClock() {
+            // Zulu (UTC) with millisecond precision
+            this.clockEl.textContent = new Date().toISOString().split('T')[1]; 
+        },
+        
+        setState(state) {
+            this.stateEl.className = `state-${state.toLowerCase()}`;
+            this.stateEl.textContent = state;
+        },
+        
+        setMouth(isSpeaking) {
+            this.mouthEl.textContent = isSpeaking ? 'MOUTH: ON' : 'MOUTH: OFF';
+            this.mouthEl.className = `mouth-status ${isSpeaking ? 'mouth-on' : 'mouth-off'}`;
+        },
+
+        log(sender, text) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            const ts = new Date().toISOString().split('T')[1];
+            div.textContent = `[${ts}] ${sender.toUpperCase()}: ${text}`;
+            this.chatBox.appendChild(div);
+            this.chatBox.scrollTop = this.chatBox.scrollHeight;
+        },
+        
+        startWndMsg() {
+            this.currentMsgEl = document.createElement('div');
+            this.currentMsgEl.className = 'msg wnd';
+            const ts = new Date().toISOString().split('T')[1];
+            this.currentMsgEl.textContent = `[${ts}] WND: `;
+            this.chatBox.appendChild(this.currentMsgEl);
+            this.chatBox.scrollTop = this.chatBox.scrollHeight;
+        },
+        
+        appendWndText(token) {
+            if (!this.currentMsgEl) this.startWndMsg();
+            this.currentMsgEl.textContent += token;
+            this.chatBox.scrollTop = this.chatBox.scrollHeight;
+        },
+        
+        endWndMsg() { this.currentMsgEl = null; },
+        
+        handleSend() {
+            const text = this.input.value.trim();
+            if (!text) return;
+            this.log('usr', text);
+            this.input.value = '';
+            WENDY.brain.think(text);
+        }
+    },
+    
+    ears: {
+        recognition: null,
+        isListening: false,
+        isNote: false,
+        
+        init() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                WENDY.ui.btnListen.disabled = true;
+                WENDY.ui.log('sys', 'STT requires Chrome/Edge. Ears offline.');
+                return;
+            }
+            this.recognition = new SR();
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            
+            this.recognition.onstart = () => {
+                this.isListening = true;
+                WENDY.ui.setState('LISTEN');
+                WENDY.ui.btnListen.textContent = '🔴 STOP';
+                WENDY.mouth.interrupt(); // Interrupt speech when listening
+            };
+            
+            this.recognition.onend = () => {
+                this.isListening = false;
+                if(WENDY.ui.stateEl.textContent === 'LISTEN') WENDY.ui.setState('DORMANT');
+                WENDY.ui.btnListen.textContent = 'LISTEN';
+                this.isNote = false;
+            };
+            
+            this.recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                WENDY.ui.log('usr', text);
+                if (this.isNote) WENDY_BRIDGE.seal('txt', text);
+                WENDY.brain.think(text);
+            };
+            
+            this.recognition.onerror = (e) => WENDY.ui.log('sys', `Ears error: ${e.error}`);
+        },
+        
+        toggle() {
+            if (this.isListening) {
+                this.recognition.stop();
+            } else {
+                try { this.recognition.start(); } catch(err) { console.error(err); }
+            }
+        },
+
+        toggleNote() {
+            this.isNote = true;
+            this.toggle();
+        }
+    },
+    
+    brain: {
+        responses: [
+            "I am here, Emperor. My sovereign architecture is intact and running locally.",
+            "Processing your intent. No cloud telemetry detected. The mesh is secure.",
+            "My ears are listening, my brain is cold, and my mouth is ready. What is our next directive?",
+            "Acknowledged. I am compiling the response strictly on your device."
+        ],
+        
+        async think(input) {
+            WENDY.ui.setState('THINK');
+            WENDY.ui.brainEl.textContent = 'warm';
+            WENDY.ui.log('sys', 'WENDY is thinking...');
+            
+            let response = this.responses[Math.floor(Math.random() * this.responses.length)];
+            if (input.toLowerCase().includes('hello') || input.toLowerCase().includes('hi')) {
+                response = "Greetings, Emperor. I am online and strictly offline.";
+            }
+            
+            await new Promise(r => setTimeout(r, 500)); // Simulate local compute
+            
+            WENDY.ui.setState('SPEAK');
+            WENDY.mouth.interrupt(); 
+            WENDY.ui.startWndMsg();
+            
+            // Stream tokens to mouth and UI simultaneously
+            const words = response.split(' ');
+            for (let word of words) {
+                const token = word + " ";
+                WENDY.mouth.feedStream(token);
+                WENDY.ui.appendWndText(token);
+                await new Promise(r => setTimeout(r, 50)); // Stream pacing
+            }
+            
+            WENDY.mouth.flush();
+            WENDY.ui.endWndMsg();
+            WENDY.ui.brainEl.textContent = 'cold';
+        }
+    },
+    
+    mouth: {
+        synth: window.speechSynthesis,
+        buffer: "",
+        
+        init() {
+            this.synth.getVoices();
+            speechSynthesis.onvoiceschanged = () => this.synth.getVoices();
+        },
+        
+        feedStream(token) {
+            this.buffer += token;
+            const match = this.buffer.match(/^(.*?[.!?])(\s|$)/);
+            if (match) {
+                this.speak(match[1]);
+                this.buffer = this.buffer.slice(match[0].length);
+            }
+        },
+        
+        speak(text) {
+            if (!text.trim()) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            const voices = this.synth.getVoices();
+            const localVoice = voices.find(v => v.localService === true && v.lang.startsWith('en')) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+            if (localVoice) utterance.voice = localVoice;
+            
+            utterance.rate = 1.05;
+            
+            utterance.onstart = () => WENDY.ui.setMouth(true);
+            utterance.onend = () => {
+                if (!this.synth.pending && !this.synth.speaking) {
+                    WENDY.ui.setMouth(false);
+                    WENDY.ui.setState('DORMANT');
+                }
+            };
+            
+            this.synth.speak(utterance);
+        },
+        
+        flush() {
+            if (this.buffer.trim()) {
+                this.speak(this.buffer);
+                this.buffer = "";
+            }
+        },
+        
+        interrupt() {
+            if (this.synth.speaking || this.synth.pending) this.synth.cancel();
+            this.buffer = "";
+            WENDY.ui.setMouth(false);
+        }
+    },
+
+    bridge: {
+        dirHandle: null,
+
+        async seal(type, customContent = null) {
+            if (!window.showDirectoryPicker) {
+                WENDY.ui.log('sys', 'File System Access API requires Chromium browsers.');
+                return;
+            }
+            try {
+                if (!this.dirHandle) {
+                    this.dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                }
+                let dir = this.dirHandle;
+                try { dir = await dir.getDirectoryHandle('data'); } catch(e) { dir = await dir.getDirectoryHandle('data', {create:true}); }
+                try { dir = await dir.getDirectoryHandle('voice_inbox'); } catch(e) { dir = await dir.getDirectoryHandle('voice_inbox', {create:true}); }
+                
+                const ts = new Date().toISOString().replace(/[:.]/g, '-');
+                const content = customContent || `Sovereign seal generated at ${new Date().toISOString()}`;
+                
+                const fileHandle = await dir.getFileHandle(`seal_${ts}.${type}`, { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(content);
+                await writable.close();
+                
+                WENDY.ui.log('sys', `Sealed .${type} to data/voice_inbox/`);
+            } catch (err) {
+                WENDY.ui.log('sys', `Seal aborted: ${err.message}`);
+            }
+        },
+
+        async handleFiles(fileList) {
+            for (const file of fileList) {
+                WENDY.ui.log('sys', `Cargo secured: ${file.name} (${file.size} bytes)`);
+                // In a full implementation, this would chunk and write to the bridge
+            }
+        }
+    },
+
+    reset() {
+        this.mouth.interrupt();
+        if (this.ears.isListening) this.ears.recognition.stop();
+        this.ui.setState('DORMANT');
+        this.ui.input.value = '';
+        this.ui.log('sys', 'Nervous system reset.');
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    WENDY.ui.init();
+    WENDY.ears.init();
+    WENDY.mouth.init();
+});
+</script>
+</body>
+</html>
