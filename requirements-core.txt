@@ -31,3 +31,11 @@ psutil>=7.2.2  # To detect if a node is 0.5ms or 4-day capacity
 loguru>=0.7.3  # Superior logging for debugging mesh issues
 tqdm>=4.70.1  # Progress bars for long-running tasks
 
+# 6. AUDIO SPEACH WENDY
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+# see #2 websockets 
+python-multipart==0.0.9
+
+
+
