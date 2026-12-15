@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # Scoped to current repo
+  contents: write # Scoped strictly to the current repo (psivicom.github.io)
 
 jobs:
   evolve-and-sync:
@@ -44,17 +44,21 @@ jobs:
           git diff --quiet && git diff --staged --quiet || git commit -m "chore: autopoietic neural update [$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)]"
           git push
 
-      - name: Setup SSH for Cross-Repo Sync
+      - name: Configure Native TLS/HTTPS for Cross-Repo Sync
         if: success()
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.WENDY_DIAGRAMS_SSH_KEY }}
+        env:
+          # Must be a Fine-Grained PAT scoped ONLY to psivicom.gitdiagrams.io
+          DIAGRAMS_PAT: ${{ secrets.WENDY_DIAGRAMS_PAT }}
+        run: |
+          # Securely inject PAT into Git's HTTP headers.
+          # Scoping to https://github.com/ prevents token leakage to third-party domains.
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${DIAGRAMS_PAT}" | base64)"
 
-      - name: Clone, Sync, and Push to GitDiagrams
+      - name: Clone, Sync, and Push to GitDiagrams (HTTPS)
         if: success()
         run: |
-          # Clone the target diagrams repository
-          git clone git@github.com:psivicom/psivicom.gitdiagrams.io.git diagrams-repo
+          # Clone via native TLS (No third-party SSH agents required)
+          git clone https://github.com/psivicom/psivicom.gitdiagrams.io.git diagrams-repo
           cd diagrams-repo
           
           # Mitigate Race Conditions: Pull latest state before overwriting
@@ -64,7 +68,7 @@ jobs:
           cp ../docs/topology.md ./
           cp ../brain_state.json ./
           
-          # Strict Zulu Timestamp
+          # Strict Zulu Timestamp with millisecond precision
           TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           
           git config user.name "Wendy-Automator"
@@ -76,3 +80,6 @@ jobs:
             git commit -m "feat(sync): neural topology evolution [$TS]"
             git push origin main
           }
+          
+          # Clean up credentials from global config to ensure zero leakage post-job
+          git config --global --unset http.https://github.com/.extraheader
