@@ -15,6 +15,8 @@ DEFAULT_AGENTS = {
     "Sentinel":    {"role": "Detects anomalies, resets brain", "icon": "◬", "color": "#ff88aa"},
 }
 
+SYNERGY_FLOOR = 0.15   # change #2 — agents can always recover from here
+
 class AgentEcosystem:
     def __init__(self, ledger_path="docs/agent_ledger.json"):
         self.ledger_path = ledger_path
@@ -29,7 +31,6 @@ class AgentEcosystem:
             try:
                 with open(self.ledger_path, 'r') as f:
                     loaded = json.load(f)
-                # Merge — preserve metadata for any new agents added after last run
                 for name, meta in DEFAULT_AGENTS.items():
                     if name not in loaded:
                         loaded[name] = {"success": 0, "failure": 0, "synergy_score": 0.5,
@@ -52,13 +53,18 @@ class AgentEcosystem:
             self.ledger[agent_name]["synergy_score"] = min(1.0, self.ledger[agent_name]["synergy_score"] + 0.05)
         else:
             self.ledger[agent_name]["failure"] += 1
-            self.ledger[agent_name]["synergy_score"] = max(0.0, self.ledger[agent_name]["synergy_score"] - 0.05)
+            # Floor at SYNERGY_FLOOR so a bad streak never permanently exiles an agent
+            self.ledger[agent_name]["synergy_score"] = max(
+                SYNERGY_FLOOR, self.ledger[agent_name]["synergy_score"] - 0.05)
             self.perform_autopsy(agent_name, loss_delta)
 
     def perform_autopsy(self, agent_name: str, loss_delta: float):
-        if abs(loss_delta) > 0.5: diagnosis = "Reckless"
-        elif abs(loss_delta) < 0.001: diagnosis = "Timid"
-        else: diagnosis = "Misaligned"
+        if abs(loss_delta) > 0.5:
+            diagnosis = "Reckless"
+        elif abs(loss_delta) < 0.001:
+            diagnosis = "Timid"
+        else:
+            diagnosis = "Misaligned"
         if self.ledger[agent_name]["synergy_score"] < 0.3:
             self.ledger[agent_name]["tier"] = "Peripheral"
         logging.info(f"AUTOPSY [{agent_name}]: {diagnosis} (Δ={loss_delta:+.4f})")
