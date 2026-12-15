@@ -26,6 +26,12 @@ class WendyBrain:
         self.current_goal = "Mission Critical Signal"
         self.dopamine_level = 0.0
         self.circadian_phase = "Initialization"
+        # ── Sentinel rollback state — best loss seen this run ──
+        self.best_loss = float('inf')
+        self.best_W = None
+        self.best_V = None
+        self.best_b = None
+        self.best_c = None
 
     @staticmethod
     def sig(z):
@@ -51,7 +57,7 @@ class WendyBrain:
 
         if target_data is None:
             logging.info("CIRCADIAN: Resting/Consolidation phase.")
-            # Still persist mesh so dashboard has a consistent file to load
+            # No decay here — rest shouldn't erode learned coalition structure
             mesh.export()
             return 0.0
 
@@ -62,6 +68,14 @@ class WendyBrain:
         for epoch in range(epochs):
             h, p = self.forward(X_task)
             loss_before = np.mean(np.square(p - y_task))
+            # ── Best-state tracking for Sentinel rollback ──
+            if loss_before < self.best_loss:
+                self.best_loss = float(loss_before)
+                self.best_W = self.W.copy()
+                self.best_V = self.V.copy()
+                self.best_b = self.b.copy()
+                self.best_c = self.c.copy()
+            # ────────────────────────────────────────────────
             if loss_before < 0.001:
                 circadian.mark_resolved(signal_id)
                 break
@@ -86,6 +100,8 @@ class WendyBrain:
                     self, subconscious, X_task, y_task, epoch, ecosystem, mesh
                 )
 
+        # ── Productive-run end: decay + persist ──
+        mesh.decay()                       # Change #1 — counteracts saturation
         ecosystem.export_ledger()
         mesh.export()
         logging.info(
