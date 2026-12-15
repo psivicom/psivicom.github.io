@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-13T18:42:29.833Z",
+  "timestamp": "2026-12-15T23:57:45.745Z",
   "location": {
     "lat": 48.46059,
     "lon": -123.54733,
@@ -81,7 +81,7 @@
     }
   },
   "tsm_silver_ratio": {
-    "timestamp": "2026-12-13T18:42:29.911Z",
+    "timestamp": "2026-12-15T23:57:45.831Z",
     "spatial_hash": 1425132,
     "status": "OCTAHEDRON_CRYSTALLIZED"
   }
