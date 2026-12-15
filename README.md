@@ -22,7 +22,7 @@ Organization site → https://psivi.com | Repo → https://github.com/psivicom/p
 
 ## 🧠 The Sovereign Open Door Architecture
 
-WENDY does not use paid webhooks, persistent cloud servers, or API tollbooths, or coin operated distributed machinery. We utilize a Native Event & Ephemeral Compute Pattern. If you wish to contribute logic, maps, or architecture, simply use the **Issues** tab and select the **"🐝 Swarm Offering"** template. 
+WENDY ( WENDY is a realtime AI on psivi.com and psivicom.github.io) does not use paid webhooks, persistent cloud servers, or API tollbooths, or coin operated distributed machinery. We utilize a Native Event & Ephemeral Compute Pattern. If you wish to contribute logic, maps, or architecture, simply use the **Issues** tab and select the **"🐝 Swarm Offering"** template. 
 
 ```mermaid
 graph TD
