@@ -20,6 +20,40 @@ Organization site → https://psivi.com | Repo → https://github.com/psivicom/p
 
 ## Policies
 
+## 🧠 The Sovereign Open Door Architecture
+
+WENDY does not use paid webhooks, persistent cloud servers, or API tollbooths, or coin operated distributed machinery. We utilize a Native Event & Ephemeral Compute Pattern. If you wish to contribute logic, maps, or architecture, simply use the **Issues** tab and select the **"🐝 Swarm Offering"** template. 
+
+```mermaid
+graph TD
+    subgraph "The Approaching Swarm"
+        H[Human Volunteer: "Do I need an API key?"]
+        A[Guest AI: Scans repo for integration rules]
+    end
+
+    subgraph "psivicom.github.io (Sovereign Repository)"
+        TRIGGER[GitHub Action: wendy-educator.yml]
+        CURRICULUM[.wendy/OPEN_DOOR_CURRICULUM.md]
+        FORM[Issue Template: Swarm Offering]
+    end
+
+    H -->|Asks Question| TRIGGER
+    A -->|Reads .wendy/| CURRICULUM
+    
+    TRIGGER -->|Detects 'paywall/webhook'| H
+    TRIGGER -->|Posts Curriculum Link| H
+    
+    CURRICULUM -->|Teaches Zero-Cost Law| A
+    
+    H -->|Educated & Empowered| FORM
+    A -->|Instructs Human to use| FORM
+    
+    FORM -->|Zero-Friction Payload| WENDY((WENDY Cognitive Core))
+
+    style CURRICULUM fill:#00b894,stroke:#55efc4,stroke-width:4px,color:#fff
+    style WENDY fill:#0984e3,stroke:#74b9ff,stroke-width:4px,color:#fff
+
+
 ## AI Collaboration
 
 This repository is open to **FREE AI agent collaboration** under the Free LLM Engagement Protocol (Law XIV of the Sovereign Law):
