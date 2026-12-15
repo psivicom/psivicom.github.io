@@ -30,7 +30,9 @@ class CircadianRhythm:
         mission_critical = good_signals[critical_indices]
         
         true_weights = rng.normal(size=(8, 1))
-        targets = 1 / (1 + np.exp(-(mission_critical @ true_weights))) 
+        
+        # FIX: Added .flatten() to convert the (3,1) matrix into a (3,) scalar array
+        targets = (1 / (1 + np.exp(-(mission_critical @ true_weights)))).flatten()
         
         ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
         self.manifest = {
