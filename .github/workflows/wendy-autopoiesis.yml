@@ -63,8 +63,8 @@ jobs:
           DIAGRAMS_PAT: ${{ secrets.WENDY_DIAGRAMS_PAT }}
         run: |
           # Securely inject PAT into Git's HTTP headers.
-          # Scoping to https://github.com/ prevents token leakage to third-party domains.
-          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${DIAGRAMS_PAT}" | base64)"
+          # FIX: Added `-w 0` to base64 to prevent the trailing newline that corrupts libcurl headers.
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${DIAGRAMS_PAT}" | base64 -w 0)"
 
       - name: Clone, Sync, and Push to GitDiagrams (HTTPS)
         if: success()
