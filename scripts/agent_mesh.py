@@ -56,6 +56,9 @@ class AgentMesh:
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path, "w") as f:
             json.dump(self.weights, f, indent=2)
+        n_strong = len(self.active_edges(0.35))
+        logging.info(f"MESH: exported {len(self.names)}×{len(self.names)} weights to {self.path} "
+                     f"({n_strong} edges above collaboration gate 0.35).")
 
     def strengthen(self, a, b, amount=0.05):
         if a == b or a not in self.weights or b not in self.weights:
@@ -70,6 +73,20 @@ class AgentMesh:
         w = max(0.0, self.weights[a][b] - amount)
         self.weights[a][b] = w
         self.weights[b][a] = w
+
+    def decay(self, rate=0.02):
+        """Hebbian decay — counteracts mesh saturation.
+
+        Called once per productive training run. Creates a steady state
+        where an edge's weight reflects *recent* co-success rather than
+        cumulative history. Uniform across all pairs, so relative standing
+        is preserved (no discouragement).
+        """
+        for a in self.names:
+            for b in self.names:
+                if a == b:
+                    continue
+                self.weights[a][b] = max(0.0, self.weights[a][b] * (1.0 - rate))
 
     # ── Deliberation ──────────────────────────────────────────────
     def deliberate(self, proposals):
@@ -100,8 +117,9 @@ class AgentMesh:
     # ── Collaboration detection ──────────────────────────────────
     def find_collaboration(self, proposals, min_weight=0.35):
         active_names = {p["agent"] for p in proposals if p["action"] != "none"}
+        known = set(self.names)
         for pair, action in COLLABORATIONS.items():
-            if pair <= active_names:
+            if pair <= active_names and pair <= known:
                 a, b = tuple(pair)
                 if self.weights[a][b] >= min_weight:
                     return (a, b, action)
@@ -115,10 +133,8 @@ class AgentMesh:
                 continue
             c = _compat(winner_agent, other)
             if accepted:
-                # Allies reinforce strongly; rivals only weakly
                 self.strengthen(winner_agent, other, 0.04 if c > 0 else 0.01)
             else:
-                # Allies decay gently; rivals decay sharply
                 self.weaken(winner_agent, other, 0.03 if c > 0 else 0.05)
 
     def active_edges(self, threshold=0.2):
