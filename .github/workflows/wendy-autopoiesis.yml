@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # Scoped strictly to the current repo (psivicom.github.io)
+  contents: write # Strictly scoped to allow GITHUB_TOKEN to push to branches
 
 jobs:
   evolve-and-sync:
@@ -35,56 +35,63 @@ jobs:
       - name: Render Topological Diagrams
         run: python scripts/render_diagrams.py
 
-      - name: Commit Local Artifacts (Self-Healing Gate)
+      - name: Commit Local Artifacts (Main Branch)
         run: |
           git config user.name "Wendy-Architect"
           git config user.email "wendy@psivicom.local"
           
-          # 1. Mitigate Race Conditions: Sync with remote BEFORE staging
-          # This pulls any concurrent commits made while the network was training
+          # Mitigate Race Conditions: Sync with remote BEFORE staging
           git pull --rebase origin main || true
           
-          # 2. Stage the newly generated autopoietic artifacts
           git add brain_state.json docs/topology.md
           
-          # 3. Commit and Push only if the topology actually evolved
+          # Commit and push only if the topology actually evolved
           if ! (git diff --quiet && git diff --staged --quiet); then
             TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             git commit -m "chore: autopoietic neural update [$TS]"
             git push
           else
-            echo "No neural changes detected."
+            echo "No neural changes detected on main."
           fi
 
-      - name: Configure Cross-Repo TLS (WENDY_DIAGRAMS_PAT)
+      - name: Sovereign Sync to Diagrams Branch (Zero-Cost Mesh)
         if: success()
         env:
-          DIAGRAMS_PAT: ${{ secrets.WENDY_DIAGRAMS_PAT }}
+          # Uses the native, auto-generated token. No PAT required.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Inject PAT into HTTP headers (-w 0 prevents libcurl newline corruption)
-          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${DIAGRAMS_PAT}" | base64 -w 0)"
-
-      - name: Clone, Sync, and Push to GitDiagrams
-        if: success()
-        run: |
-          git clone https://github.com/psivicom/psivicom.gitdiagrams.io.git diagrams-repo
+          # Securely inject the native token into Git's HTTP headers (with -w 0 to prevent newline corruption)
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${GITHUB_TOKEN}" | base64 -w 0)"
+          
+          # Clone the public repository
+          git clone https://github.com/psivicom/psivicom.github.io.git diagrams-repo
           cd diagrams-repo
           
-          # Mitigate Race Conditions
-          git pull --rebase origin main || true
+          # Switch to the sovereign 'diagrams' branch (creates it locally if it doesn't exist yet)
+          git fetch origin
+          git checkout diagrams 2>/dev/null || git checkout -b diagrams
           
+          # Mitigate Race Conditions on the diagrams branch
+          git pull --rebase origin diagrams || true
+          
+          # Overwrite with newly generated artifacts
           cp ../docs/topology.md ./
           cp ../brain_state.json ./
           
+          # Strict Zulu Timestamp with millisecond precision
           TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           
           git config user.name "Wendy-Automator"
           git config user.email "wendy@psivicom.local"
           git add .
           
+          # Commit and push only if changes exist
           if ! (git diff --quiet && git diff --staged --quiet); then
             git commit -m "feat(sync): neural topology evolution [$TS]"
-            git push origin main
+            # --set-upstream ensures the push succeeds even if this is the very first time the branch is created
+            git push --set-upstream origin diagrams
+          else
+            echo "No neural changes detected on diagrams branch."
           fi
           
           # Post-job hygiene: strip credentials from the runner
