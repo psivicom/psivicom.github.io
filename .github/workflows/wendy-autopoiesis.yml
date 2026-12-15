@@ -1,0 +1,78 @@
+name: Wendy Autopoietic Evolution
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/wendy-autopoiesis.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write # Scoped to current repo
+
+jobs:
+  evolve-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Main Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python Environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute Neural Engine (Train & Introspect)
+        run: python scripts/xor_engine.py
+
+      - name: Render Topological Diagrams
+        run: python scripts/render_diagrams.py
+
+      - name: Commit Local Artifacts (Self-Healing Gate)
+        run: |
+          git config user.name "Wendy-Architect"
+          git config user.email "wendy@psivicom.local"
+          git add brain_state.json docs/topology.md
+          # Only commit if files actually changed
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: autopoietic neural update [$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)]"
+          git push
+
+      - name: Setup SSH for Cross-Repo Sync
+        if: success()
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.WENDY_DIAGRAMS_SSH_KEY }}
+
+      - name: Clone, Sync, and Push to GitDiagrams
+        if: success()
+        run: |
+          # Clone the target diagrams repository
+          git clone git@github.com:psivicom/psivicom.gitdiagrams.io.git diagrams-repo
+          cd diagrams-repo
+          
+          # Mitigate Race Conditions: Pull latest state before overwriting
+          git pull --rebase origin main || true
+          
+          # Copy newly generated artifacts
+          cp ../docs/topology.md ./
+          cp ../brain_state.json ./
+          
+          # Strict Zulu Timestamp
+          TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          
+          git config user.name "Wendy-Automator"
+          git config user.email "wendy@psivicom.local"
+          git add .
+          
+          # Commit and push only if changes exist
+          git diff --quiet && git diff --staged --quiet || {
+            git commit -m "feat(sync): neural topology evolution [$TS]"
+            git push origin main
+          }
