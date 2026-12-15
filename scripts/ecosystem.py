@@ -4,25 +4,49 @@ import logging
 import os
 from datetime import datetime, timezone
 
+DEFAULT_AGENTS = {
+    "Healer":      {"role": "Reconnects dormant pathways",     "icon": "⚕", "color": "#00ff88"},
+    "Synthesizer": {"role": "Synthesizes creative patterns",   "icon": "✦", "color": "#ff00ff"},
+    "Architect":   {"role": "Neurogenesis — grows neurons",    "icon": "⌘", "color": "#00d4ff"},
+    "Critic":      {"role": "Clips runaway weights",           "icon": "⚖", "color": "#ff4444"},
+    "Explorer":    {"role": "Random weight-space exploration", "icon": "➤", "color": "#ffaa00"},
+    "Guardian":    {"role": "Protects critical weights",       "icon": "◈", "color": "#88aaff"},
+    "Oracle":      {"role": "Predicts loss trajectory",        "icon": "◉", "color": "#aaff88"},
+    "Sentinel":    {"role": "Detects anomalies, resets brain", "icon": "◬", "color": "#ff88aa"},
+}
+
 class AgentEcosystem:
     def __init__(self, ledger_path="docs/agent_ledger.json"):
         self.ledger_path = ledger_path
-        self.ledger = {
-            "Healer": {"success": 0, "failure": 0, "synergy_score": 0.5, "tier": "Peripheral"},
-            "Synthesizer": {"success": 0, "failure": 0, "synergy_score": 0.5, "tier": "Peripheral"},
-            "Architect": {"success": 0, "failure": 0, "synergy_score": 0.5, "tier": "Peripheral"},
-            "Critic": {"success": 0, "failure": 0, "synergy_score": 0.5, "tier": "Peripheral"}
-        }
+        self.ledger = {}
+        for name, meta in DEFAULT_AGENTS.items():
+            self.ledger[name] = {
+                "success": 0, "failure": 0,
+                "synergy_score": 0.5, "tier": "Peripheral",
+                "role": meta["role"], "icon": meta["icon"], "color": meta["color"]
+            }
         if os.path.exists(self.ledger_path):
             try:
                 with open(self.ledger_path, 'r') as f:
-                    self.ledger = json.load(f)
-            except: pass
+                    loaded = json.load(f)
+                # Merge — preserve metadata for any new agents added after last run
+                for name, meta in DEFAULT_AGENTS.items():
+                    if name not in loaded:
+                        loaded[name] = {"success": 0, "failure": 0, "synergy_score": 0.5,
+                                        "tier": "Peripheral", **meta}
+                    else:
+                        loaded[name].setdefault("role", meta["role"])
+                        loaded[name].setdefault("icon", meta["icon"])
+                        loaded[name].setdefault("color", meta["color"])
+                self.ledger = loaded
+            except Exception:
+                pass
 
     def record_outcome(self, agent_name: str, accepted: bool, loss_delta: float):
-        ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
         if agent_name not in self.ledger:
-            self.ledger[agent_name] = {"success": 0, "failure": 0, "synergy_score": 0.5, "tier": "Peripheral"}
+            meta = DEFAULT_AGENTS.get(agent_name, {"role": "Unknown", "icon": "◆", "color": "#ffffff"})
+            self.ledger[agent_name] = {"success": 0, "failure": 0, "synergy_score": 0.5,
+                                       "tier": "Peripheral", **meta}
         if accepted:
             self.ledger[agent_name]["success"] += 1
             self.ledger[agent_name]["synergy_score"] = min(1.0, self.ledger[agent_name]["synergy_score"] + 0.05)
@@ -37,12 +61,13 @@ class AgentEcosystem:
         else: diagnosis = "Misaligned"
         if self.ledger[agent_name]["synergy_score"] < 0.3:
             self.ledger[agent_name]["tier"] = "Peripheral"
+        logging.info(f"AUTOPSY [{agent_name}]: {diagnosis} (Δ={loss_delta:+.4f})")
 
     def promote_to_critical_brain(self):
         for agent in self.ledger:
             if self.ledger[agent]["synergy_score"] > 0.7:
                 self.ledger[agent]["tier"] = "Critical"
-                
+
     def export_ledger(self):
         os.makedirs(os.path.dirname(self.ledger_path), exist_ok=True)
         with open(self.ledger_path, 'w') as f:
