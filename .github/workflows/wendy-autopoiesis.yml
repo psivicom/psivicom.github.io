@@ -39,10 +39,22 @@ jobs:
         run: |
           git config user.name "Wendy-Architect"
           git config user.email "wendy@psivicom.local"
+          
+          # 1. Mitigate Race Conditions: Sync with remote BEFORE staging
+          # This pulls any concurrent commits made while the network was training
+          git pull --rebase origin main || true
+          
+          # 2. Stage the newly generated autopoietic artifacts
           git add brain_state.json docs/topology.md
-          # Only commit if files actually changed
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: autopoietic neural update [$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)]"
-          git push
+          
+          # 3. Commit and Push only if the topology actually evolved
+          if ! (git diff --quiet && git diff --staged --quiet); then
+            TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+            git commit -m "chore: autopoietic neural update [$TS]"
+            git push
+          else
+            echo "No neural changes detected."
+          fi
 
       - name: Configure Native TLS/HTTPS for Cross-Repo Sync
         if: success()
