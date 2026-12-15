@@ -49,6 +49,7 @@ class WendyBrain:
             return 0.0
 
         X_task, y_task, signal_id = target_data
+        self.current_goal = f"Signal {signal_id}"
         logging.info(f"DEEP WORK: Focusing on Signal {signal_id}...")
 
         for epoch in range(epochs):
