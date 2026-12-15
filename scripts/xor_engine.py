@@ -81,7 +81,21 @@ class WendyBrain:
         return self.dopamine_level
 
     def export_state(self, filepath="brain_state.json"):
+        from ecosystem import AgentEcosystem
         ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+        eco = AgentEcosystem()
+        agents_snapshot = {
+            name: {
+                "tier": data["tier"],
+                "synergy_score": data["synergy_score"],
+                "success": data["success"],
+                "failure": data["failure"],
+                "role": data.get("role", ""),
+                "icon": data.get("icon", "◆"),
+                "color": data.get("color", "#ffffff"),
+            }
+            for name, data in eco.ledger.items()
+        }
         state = {
             "timestamp": ts,
             "last_active_agent": self.last_active_agent,
@@ -90,10 +104,16 @@ class WendyBrain:
             "circadian_phase": self.circadian_phase,
             "W": self.W.tolist(), "V": self.V.tolist(),
             "b": self.b.tolist(), "c": self.c.tolist(),
-            "architecture": {"input": self.W.shape[0], "hidden": self.W.shape[1], "output": self.V.shape[1]}
+            "architecture": {
+                "input": int(self.W.shape[0]),
+                "hidden": int(self.W.shape[1]),
+                "output": int(self.V.shape[1])
+            },
+            "agents": agents_snapshot,
         }
         os.makedirs(os.path.dirname(filepath) if os.path.dirname(filepath) else '.', exist_ok=True)
-        with open(filepath, 'w') as f: json.dump(state, f, indent=2)
+        with open(filepath, 'w') as f:
+            json.dump(state, f, indent=2)
 
 if __name__ == "__main__":
     try:
