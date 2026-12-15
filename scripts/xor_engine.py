@@ -7,10 +7,16 @@ from typing import Tuple, Dict, Any
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class WendyBrain:
-    def __init__(self, input_size: int = 2, hidden_size: int = 2, output_size: int = 1, seed: int = 32):
+    def __init__(self, input_size: int = 2, hidden_size: int = 4, output_size: int = 1, seed: int = 32):
         self.rng = np.random.default_rng(seed)
-        self.W = self.rng.normal(size=(input_size, hidden_size))
-        self.V = self.rng.normal(size=(hidden_size, output_size))
+        
+        # UPGRADE: Xavier/Glorot initialization prevents vanishing gradients in Sigmoid networks
+        limit_W = np.sqrt(6.0 / (input_size + hidden_size))
+        self.W = self.rng.uniform(-limit_W, limit_W, size=(input_size, hidden_size))
+        
+        limit_V = np.sqrt(6.0 / (hidden_size + output_size))
+        self.V = self.rng.uniform(-limit_V, limit_V, size=(hidden_size, output_size))
+        
         self.b = np.zeros((1, hidden_size))
         self.c = np.zeros((1, output_size))
         
@@ -25,7 +31,7 @@ class WendyBrain:
         p = self.sig(h @ self.V + self.c)
         return h, p
 
-    def train(self, X: np.ndarray, y: np.ndarray, epochs: int = 5000, lr: float = 0.1) -> float:
+    def train(self, X: np.ndarray, y: np.ndarray, epochs: int = 10000, lr: float = 1.0) -> float:
         for epoch in range(epochs):
             h, p = self.forward(X)
             
@@ -38,8 +44,8 @@ class WendyBrain:
             self.W -= (X.T @ g) * lr
             self.b -= g.sum(axis=0) * lr
             
-            # Introspection every 1000 epochs
-            if epoch % 1000 == 0 and epoch > 0:
+            # Introspection every 2000 epochs
+            if epoch % 2000 == 0 and epoch > 0:
                 self.introspect_and_mutate(X)
 
         _, p_final = self.forward(X)
@@ -55,9 +61,15 @@ class WendyBrain:
         # Neurogenesis: Add a neuron if variance is too low (cognitive plateau)
         if np.any(variance < 1e-4):
             logging.info("Neurogenesis triggered: Expanding hidden layer.")
-            new_W = self.rng.normal(size=(self.W.shape[0], 1))
-            new_V = self.rng.normal(size=(1, self.V.shape[1]))
-            new_b = self.rng.normal(size=(1, 1))
+            
+            # Use Xavier initialization for new neurons too
+            limit_W = np.sqrt(6.0 / (self.W.shape[0] + 1))
+            new_W = self.rng.uniform(-limit_W, limit_W, size=(self.W.shape[0], 1))
+            
+            limit_V = np.sqrt(6.0 / (1 + self.V.shape[1]))
+            new_V = self.rng.uniform(-limit_V, limit_V, size=(1, self.V.shape[1]))
+            
+            new_b = np.zeros((1, 1))
             
             self.W = np.hstack([self.W, new_W])
             self.V = np.vstack([self.V, new_V])
