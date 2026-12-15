@@ -1,0 +1,39 @@
+name: WENDY Swarm Intake Router
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  route-to-cortex:
+    if: contains(github.event.issue.labels.*.name, 'swarm-intake')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Extract Swarm Payload
+        id: parse
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body;
+            const dialect = body.match(/### 1\. What is the format.*?\n\n(.*)/s)?.[1]?.trim() || 'Python';
+            const landmark = body.match(/### 2\. Local Landmark.*?\n\n(.*)/s)?.[1]?.trim() || '';
+            const intent = body.match(/### 3\. What is the cognitive.*?\n\n(.*)/s)?.[1]?.trim() || 'Unknown';
+            const payload = body.match(/```shell\n([\s\S]*?)```/)?.[1]?.trim() || '';
+            
+            require('fs').writeFileSync('payload.json', JSON.stringify({dialect, landmark, intent, payload}));
+            core.setOutput('issue_number', context.issue.number);
+
+      - name: Execute Polyglot Forge
+        run: python3 scripts/wendy_polyglot_forge.py payload.json
+
+      - name: Commit to Raw Input Stream
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Additive: Swarm drop routed to raw_input_stream | Zulu Synced"
+          branch: main
+          file_pattern: 'raw_input_stream/swarm_drops/'
