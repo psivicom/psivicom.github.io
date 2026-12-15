@@ -219,14 +219,23 @@
         // Load brain state
         async function loadBrainState() {
             try {
-                const response = await fetch('brain_state.json');
+                // Step up one directory to the root where brain_state.json lives
+                // Cache buster prevents CDN/browser caching of old weights
+                const cacheBuster = new Date().getTime();
+                const response = await fetch(`../brain_state.json?t=${cacheBuster}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
                 brainState = await response.json();
                 initializeVisualization();
             } catch (error) {
                 console.error('Failed to load brain state:', error);
-                document.getElementById('last-update').textContent = 'Error: Could not load brain_state.json';
+                document.getElementById('last-update').textContent = `Error: ${error.message}`;
             }
         }
+
 
         function initializeVisualization() {
             const arch = brainState.architecture;
