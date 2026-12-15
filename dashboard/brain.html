@@ -11,7 +11,7 @@
         h1 { font-size: 28px; font-weight: 300; letter-spacing: 2px; color: #00d4ff; text-shadow: 0 0 20px rgba(0, 212, 255, 0.5); }
         .timestamp { font-size: 12px; color: #888; margin-top: 5px; font-family: 'Courier New', monospace; }
         #canvas-container { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; }
-        svg { width: 100%; height: 100%; max-width: 1200px; max-height: 800px; }
+        svg { width: 100%; height: 100%; }
         .node { cursor: pointer; transition: all 0.3s ease; }
         .node:hover { filter: brightness(1.3); }
         .node circle { animation: breathe 4s infinite ease-in-out; }
@@ -20,39 +20,53 @@
         .edge { stroke-linecap: round; transition: stroke-width 0.3s, opacity 0.3s; }
         .pulse { filter: blur(1px); }
         .layer-label { font-size: 14px; fill: #666; text-anchor: middle; font-weight: 300; letter-spacing: 3px; }
+        .agent-label { font-size: 10px; text-anchor: middle; font-weight: 700; letter-spacing: 1px; pointer-events: none; }
+        .agent-sublabel { font-size: 9px; text-anchor: middle; fill: #888; pointer-events: none; font-family: 'Courier New', monospace; }
+        .agent-edge { transition: opacity 0.4s, stroke-width 0.4s; }
+        .agent-node { cursor: pointer; transition: all 0.3s ease; }
+        .agent-node:hover circle { filter: brightness(1.5); }
+        .agent-active circle { animation: agent-pulse 0.8s ease-in-out infinite; }
+        @keyframes agent-pulse { 0%,100% { filter: drop-shadow(0 0 4px currentColor); } 50% { filter: drop-shadow(0 0 14px currentColor) brightness(1.5); } }
         #controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; z-index: 10; flex-wrap: wrap; justify-content: center; }
         button { padding: 12px 28px; background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; letter-spacing: 1px; transition: all 0.3s ease; backdrop-filter: blur(10px); }
         button:hover { background: rgba(0, 212, 255, 0.4); box-shadow: 0 0 30px rgba(0, 212, 255, 0.6); transform: translateY(-2px); }
-        #info-panel { position: absolute; top: 100px; right: 30px; background: rgba(0, 0, 0, 0.6); padding: 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); min-width: 280px; font-family: 'Courier New', monospace; font-size: 13px; max-height: 80vh; overflow-y: auto;}
+        #info-panel { position: absolute; top: 100px; right: 30px; background: rgba(0, 0, 0, 0.65); padding: 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); min-width: 300px; max-width: 320px; font-family: 'Courier New', monospace; font-size: 13px; max-height: calc(100vh - 140px); overflow-y: auto; }
         .info-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
         .info-label { color: #888; }
         .info-value { color: #00d4ff; font-weight: 600; }
+        .agent-card { margin: 8px 0; padding: 8px 10px; border-radius: 5px; border-left: 3px solid; background: rgba(255,255,255,0.02); }
+        .agent-card-head { display: flex; justify-content: space-between; align-items: center; }
+        .agent-bar { height: 4px; background: #222; border-radius: 2px; margin-top: 5px; overflow: hidden; }
+        .agent-bar-fill { height: 100%; transition: width 0.5s; }
         @keyframes pulse-glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
         .node-active { animation: pulse-glow 0.5s ease-in-out; }
     </style>
 </head>
 <body>
     <header>
-        <h1>🧠 WENDY AI - SOVEREIGN TOPOLOGY</h1>
+        <h1>🧠 WENDY AI — SOVEREIGN TOPOLOGY</h1>
         <div class="timestamp" id="last-update">Loading brain state...</div>
     </header>
 
     <div id="canvas-container">
         <svg id="neural-network"></svg>
-        
+
         <div id="info-panel">
             <div style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #00d4ff;">Cognitive State</div>
             <div class="info-row"><span class="info-label">Circadian Phase:</span><span class="info-value" id="circadian-phase" style="color: #ffaa00;">-</span></div>
             <div class="info-row"><span class="info-label">Current Goal:</span><span class="info-value" id="current-goal" style="color: #00ff88;">-</span></div>
             <div class="info-row"><span class="info-label">Dopamine Level:</span><span class="info-value" id="dopamine-level" style="color: #ff00ff;">-</span></div>
             <div class="info-row"><span class="info-label">Active Agent:</span><span class="info-value" id="active-agent" style="color: #00d4ff;">-</span></div>
-            
+
             <div style="font-size: 16px; font-weight: 600; margin: 20px 0 15px; color: #00d4ff; border-top: 1px solid #333; padding-top: 15px;">Network Statistics</div>
             <div class="info-row"><span class="info-label">Sensory Inputs:</span><span class="info-value" id="input-count">-</span></div>
             <div class="info-row"><span class="info-label">Latent Mesh:</span><span class="info-value" id="hidden-count">-</span></div>
             <div class="info-row"><span class="info-label">Motor Outputs:</span><span class="info-value" id="output-count">-</span></div>
             <div class="info-row"><span class="info-label">Total Synapses:</span><span class="info-value" id="synapse-count">-</span></div>
             <div class="info-row"><span class="info-label">Last Evolution:</span><span class="info-value" id="evolution-time" style="font-size: 11px;">-</span></div>
+
+            <div style="font-size: 16px; font-weight: 600; margin: 20px 0 15px; color: #00d4ff; border-top: 1px solid #333; padding-top: 15px;">Agent Meritocracy</div>
+            <div id="agent-list"></div>
         </div>
 
         <div id="controls">
@@ -69,35 +83,71 @@
         let svg, width, height;
         let nodes = [];
         let edges = [];
+        let agents = [];
+        let layout = {};
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const AGENT_FALLBACK = {
+            "Healer":      { icon: "⚕", color: "#00ff88" },
+            "Synthesizer": { icon: "✦", color: "#ff00ff" },
+            "Architect":   { icon: "⌘", color: "#00d4ff" },
+            "Critic":      { icon: "⚖", color: "#ff4444" },
+            "Explorer":    { icon: "➤", color: "#ffaa00" },
+            "Guardian":    { icon: "◈", color: "#88aaff" },
+            "Oracle":      { icon: "◉", color: "#aaff88" },
+            "Sentinel":    { icon: "◬", color: "#ff88aa" },
+        };
+
+        function el(tag, attrs = {}, text = null) {
+            const n = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+            if (text !== null) n.textContent = text;
+            return n;
+        }
 
         async function loadBrainState() {
             try {
-                const cacheBuster = new Date().getTime();
-                const response = await fetch(`../brain_state.json?t=${cacheBuster}`);
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                brainState = await response.json();
+                const t = Date.now();
+                const res = await fetch(`../brain_state.json?t=${t}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                brainState = await res.json();
+                // Fallback: if brain_state has no agents, try the ledger
+                if (!brainState.agents) {
+                    try {
+                        const lr = await fetch(`../docs/agent_ledger.json?t=${t}`);
+                        if (lr.ok) {
+                            const ledger = await lr.json();
+                            brainState.agents = ledger;
+                        }
+                    } catch (e) { /* ignore */ }
+                }
                 initializeVisualization();
-            } catch (error) {
-                console.error('Failed to load brain state:', error);
-                document.getElementById('last-update').textContent = `Error: ${error.message}`;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('last-update').textContent = `Error: ${err.message}`;
             }
         }
 
-        async function loadEcosystem() {
-            try {
-                const response = await fetch('../docs/agent_ledger.json?t=' + new Date().getTime());
-                const ledger = await response.json();
-                let html = '<h3 style="color:#00d4ff; margin-top:20px; border-top:1px solid #333; padding-top:10px;">Agent Meritocracy</h3>';
-                for (const [agent, stats] of Object.entries(ledger)) {
-                    const color = stats.tier === 'Critical' ? '#00ff88' : '#ffaa00';
-                    const icon = stats.tier === 'Critical' ? '👑' : '🔧';
-                    html += `<div style="margin:10px 0; padding:10px; border:1px solid ${color}; border-radius:5px;">
-                        <strong>${icon} ${agent}</strong> <span style="color:${color}">[${stats.tier}]</span><br>
-                        <small>Synergy: ${(stats.synergy_score * 100).toFixed(0)}% | Wins: ${stats.success} | Autopsies: ${stats.failure}</small>
-                    </div>`;
+        function computeLayout() {
+            const W = width, H = height;
+            const leftMargin = W * 0.06;
+            const rightReserved = W * 0.38;   // for info panel
+            const usableW = W - leftMargin - rightReserved;
+
+            const networkTopY = H * 0.35;
+            const networkBottomY = H * 0.92;
+
+            layout = {
+                agentY: H * 0.16,
+                agentStartX: leftMargin + usableW * 0.05,
+                agentEndX: leftMargin + usableW * 0.95,
+                networkTopY, networkBottomY,
+                layerX: {
+                    input:  leftMargin + usableW * 0.12,
+                    hidden: leftMargin + usableW * 0.50,
+                    output: leftMargin + usableW * 0.88,
                 }
-                document.getElementById('info-panel').innerHTML += html;
-            } catch (e) { console.log("Ecosystem ledger awaiting initialization."); }
+            };
         }
 
         function initializeVisualization() {
@@ -110,12 +160,30 @@
             document.getElementById('active-agent').textContent = brainState.last_active_agent || 'Equilibrium';
             document.getElementById('circadian-phase').textContent = brainState.circadian_phase || 'Rest';
             document.getElementById('current-goal').textContent = brainState.current_goal || 'None';
-            
+
             const dopa = brainState.dopamine_level || 0;
             document.getElementById('dopamine-level').textContent = dopa.toFixed(4);
             document.getElementById('current-goal').style.textShadow = dopa > 0.5 ? '0 0 10px #00ff88' : 'none';
-            
             document.getElementById('last-update').textContent = `Last Evolution: ${brainState.timestamp} (Zulu)`;
+
+            // Build agents array from brainState.agents
+            agents = [];
+            if (brainState.agents) {
+                for (const [name, data] of Object.entries(brainState.agents)) {
+                    const fb = AGENT_FALLBACK[name] || { icon: "◆", color: "#ffffff" };
+                    agents.push({
+                        name,
+                        icon: data.icon || fb.icon,
+                        color: data.color || fb.color,
+                        role: data.role || "",
+                        tier: data.tier || "Peripheral",
+                        synergy: data.synergy_score ?? 0.5,
+                        success: data.success ?? 0,
+                        failure: data.failure ?? 0,
+                    });
+                }
+            }
+            renderAgentList();
 
             svg = document.getElementById('neural-network');
             const rect = svg.getBoundingClientRect();
@@ -124,144 +192,330 @@
             svg.innerHTML = '';
             nodes = []; edges = [];
 
-            const layerX = { input: width * 0.2, hidden: width * 0.5, output: width * 0.8 };
-            for (let i = 0; i < arch.input; i++) nodes.push({ id: `I${i}`, type: 'input', x: layerX.input, y: (height / (arch.input + 1)) * (i + 1), index: i });
-            for (let i = 0; i < arch.hidden; i++) nodes.push({ id: `H${i}`, type: 'hidden', x: layerX.hidden, y: (height / (arch.hidden + 1)) * (i + 1), index: i });
-            for (let i = 0; i < arch.output; i++) nodes.push({ id: `O${i}`, type: 'output', x: layerX.output, y: (height / (arch.output + 1)) * (i + 1), index: i });
+            computeLayout();
 
+            // ── Neuron nodes ─────────────────────────────────────────
+            const yRange = layout.networkBottomY - layout.networkTopY;
+            for (let i = 0; i < arch.input; i++) {
+                nodes.push({ id: `I${i}`, type: 'input',
+                    x: layout.layerX.input,
+                    y: layout.networkTopY + yRange * ((i + 1) / (arch.input + 1)),
+                    index: i });
+            }
+            for (let i = 0; i < arch.hidden; i++) {
+                nodes.push({ id: `H${i}`, type: 'hidden',
+                    x: layout.layerX.hidden,
+                    y: layout.networkTopY + yRange * ((i + 1) / (arch.hidden + 1)),
+                    index: i });
+            }
+            for (let i = 0; i < arch.output; i++) {
+                nodes.push({ id: `O${i}`, type: 'output',
+                    x: layout.layerX.output,
+                    y: layout.networkTopY + yRange * ((i + 1) / (arch.output + 1)),
+                    index: i });
+            }
+
+            // ── Edges ────────────────────────────────────────────────
             const W = brainState.W, V = brainState.V;
-            for (let i = 0; i < arch.input; i++) for (let h = 0; h < arch.hidden; h++) edges.push({ from: `I${i}`, to: `H${h}`, weight: W[i][h] });
-            for (let h = 0; h < arch.hidden; h++) for (let o = 0; o < arch.output; o++) edges.push({ from: `H${h}`, to: `O${o}`, weight: V[h][o] });
-            
+            for (let i = 0; i < arch.input; i++)
+                for (let h = 0; h < arch.hidden; h++)
+                    edges.push({ from: `I${i}`, to: `H${h}`, weight: W[i][h] });
+            for (let h = 0; h < arch.hidden; h++)
+                for (let o = 0; o < arch.output; o++)
+                    edges.push({ from: `H${h}`, to: `O${o}`, weight: V[h][o] });
+
             renderNetwork();
+            renderAgents();
         }
 
         function renderNetwork() {
-            [{ x: width * 0.2, text: 'SENSORY' }, { x: width * 0.5, text: 'LATENT MESH' }, { x: width * 0.8, text: 'MOTOR' }].forEach(label => {
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', label.x); text.setAttribute('y', 40); text.setAttribute('class', 'layer-label'); text.textContent = label.text;
-                svg.appendChild(text);
+            // Layer labels
+            [
+                { x: layout.layerX.input,  text: 'SENSORY' },
+                { x: layout.layerX.hidden, text: 'LATENT MESH' },
+                { x: layout.layerX.output, text: 'MOTOR' },
+            ].forEach(l => {
+                svg.appendChild(el('text', {
+                    x: l.x, y: layout.networkTopY - 20,
+                    class: 'layer-label'
+                }, l.text));
             });
 
             const maxWeight = Math.max(...edges.map(e => Math.abs(e.weight)), 1e-4);
             const healThreshold = maxWeight * 0.05;
 
             edges.forEach(edge => {
-                const fromNode = nodes.find(n => n.id === edge.from), toNode = nodes.find(n => n.id === edge.to);
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', fromNode.x); line.setAttribute('y1', fromNode.y);
-                line.setAttribute('x2', toNode.x); line.setAttribute('y2', toNode.y);
-                const absWeight = Math.abs(edge.weight);
-                const strokeWidth = Math.max(1, absWeight * 3);
-                let color, dashArray;
-                if (absWeight < healThreshold && absWeight > 0) { color = '#ffd700'; dashArray = '5,5'; } 
-                else { color = edge.weight > 0 ? '#00ff88' : '#ff4444'; dashArray = '0'; }
-                line.setAttribute('stroke', color); line.setAttribute('stroke-width', strokeWidth);
-                line.setAttribute('stroke-dasharray', dashArray); line.setAttribute('opacity', Math.min(1, absWeight * 0.8 + 0.2));
-                line.setAttribute('class', 'edge'); svg.appendChild(line);
+                const a = nodes.find(n => n.id === edge.from);
+                const b = nodes.find(n => n.id === edge.to);
+                if (!a || !b) return;
+                const absW = Math.abs(edge.weight);
+                const strokeW = Math.max(1, absW * 3);
+                const dim = absW < healThreshold && absW > 0;
+                const color = dim ? '#ffd700' : (edge.weight > 0 ? '#00ff88' : '#ff4444');
+                svg.appendChild(el('line', {
+                    x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+                    stroke: color,
+                    'stroke-width': strokeW,
+                    'stroke-dasharray': dim ? '5,5' : '0',
+                    opacity: Math.min(1, absW * 0.8 + 0.2),
+                    class: 'edge'
+                }));
             });
 
-            nodes.forEach(node => {
-                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                group.setAttribute('class', 'node'); group.setAttribute('data-id', node.id);
-                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                circle.setAttribute('cx', node.x); circle.setAttribute('cy', node.y); circle.setAttribute('r', 20);
-                let color = node.type === 'input' ? '#00d4ff' : node.type === 'hidden' ? '#ff00ff' : '#ffaa00';
-                circle.setAttribute('fill', color); circle.style.color = color;
-                circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', 1.5); circle.setAttribute('opacity', 0.9);
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', node.x); text.setAttribute('y', node.y + 4); text.setAttribute('class', 'node-label'); text.textContent = node.id;
-                group.appendChild(circle); group.appendChild(text); svg.appendChild(group);
+            // Neuron nodes
+            nodes.forEach(n => {
+                const g = el('g', { class: 'node', 'data-id': n.id });
+                const color = n.type === 'input' ? '#00d4ff'
+                            : n.type === 'hidden' ? '#ff00ff' : '#ffaa00';
+                g.appendChild(el('circle', {
+                    cx: n.x, cy: n.y, r: 20,
+                    fill: color, stroke: '#fff', 'stroke-width': 1.5,
+                    opacity: 0.9,
+                    style: `color:${color}`
+                }));
+                g.appendChild(el('text', {
+                    x: n.x, y: n.y + 4, class: 'node-label'
+                }, n.id));
+                svg.appendChild(g);
+            });
+        }
+
+        function hiddenAdoptedByAgent(agentIndex) {
+            // Round-robin: agent i adopts hidden i, i+N, i+2N, ...
+            const nAgents = agents.length;
+            const nHidden = brainState.architecture.hidden;
+            const adopted = [];
+            for (let h = agentIndex; h < nHidden; h += nAgents) adopted.push(h);
+            return adopted;
+        }
+
+        function renderAgents() {
+            if (!agents.length) return;
+            const n = agents.length;
+            const span = layout.agentEndX - layout.agentStartX;
+            const spacing = n > 1 ? span / (n - 1) : 0;
+            const activePrefix = (brainState.last_active_agent || '').split(':')[0];
+
+            // First pass: edges (so they render under nodes)
+            agents.forEach((a, i) => {
+                const cx = layout.agentStartX + spacing * i;
+                const cy = layout.agentY;
+                const isActive = a.name === activePrefix;
+                const adopted = hiddenAdoptedByAgent(i);
+
+                adopted.forEach(hIdx => {
+                    const hNode = nodes.find(nd => nd.id === `H${hIdx}`);
+                    if (!hNode) return;
+                    svg.appendChild(el('line', {
+                        x1: cx, y1: cy + 22,
+                        x2: hNode.x, y2: hNode.y,
+                        stroke: a.color,
+                        'stroke-width': isActive ? 3 : 1,
+                        opacity: isActive ? 0.85 : 0.12,
+                        class: 'agent-edge',
+                        'data-agent-edge': a.name
+                    }));
+                });
+            });
+
+            // Second pass: agent nodes
+            agents.forEach((a, i) => {
+                const cx = layout.agentStartX + spacing * i;
+                const cy = layout.agentY;
+                const isActive = a.name === activePrefix;
+                const isCritical = a.tier === 'Critical';
+
+                const g = el('g', {
+                    class: 'agent-node' + (isActive ? ' agent-active' : ''),
+                    'data-agent': a.name
+                });
+
+                // Synergy ring (arc proportional to synergy)
+                const circumference = 2 * Math.PI * 24;
+                g.appendChild(el('circle', {
+                    cx, cy, r: 24,
+                    fill: 'none',
+                    stroke: a.color,
+                    'stroke-width': 3,
+                    'stroke-dasharray': `${a.synergy * circumference} ${circumference}`,
+                    transform: `rotate(-90 ${cx} ${cy})`,
+                    opacity: 0.85
+                }));
+
+                // Main circle
+                g.appendChild(el('circle', {
+                    cx, cy, r: 18,
+                    fill: isCritical ? a.color : '#141428',
+                    stroke: a.color,
+                    'stroke-width': 2,
+                    opacity: isCritical ? 0.95 : 0.6,
+                    style: `color:${a.color}`
+                }));
+
+                // Icon
+                g.appendChild(el('text', {
+                    x: cx, y: cy + 5,
+                    'text-anchor': 'middle',
+                    fill: isCritical ? '#000' : a.color,
+                    'font-size': 16,
+                    'font-weight': 'bold'
+                }, a.icon));
+
+                // Name
+                g.appendChild(el('text', {
+                    x: cx, y: cy + 40,
+                    class: 'agent-label',
+                    fill: a.color
+                }, a.name.toUpperCase()));
+
+                // Synergy %
+                g.appendChild(el('text', {
+                    x: cx, y: cy + 54,
+                    class: 'agent-sublabel'
+                }, `${(a.synergy * 100).toFixed(0)}% ${isCritical ? '👑' : ''}`));
+
+                // Tooltip
+                const title = el('title');
+                title.textContent = `${a.name} — ${a.role}\nTier: ${a.tier}\nSynergy: ${(a.synergy*100).toFixed(0)}%\nWins: ${a.success} / Autopsies: ${a.failure}`;
+                g.appendChild(title);
+
+                svg.appendChild(g);
+            });
+        }
+
+        function renderAgentList() {
+            const container = document.getElementById('agent-list');
+            if (!container || !agents.length) return;
+            container.innerHTML = '';
+            // Sort: critical first, then by synergy descending
+            const sorted = [...agents].sort((a, b) => {
+                if (a.tier !== b.tier) return a.tier === 'Critical' ? -1 : 1;
+                return b.synergy - a.synergy;
+            });
+            sorted.forEach(a => {
+                const isCritical = a.tier === 'Critical';
+                const card = document.createElement('div');
+                card.className = 'agent-card';
+                card.style.borderLeftColor = a.color;
+                card.innerHTML = `
+                    <div class="agent-card-head">
+                        <span style="color:${a.color}; font-weight:700;">${a.icon} ${a.name}</span>
+                        <span style="color:${isCritical ? '#00ff88' : '#ffaa00'}; font-size:10px;">${isCritical ? '👑 CRITICAL' : 'PERIPHERAL'}</span>
+                    </div>
+                    <div style="font-size:10px; color:#888; margin-top:3px;">${a.role}</div>
+                    <div class="agent-bar">
+                        <div class="agent-bar-fill" style="width:${a.synergy*100}%; background:${a.color};"></div>
+                    </div>
+                    <div style="font-size:10px; color:#666; margin-top:3px;">
+                        Wins ${a.success} · Autopsies ${a.failure} · Synergy ${(a.synergy*100).toFixed(0)}%
+                    </div>
+                `;
+                container.appendChild(card);
             });
         }
 
         function simulateXOR(inputs) {
             if (!brainState) return;
-            while(inputs.length < brainState.architecture.input) inputs.push(0); // Pad to 8 dimensions
-            
+            while (inputs.length < brainState.architecture.input) inputs.push(0);
+
             svg.querySelectorAll('.pulse').forEach(p => p.remove());
-            nodes.forEach(node => svg.querySelector(`[data-id="${node.id}"] circle`).setAttribute('opacity', 0.4));
-            
-            inputs.forEach((val, i) => { 
-                if (val === 1) { 
-                    const c = svg.querySelector(`[data-id="I${i}"] circle`); 
-                    c.setAttribute('opacity', 1); 
-                    c.classList.add('node-active'); 
-                    setTimeout(() => c.classList.remove('node-active'), 500); 
+            nodes.forEach(n => {
+                const c = svg.querySelector(`[data-id="${n.id}"] circle`);
+                if (c) c.setAttribute('opacity', 0.4);
+            });
+
+            inputs.forEach((val, i) => {
+                if (val === 1) {
+                    const c = svg.querySelector(`[data-id="I${i}"] circle`);
+                    if (c) {
+                        c.setAttribute('opacity', 1);
+                        c.classList.add('node-active');
+                        setTimeout(() => c.classList.remove('node-active'), 500);
+                    }
                 }
             });
-            
-            const sig = (x) => 1 / (1 + Math.exp(-x));
-            const hiddenActivations = [], outputActivations = [];
-            for (let h = 0; h < brainState.architecture.hidden; h++) { 
-                let sum = brainState.b[0][h]; 
-                for (let i = 0; i < brainState.architecture.input; i++) sum += inputs[i] * brainState.W[i][h]; 
-                hiddenActivations.push(sig(sum)); 
+
+            const sig = x => 1 / (1 + Math.exp(-x));
+            const hiddenActs = [], outActs = [];
+            for (let h = 0; h < brainState.architecture.hidden; h++) {
+                let s = brainState.b[0][h];
+                for (let i = 0; i < brainState.architecture.input; i++) s += inputs[i] * brainState.W[i][h];
+                hiddenActs.push(sig(s));
             }
-            for (let o = 0; o < brainState.architecture.output; o++) { 
-                let sum = brainState.c[0][o]; 
-                for (let h = 0; h < brainState.architecture.hidden; h++) sum += hiddenActivations[h] * brainState.V[h][o]; 
-                outputActivations.push(sig(sum)); 
+            for (let o = 0; o < brainState.architecture.output; o++) {
+                let s = brainState.c[0][o];
+                for (let h = 0; h < brainState.architecture.hidden; h++) s += hiddenActs[h] * brainState.V[h][o];
+                outActs.push(sig(s));
             }
-            animatePulse(inputs, hiddenActivations, outputActivations);
+            animatePulse(inputs, hiddenActs, outActs);
         }
 
-        function animatePulse(inputs, hiddenActivations, outputActivations) {
+        function animatePulse(inputs, hiddenActs, outActs) {
             let delay = 0;
-            inputs.forEach((inputVal, i) => { 
-                if (inputVal === 1) { 
-                    for (let h = 0; h < brainState.architecture.hidden; h++) { 
-                        setTimeout(() => createPulse(`I${i}`, `H${h}`, hiddenActivations[h]), delay); 
-                        delay += 30; 
-                    } 
-                } 
+            inputs.forEach((v, i) => {
+                if (v === 1) {
+                    for (let h = 0; h < brainState.architecture.hidden; h++) {
+                        setTimeout(() => createPulse(`I${i}`, `H${h}`, hiddenActs[h]), delay);
+                        delay += 30;
+                    }
+                }
             });
-            setTimeout(() => { 
-                hiddenActivations.forEach((act, h) => { 
-                    if (act > 0.05) { 
-                        for (let o = 0; o < brainState.architecture.output; o++) { 
-                            setTimeout(() => createPulse(`H${h}`, `O${o}`, outputActivations[o]), delay); 
-                            delay += 30; 
-                        } 
-                    } 
-                }); 
+            setTimeout(() => {
+                hiddenActs.forEach((act, h) => {
+                    if (act > 0.05) {
+                        for (let o = 0; o < brainState.architecture.output; o++) {
+                            setTimeout(() => createPulse(`H${h}`, `O${o}`, outActs[o]), delay);
+                            delay += 30;
+                        }
+                    }
+                });
             }, 600);
-            setTimeout(() => { 
-                outputActivations.forEach((act, o) => { 
-                    const c = svg.querySelector(`[data-id="O${o}"] circle`); 
-                    c.setAttribute('opacity', act + 0.3); 
-                    c.classList.add('node-active'); 
-                    setTimeout(() => c.classList.remove('node-active'), 500); 
-                }); 
+            setTimeout(() => {
+                outActs.forEach((act, o) => {
+                    const c = svg.querySelector(`[data-id="O${o}"] circle`);
+                    if (c) {
+                        c.setAttribute('opacity', act + 0.3);
+                        c.classList.add('node-active');
+                        setTimeout(() => c.classList.remove('node-active'), 500);
+                    }
+                });
             }, 1200);
         }
 
         function createPulse(fromId, toId, intensity) {
-            const fromNode = nodes.find(n => n.id === fromId), toNode = nodes.find(n => n.id === toId);
-            if (!fromNode || !toNode) return;
-            const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            pulse.setAttribute('r', 4 + intensity * 6); 
-            pulse.setAttribute('fill', '#fff'); 
-            pulse.setAttribute('opacity', Math.min(1, intensity + 0.3)); 
-            pulse.setAttribute('class', 'pulse');
+            const a = nodes.find(n => n.id === fromId);
+            const b = nodes.find(n => n.id === toId);
+            if (!a || !b) return;
+            const pulse = el('circle', {
+                r: 4 + intensity * 6,
+                fill: '#fff',
+                opacity: Math.min(1, intensity + 0.3),
+                class: 'pulse'
+            });
             svg.appendChild(pulse);
-            const duration = 800, startTime = Date.now();
-            function animate() {
-                const progress = Math.min((Date.now() - startTime) / duration, 1);
-                pulse.setAttribute('cx', fromNode.x + (toNode.x - fromNode.x) * progress);
-                pulse.setAttribute('cy', fromNode.y + (toNode.y - fromNode.y) * progress);
-                if (progress < 1) requestAnimationFrame(animate); else pulse.remove();
+            const duration = 800, start = Date.now();
+            function step() {
+                const t = Math.min((Date.now() - start) / duration, 1);
+                pulse.setAttribute('cx', a.x + (b.x - a.x) * t);
+                pulse.setAttribute('cy', a.y + (b.y - a.y) * t);
+                if (t < 1) requestAnimationFrame(step);
+                else pulse.remove();
             }
-            animate();
+            step();
         }
 
         function autoPlay() {
-            const patterns = [[0,0], [0,1], [1,0], [1,1]]; let index = 0;
-            function playNext() { if (index < patterns.length) { simulateXOR(patterns[index]); index++; setTimeout(playNext, 2000); } }
-            playNext();
+            const patterns = [[0,0], [0,1], [1,0], [1,1]];
+            let idx = 0;
+            (function next() {
+                if (idx >= patterns.length) return;
+                simulateXOR(patterns[idx]);
+                idx++;
+                setTimeout(next, 2000);
+            })();
         }
 
-        window.addEventListener('load', () => { loadBrainState().then(() => loadEcosystem()); });
+        window.addEventListener('load', loadBrainState);
         window.addEventListener('resize', () => { if (brainState) initializeVisualization(); });
     </script>
 </body>
