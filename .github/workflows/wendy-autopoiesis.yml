@@ -39,7 +39,7 @@ jobs:
           git config user.name "Wendy-Architect"
           git config user.email "wendy@psivicom.local"
           git pull --rebase origin main || true
-          git add brain_state.json docs/JOURNAL.md docs/agent_ledger.json
+          git add brain_state.json docs/JOURNAL.md docs/agent_ledger.json docs/daily_manifest.json
           if ! (git diff --quiet && git diff --staged --quiet); then
             TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             git commit -m "chore: autopoietic neural update [$TS]"
