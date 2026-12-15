@@ -6,10 +6,12 @@ on:
     paths:
       - 'scripts/**'
       - '.github/workflows/wendy-autopoiesis.yml'
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write # Strictly scoped to allow GITHUB_TOKEN to push to branches
+  contents: write
 
 jobs:
   evolve-and-sync:
@@ -32,67 +34,38 @@ jobs:
       - name: Execute Neural Engine (Train & Introspect)
         run: python scripts/xor_engine.py
 
-      - name: Render Topological Diagrams
-        run: python scripts/render_diagrams.py
-
       - name: Commit Local Artifacts (Main Branch)
         run: |
           git config user.name "Wendy-Architect"
           git config user.email "wendy@psivicom.local"
-          
-          # Mitigate Race Conditions: Sync with remote BEFORE staging
           git pull --rebase origin main || true
-          
-          git add brain_state.json docs/topology.md
-          
-          # Commit and push only if the topology actually evolved
+          git add brain_state.json docs/JOURNAL.md docs/agent_ledger.json
           if ! (git diff --quiet && git diff --staged --quiet); then
             TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             git commit -m "chore: autopoietic neural update [$TS]"
             git push
-          else
-            echo "No neural changes detected on main."
           fi
 
-      - name: Sovereign Sync to Diagrams Branch (Zero-Cost Mesh)
+      - name: Sovereign Sync to Diagrams Branch
         if: success()
         env:
-          # Uses the native, auto-generated token. No PAT required.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Securely inject the native token into Git's HTTP headers (with -w 0 to prevent newline corruption)
           git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${GITHUB_TOKEN}" | base64 -w 0)"
-          
-          # Clone the public repository
           git clone https://github.com/psivicom/psivicom.github.io.git diagrams-repo
           cd diagrams-repo
-          
-          # Switch to the sovereign 'diagrams' branch (creates it locally if it doesn't exist yet)
           git fetch origin
           git checkout diagrams 2>/dev/null || git checkout -b diagrams
-          
-          # Mitigate Race Conditions on the diagrams branch
           git pull --rebase origin diagrams || true
-          
-          # Overwrite with newly generated artifacts
-          cp ../docs/topology.md ./
           cp ../brain_state.json ./
-          
-          # Strict Zulu Timestamp with millisecond precision
+          cp -r ../docs ./
+          cp -r ../dashboard ./
           TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-          
           git config user.name "Wendy-Automator"
           git config user.email "wendy@psivicom.local"
           git add .
-          
-          # Commit and push only if changes exist
           if ! (git diff --quiet && git diff --staged --quiet); then
             git commit -m "feat(sync): neural topology evolution [$TS]"
-            # --set-upstream ensures the push succeeds even if this is the very first time the branch is created
             git push --set-upstream origin diagrams
-          else
-            echo "No neural changes detected on diagrams branch."
           fi
-          
-          # Post-job hygiene: strip credentials from the runner
           git config --global --unset http.https://github.com/.extraheader
