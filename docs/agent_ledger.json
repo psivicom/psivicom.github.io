@@ -1,0 +1,26 @@
+{
+  "Healer": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral"
+  },
+  "Synthesizer": {
+    "success": 14,
+    "failure": 0,
+    "synergy_score": 1.0,
+    "tier": "Critical"
+  },
+  "Architect": {
+    "success": 1,
+    "failure": 0,
+    "synergy_score": 0.55,
+    "tier": "Peripheral"
+  },
+  "Critic": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral"
+  }
+}
