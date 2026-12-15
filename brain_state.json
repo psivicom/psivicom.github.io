@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-15T08:30:17.315Z",
+  "timestamp": "2026-12-15T08:35:19.924Z",
   "last_active_agent": "Initialization",
   "current_goal": "Mission Critical Signal",
   "dopamine_level": 0.0,
@@ -238,7 +238,11 @@
       "failure": 0,
       "role": "Reconnects dormant pathways",
       "icon": "\u2695",
-      "color": "#00ff88"
+      "color": "#00ff88",
+      "receptive_field": [
+        0,
+        8
+      ]
     },
     "Synthesizer": {
       "tier": "Critical",
@@ -247,7 +251,11 @@
       "failure": 0,
       "role": "Synthesizes creative patterns",
       "icon": "\u2726",
-      "color": "#ff00ff"
+      "color": "#ff00ff",
+      "receptive_field": [
+        1,
+        9
+      ]
     },
     "Architect": {
       "tier": "Peripheral",
@@ -256,7 +264,11 @@
       "failure": 0,
       "role": "Neurogenesis \u2014 grows neurons",
       "icon": "\u2318",
-      "color": "#00d4ff"
+      "color": "#00d4ff",
+      "receptive_field": [
+        2,
+        10
+      ]
     },
     "Critic": {
       "tier": "Peripheral",
@@ -265,7 +277,11 @@
       "failure": 0,
       "role": "Clips runaway weights",
       "icon": "\u2696",
-      "color": "#ff4444"
+      "color": "#ff4444",
+      "receptive_field": [
+        3,
+        11
+      ]
     },
     "Explorer": {
       "tier": "Peripheral",
@@ -274,7 +290,11 @@
       "failure": 0,
       "role": "Random weight-space exploration",
       "icon": "\u27a4",
-      "color": "#ffaa00"
+      "color": "#ffaa00",
+      "receptive_field": [
+        4,
+        12
+      ]
     },
     "Guardian": {
       "tier": "Peripheral",
@@ -283,7 +303,11 @@
       "failure": 0,
       "role": "Protects critical weights",
       "icon": "\u25c8",
-      "color": "#88aaff"
+      "color": "#88aaff",
+      "receptive_field": [
+        5,
+        13
+      ]
     },
     "Oracle": {
       "tier": "Peripheral",
@@ -292,7 +316,11 @@
       "failure": 0,
       "role": "Predicts loss trajectory",
       "icon": "\u25c9",
-      "color": "#aaff88"
+      "color": "#aaff88",
+      "receptive_field": [
+        6,
+        14
+      ]
     },
     "Sentinel": {
       "tier": "Peripheral",
@@ -301,7 +329,229 @@
       "failure": 0,
       "role": "Detects anomalies, resets brain",
       "icon": "\u25ec",
-      "color": "#ff88aa"
+      "color": "#ff88aa",
+      "receptive_field": [
+        7,
+        15
+      ]
     }
+  },
+  "agent_mesh": {
+    "weights": {
+      "Healer": {
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Synthesizer": {
+        "Healer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Architect": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Critic": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Explorer": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Guardian": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Oracle": 0.1,
+        "Sentinel": 0.1
+      },
+      "Oracle": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Sentinel": 0.1
+      },
+      "Sentinel": {
+        "Healer": 0.1,
+        "Synthesizer": 0.1,
+        "Architect": 0.1,
+        "Critic": 0.1,
+        "Explorer": 0.1,
+        "Guardian": 0.1,
+        "Oracle": 0.1
+      }
+    },
+    "edges": [
+      {
+        "from": "Healer",
+        "to": "Synthesizer",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Architect",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Critic",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Explorer",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Guardian",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Healer",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Architect",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Critic",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Explorer",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Guardian",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Synthesizer",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Architect",
+        "to": "Critic",
+        "weight": 0.1
+      },
+      {
+        "from": "Architect",
+        "to": "Explorer",
+        "weight": 0.1
+      },
+      {
+        "from": "Architect",
+        "to": "Guardian",
+        "weight": 0.1
+      },
+      {
+        "from": "Architect",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Architect",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Critic",
+        "to": "Explorer",
+        "weight": 0.1
+      },
+      {
+        "from": "Critic",
+        "to": "Guardian",
+        "weight": 0.1
+      },
+      {
+        "from": "Critic",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Critic",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Explorer",
+        "to": "Guardian",
+        "weight": 0.1
+      },
+      {
+        "from": "Explorer",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Explorer",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Guardian",
+        "to": "Oracle",
+        "weight": 0.1
+      },
+      {
+        "from": "Guardian",
+        "to": "Sentinel",
+        "weight": 0.1
+      },
+      {
+        "from": "Oracle",
+        "to": "Sentinel",
+        "weight": 0.1
+      }
+    ]
   }
 }
