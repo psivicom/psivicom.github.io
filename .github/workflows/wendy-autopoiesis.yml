@@ -56,42 +56,36 @@ jobs:
             echo "No neural changes detected."
           fi
 
-      - name: Configure Native TLS/HTTPS for Cross-Repo Sync
+      - name: Configure Cross-Repo TLS (WENDY_DIAGRAMS_PAT)
         if: success()
         env:
-          # Must be a Fine-Grained PAT scoped ONLY to psivicom.gitdiagrams.io
           DIAGRAMS_PAT: ${{ secrets.WENDY_DIAGRAMS_PAT }}
         run: |
-          # Securely inject PAT into Git's HTTP headers.
-          # FIX: Added `-w 0` to base64 to prevent the trailing newline that corrupts libcurl headers.
+          # Inject PAT into HTTP headers (-w 0 prevents libcurl newline corruption)
           git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(echo -n "x-access-token:${DIAGRAMS_PAT}" | base64 -w 0)"
 
-      - name: Clone, Sync, and Push to GitDiagrams (HTTPS)
+      - name: Clone, Sync, and Push to GitDiagrams
         if: success()
         run: |
-          # Clone via native TLS (No third-party SSH agents required)
           git clone https://github.com/psivicom/psivicom.gitdiagrams.io.git diagrams-repo
           cd diagrams-repo
           
-          # Mitigate Race Conditions: Pull latest state before overwriting
+          # Mitigate Race Conditions
           git pull --rebase origin main || true
           
-          # Copy newly generated artifacts
           cp ../docs/topology.md ./
           cp ../brain_state.json ./
           
-          # Strict Zulu Timestamp with millisecond precision
           TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           
           git config user.name "Wendy-Automator"
           git config user.email "wendy@psivicom.local"
           git add .
           
-          # Commit and push only if changes exist
-          git diff --quiet && git diff --staged --quiet || {
+          if ! (git diff --quiet && git diff --staged --quiet); then
             git commit -m "feat(sync): neural topology evolution [$TS]"
             git push origin main
-          }
+          fi
           
-          # Clean up credentials from global config to ensure zero leakage post-job
+          # Post-job hygiene: strip credentials from the runner
           git config --global --unset http.https://github.com/.extraheader
