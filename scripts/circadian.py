@@ -3,6 +3,7 @@ import json
 import os
 import logging
 from datetime import datetime, timezone
+from topological_distiller import TopologicalDistiller
 
 class CircadianRhythm:
     def __init__(self, manifest_path="docs/daily_manifest.json"):
@@ -21,8 +22,17 @@ class CircadianRhythm:
             json.dump(self.manifest, f, indent=2)
 
     def morning_triage(self, rng: np.random.Generator):
-        logging.info("CIRCADIAN: Morning Triage initiated. Scanning environmental pool...")
-        raw_pool = rng.normal(size=(500, 8)) 
+        logging.info("CIRCADIAN: Morning Triage initiated. Foraging sovereign repository...")
+        
+        # UPGRADE: Attempt to forage the repository for semantic ingredients
+        try:
+            raw_pool = TopologicalDistiller.forage_repository(".")
+            if raw_pool.shape != (500, 8):
+                raise ValueError("Distiller returned unexpected shape.")
+        except Exception as e:
+            logging.warning(f"CIRCADIAN: Distiller failed ({e}). Falling back to environmental noise.")
+            raw_pool = rng.normal(size=(500, 8))
+
         scores = np.var(raw_pool, axis=1) 
         top_90_indices = np.argsort(scores)[-90:]
         good_signals = raw_pool[top_90_indices]
