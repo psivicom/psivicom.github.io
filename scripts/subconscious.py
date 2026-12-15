@@ -5,11 +5,6 @@ class SubconsciousMesh:
     def __init__(self, rng: np.random.Generator):
         self.rng = rng
 
-    def _field_slice(self, field, arr):
-        """Slice W/V/h by receptive field if provided."""
-        return arr[:, field] if field and arr.ndim == 2 else arr
-
-    # ── Original 4 (now field-aware) ─────────────────────────────
     def healer_proposal(self, W, V, h, field=None):
         h_f = h[:, field] if field else h
         variance = np.var(h_f, axis=0)
@@ -54,7 +49,6 @@ class SubconsciousMesh:
             return {"agent": "Critic", "action": "stabilize", "confidence": 0.95}
         return {"agent": "Critic", "action": "none", "confidence": 0.0}
 
-    # ── Newer 4 ──────────────────────────────────────────────────
     def explorer_proposal(self, loss, epoch):
         if 0.005 < loss < 0.05 and epoch % 250 == 0:
             return {"agent": "Explorer", "action": "perturb", "confidence": 0.7}
@@ -81,7 +75,6 @@ class SubconsciousMesh:
 class WendyExecutive:
     @staticmethod
     def _apply_single(agent, best, brain, scale, field):
-        """Mutate brain in place according to (agent, action)."""
         if agent == "Healer":
             if np.any(best["lonely"]):
                 brain.W[:, best["lonely"]] = brain.rng.normal(
@@ -118,46 +111,47 @@ class WendyExecutive:
             mask = abs_w >= thr
             brain.W[mask] *= (1.0 + 0.05 * scale)
         elif agent == "Sentinel":
-            limit_W = np.sqrt(6.0 / (brain.W.shape[0] + brain.W.shape[1]))
-            brain.W = brain.rng.uniform(-limit_W, limit_W, size=brain.W.shape)
-            limit_V = np.sqrt(6.0 / (brain.V.shape[0] + brain.V.shape[1]))
-            brain.V = brain.rng.uniform(-limit_V, limit_V, size=brain.V.shape)
+            # ── Change #3: rollback to best-known state instead of hard wipe ──
+            if getattr(brain, 'best_W', None) is not None:
+                noise = 0.05 * scale
+                brain.W = brain.best_W.copy() + brain.rng.normal(scale=noise, size=brain.best_W.shape)
+                brain.V = brain.best_V.copy() + brain.rng.normal(scale=noise, size=brain.best_V.shape)
+                brain.b = brain.best_b.copy()
+                brain.c = brain.best_c.copy()
+                logging.info(f"Sentinel: rollback to best state (loss={brain.best_loss:.6f})")
+            else:
+                # Bootstrap-only fallback: first run, no best state captured yet
+                limit_W = np.sqrt(6.0 / (brain.W.shape[0] + brain.W.shape[1]))
+                brain.W = brain.rng.uniform(-limit_W, limit_W, size=brain.W.shape)
+                limit_V = np.sqrt(6.0 / (brain.V.shape[0] + brain.V.shape[1]))
+                brain.V = brain.rng.uniform(-limit_V, limit_V, size=brain.V.shape)
+                logging.warning("Sentinel: no best state available — hard reset (bootstrap)")
 
     @staticmethod
     def _apply_collaboration(action, brain, scale, field_a, field_b):
-        """Joint actions requiring two agents — neither could do alone."""
         field_union = sorted(set(field_a) | set(field_b))
         if action == "targeted_neurogenesis":
-            # Add a neuron wired ONLY to the allied fields
             new_w = brain.rng.normal(size=(brain.W.shape[0], 1)) * 0.2 * scale
             brain.W = np.hstack([brain.W, new_w])
             brain.V = np.vstack([brain.V,
                                  brain.rng.normal(size=(1, brain.V.shape[1])) * 0.2 * scale])
             brain.b = np.hstack([brain.b, np.zeros((1, 1))])
-            # And reconnect lonely neurons in the union field
             if field_union:
                 brain.W[:, field_union] += brain.rng.normal(
                     scale=0.3 * scale, size=(brain.W.shape[0], len(field_union)))
-
         elif action == "safe_creative":
-            # Creative perturbation + immediate stabilization
             if field_union:
                 idx_r = brain.rng.integers(0, brain.W.shape[0], size=len(field_union))
                 brain.W[idx_r, field_union] += brain.rng.normal(
                     scale=0.15 * scale, size=len(field_union))
             brain.W = np.clip(brain.W, -3.0, 3.0)
             brain.V = np.clip(brain.V, -3.0, 3.0)
-
         elif action == "verified_consolidation":
-            # Only consolidate if gradient is genuinely tiny
-            h, _ = brain.forward(brain.W @ np.zeros((brain.W.shape[0], 1)))
             abs_w = np.abs(brain.W)
             thr = np.percentile(abs_w, 85)
             mask = abs_w >= thr
             brain.W[mask] *= (1.0 + 0.08 * scale)
-
         elif action == "bounded_exploration":
-            # Explore with hard bounds + snapshot in case of blowup
             mask = brain.rng.random(brain.W.shape) < 0.15
             brain.W[mask] += brain.rng.normal(scale=0.08 * scale, size=int(mask.sum()))
             brain.W = np.clip(brain.W, -5.0, 5.0)
@@ -169,8 +163,6 @@ class WendyExecutive:
         current_loss = float(np.mean(np.square(p - y)))
         n_hidden = brain.W.shape[1]
         active_names = list(ecosystem.ledger.keys())
-
-        # Per-agent receptive field
         fields = {name: mesh.receptive_field(name, n_hidden) for name in active_names}
 
         proposals = [
@@ -184,7 +176,7 @@ class WendyExecutive:
             subconscious.sentinel_proposal(brain.W, brain.V, current_loss),
         ]
 
-        # ── Collaboration check (before deliberation) ────────────
+        # ── Collaboration (before deliberation) ─────────────────
         collab = mesh.find_collaboration(proposals)
         if collab is not None:
             a, b, action = collab
@@ -217,7 +209,7 @@ class WendyExecutive:
                 mesh.weaken(a, b, 0.05)
                 return f"Rejected_COLLAB[{a}+{b}]"
 
-        # ── Deliberation ─────────────────────────────────────────
+        # ── Deliberation ────────────────────────────────────────
         winner, scores = mesh.deliberate(proposals)
         if winner is None:
             return "Equilibrium"
@@ -226,7 +218,6 @@ class WendyExecutive:
         scale = 1.0 if ecosystem.ledger.get(agent, {}).get("tier") == "Critical" else 0.2
         active_agents = [p["agent"] for p in proposals if p["action"] != "none"]
 
-        # Oracle / Sentinel are non-mutating — handle before snapshot
         if agent == "Oracle":
             if winner["action"] == "converged" and current_loss < 1e-4:
                 ecosystem.record_outcome(agent, True, 0.0)
@@ -239,15 +230,13 @@ class WendyExecutive:
         W_b, V_b, b_b, c_b = brain.W.copy(), brain.V.copy(), brain.b.copy(), brain.c.copy()
         WendyExecutive._apply_single(agent, winner, brain, scale, fields.get(agent))
 
-        # ── Micro-training with credit-assigned gradient ─────────
-        # Winning agent's receptive field gets boosted learning rate
+        # Micro-training with credit-assigned gradient (winning agent's RF learns faster)
         win_field = fields.get(agent, [])
         for _ in range(100):
             h, p = brain.forward(X)
             d = (p - y) * p * (1 - p) / X.shape[0]
             g = (d @ brain.V.T) * h * (1 - h)
             brain.V -= (h.T @ d) * 0.5
-            # Credit assignment: scale gradient on the winning agent's field
             if win_field:
                 w_grad = X.T @ g
                 w_grad[:, win_field] *= (1.0 + 0.3 * scale)
