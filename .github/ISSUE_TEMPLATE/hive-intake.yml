@@ -1,0 +1,45 @@
+name: "🐝 Swarm Offering (Polyglot Code & Earth Telemetry)"
+description: "Drop raw logic, NASA open data, or local apiary landmarks. WENDY's cortex will ingest and translate it."
+title: "Swarm Offering: "
+labels: ["swarm-intake", "green-eye-mentor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Welcome to the Goldstream Open Door. 🧠🐝
+        No Git required. Drop your raw code (Python, Zig, Go, C, Forth) or local Earth observations below. 
+        WENDY's AST Empathy Engine and Polyglot Forge will wrap it safely and route it to the `raw_input_stream/`.
+        
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: "1. What is the format of your offering?"
+      options:
+        - Python (Data/AI)
+        - Zig / Rust / Go (High-Performance Mesh)
+        - Forth / ColorForth (Cortex State Machines)
+        - C / Apple ARM64 Assembly (Bare Metal)
+        - Local Landmark / Apiary Observation (GeoJSON)
+    validations:
+      required: true
+      
+  - type: input
+    id: landmark
+    attributes:
+      label: "2. Local Landmark or Apiary Context (Optional)"
+      description: "e.g., 'Train track near Humpback Road' or 'Willway Primary School south-facing bushes'."
+
+  - type: textarea
+    id: intent
+    attributes:
+      label: "3. What is the cognitive or ecological intent?"
+    validations:
+      required: true
+      
+  - type: textarea
+    id: payload
+    attributes:
+      label: "4. Drop raw code, NASA formats, or flora observations here."
+      render: shell
+    validations:
+      required: true
