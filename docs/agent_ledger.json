@@ -3,24 +3,72 @@
     "success": 0,
     "failure": 0,
     "synergy_score": 0.5,
-    "tier": "Peripheral"
+    "tier": "Peripheral",
+    "role": "Reconnects dormant pathways",
+    "icon": "\u2695",
+    "color": "#00ff88"
   },
   "Synthesizer": {
     "success": 46,
     "failure": 0,
     "synergy_score": 1.0,
-    "tier": "Critical"
+    "tier": "Critical",
+    "role": "Synthesizes creative patterns",
+    "icon": "\u2726",
+    "color": "#ff00ff"
   },
   "Architect": {
     "success": 3,
     "failure": 0,
     "synergy_score": 0.6500000000000001,
-    "tier": "Peripheral"
+    "tier": "Peripheral",
+    "role": "Neurogenesis \u2014 grows neurons",
+    "icon": "\u2318",
+    "color": "#00d4ff"
   },
   "Critic": {
     "success": 0,
     "failure": 0,
     "synergy_score": 0.5,
-    "tier": "Peripheral"
+    "tier": "Peripheral",
+    "role": "Clips runaway weights",
+    "icon": "\u2696",
+    "color": "#ff4444"
+  },
+  "Explorer": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral",
+    "role": "Random weight-space exploration",
+    "icon": "\u27a4",
+    "color": "#ffaa00"
+  },
+  "Guardian": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral",
+    "role": "Protects critical weights",
+    "icon": "\u25c8",
+    "color": "#88aaff"
+  },
+  "Oracle": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral",
+    "role": "Predicts loss trajectory",
+    "icon": "\u25c9",
+    "color": "#aaff88"
+  },
+  "Sentinel": {
+    "success": 0,
+    "failure": 0,
+    "synergy_score": 0.5,
+    "tier": "Peripheral",
+    "role": "Detects anomalies, resets brain",
+    "icon": "\u25ec",
+    "color": "#ff88aa"
   }
 }
