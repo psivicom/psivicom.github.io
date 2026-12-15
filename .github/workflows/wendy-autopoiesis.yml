@@ -31,19 +31,45 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
+      - name: Syntax-check all scripts
+        run: |
+          python -m py_compile scripts/xor_engine.py \
+                                scripts/subconscious.py \
+                                scripts/ecosystem.py \
+                                scripts/agent_mesh.py \
+                                scripts/scribe.py \
+                                scripts/circadian.py
+          echo "✅ All scripts parse cleanly."
+
       - name: Execute Neural Engine (Train & Introspect)
         run: python scripts/xor_engine.py
+
+      - name: Show produced artifacts
+        run: |
+          echo "── brain_state.json ──"
+          ls -lh brain_state.json || echo "(missing)"
+          echo "── docs/ ──"
+          ls -lh docs/ || echo "(missing)"
+          echo "── mesh edge count ──"
+          python -c "import json; s=json.load(open('brain_state.json')); \
+                     m=s.get('agent_mesh',{}); e=m.get('edges',[]); \
+                     print(f'{len(e)} edges, top weights:'); \
+                     [print(f'  {x[\"from\"]} ↔ {x[\"to\"]}: {x[\"weight\"]:.3f}') \
+                      for x in sorted(e, key=lambda x:-x['weight'])[:5]]"
 
       - name: Commit Local Artifacts (Main Branch)
         run: |
           git config user.name "Wendy-Architect"
           git config user.email "wendy@psivicom.local"
           git pull --rebase origin main || true
-          git add brain_state.json docs/JOURNAL.md docs/agent_ledger.json docs/daily_manifest.json
+          git add brain_state.json docs/JOURNAL.md docs/agent_ledger.json \
+                  docs/agent_mesh.json docs/daily_manifest.json
           if ! (git diff --quiet && git diff --staged --quiet); then
             TS=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
             git commit -m "chore: autopoietic neural update [$TS]"
             git push
+          else
+            echo "No changes to commit."
           fi
 
       - name: Sovereign Sync to Diagrams Branch
@@ -67,5 +93,7 @@ jobs:
           if ! (git diff --quiet && git diff --staged --quiet); then
             git commit -m "feat(sync): neural topology evolution [$TS]"
             git push --set-upstream origin diagrams
+          else
+            echo "No changes to sync to diagrams branch."
           fi
           git config --global --unset http.https://github.com/.extraheader
