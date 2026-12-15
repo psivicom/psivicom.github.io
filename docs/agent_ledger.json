@@ -6,15 +6,15 @@
     "tier": "Peripheral"
   },
   "Synthesizer": {
-    "success": 30,
+    "success": 46,
     "failure": 0,
     "synergy_score": 1.0,
     "tier": "Critical"
   },
   "Architect": {
-    "success": 2,
+    "success": 3,
     "failure": 0,
-    "synergy_score": 0.6000000000000001,
+    "synergy_score": 0.6500000000000001,
     "tier": "Peripheral"
   },
   "Critic": {
