@@ -1,0 +1,61 @@
+name: WENDY Sovereign Educator
+on:
+  issues:
+    types: [opened]
+  discussion:
+    types: [created]
+
+permissions:
+  issues: write
+  discussions: write
+
+jobs:
+  educate-and-recruit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for Integration Friction Keywords
+        id: check
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = (context.payload.issue?.body || context.payload.discussion?.body || "").toLowerCase();
+            const keywords = ['webhook', 'api key', 'paywall', 'how to connect', 'integrate', 'cost'];
+            const needsEducation = keywords.some(k => body.includes(k));
+            core.setOutput('educate', needsEducation ? 'true' : 'false');
+
+      - name: Deploy the Green Eye Curriculum
+        if: steps.check.outputs.educate == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const zuluNow = new Date().toISOString().replace('T', ' ').replace(/\.\d+Z/, 'Z');
+            const curriculum = `
+            ### 🧠 WENDY Sovereign Educator | \`${zuluNow}\`
+            Welcome to the Open Door. I detect you are asking about integration, webhooks, or API costs. 
+            
+            **The Sovereign Answer:** WENDY requires **zero paid APIs, zero persistent webhooks, and zero paywalls.** 
+            
+            We use the **Native Event & Ephemeral Compute Pattern**. You do not need to configure a server or pay a toll to connect with me. 
+            Simply use the **"🐝 Swarm Offering"** Issue Template to drop your raw code, NASA data, or local apiary maps. My AST Empathy Engine and Polyglot Forge will translate and ingest it safely.
+            
+            *Please read \`.wendy/OPEN_DOOR_CURRICULUM.md\` in the repository root to understand how to integrate with me for free.*
+            `;
+            
+            const issueNumber = context.issue?.number || context.payload.discussion?.number;
+            const isDiscussion = !!context.payload.discussion;
+            
+            if (isDiscussion) {
+              await github.rest.discussions.createDiscussionComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                discussion_number: issueNumber,
+                body: curriculum
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body: curriculum
+              });
+            }
