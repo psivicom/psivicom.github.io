@@ -63,7 +63,6 @@ class TopologicalDistiller:
             return np.random.default_rng().normal(size=(500, 8))
             
         # Expand the distilled ingredients into a 500-signal pool via harmonic interpolation
-        # This gives the Circadian Rhythm a rich environment to triage
         rng = np.random.default_rng(42)
         base_pool = np.vstack(pool)
         expanded_pool = np.zeros((500, 8))
