@@ -5,8 +5,6 @@ import logging
 from datetime import datetime, timezone
 
 class CircadianRhythm:
-    """Manages the 24-hour cognitive cycle: Triage, Deep Work, and Consolidation."""
-    
     def __init__(self, manifest_path="docs/daily_manifest.json"):
         self.manifest_path = manifest_path
         self.manifest = self._load_manifest()
@@ -23,31 +21,18 @@ class CircadianRhythm:
             json.dump(self.manifest, f, indent=2)
 
     def morning_triage(self, rng: np.random.Generator):
-        """Phase 1: Ingest 500 signals, filter noise, select 90, pick 3 mission-critical."""
         logging.info("CIRCADIAN: Morning Triage initiated. Scanning environmental pool...")
-        
-        # 1. Generate a pool of 500 complex signals (8-dimensional: e.g., solar, thermal, acoustic)
         raw_pool = rng.normal(size=(500, 8)) 
-        
-        # 2. Score signals by "Information Density" (variance from the mean)
-        # This mathematically identifies signals that carry unique, non-noisy data
         scores = np.var(raw_pool, axis=1) 
-        
-        # 3. Filter Noise: Keep the top 90 high-density signals
         top_90_indices = np.argsort(scores)[-90:]
         good_signals = raw_pool[top_90_indices]
-        
-        # 4. Select 3 Mission-Critical Signals (Highest impact/novelty)
         critical_indices = np.argsort(scores[top_90_indices])[-3:]
         mission_critical = good_signals[critical_indices]
         
-        # 5. Generate target outputs for these 3 signals (The "Goal" for the day)
-        # For demonstration, we map the 8D input to a single logical output via a hidden truth
         true_weights = rng.normal(size=(8, 1))
-        targets = 1 / (1 + np.exp(-(mission_critical @ true_weights))) # Sigmoid truth
+        targets = 1 / (1 + np.exp(-(mission_critical @ true_weights))) 
         
         ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
-        
         self.manifest = {
             "date": ts,
             "phase": "deep_work",
@@ -62,35 +47,28 @@ class CircadianRhythm:
             "consolidation_complete": False
         }
         self._save_manifest()
-        logging.info(f"CIRCADIAN: Triage complete. 410 noisy signals ignored. 3 targets locked for 18h resolution.")
+        logging.info(f"CIRCADIAN: Triage complete. 410 noisy signals ignored. 3 targets locked.")
 
     def get_current_target(self):
-        """Returns the next unresolved mission-critical signal."""
         if not self.manifest or self.manifest.get("consolidation_complete"):
             return None
-            
         for signal in self.manifest["mission_critical"]:
             if signal["status"] == "pending":
                 return np.array(signal["input"]).reshape(1, -1), np.array([[signal["target"]]]), signal["id"]
         return None
 
     def mark_resolved(self, signal_id):
-        """Marks a signal as resolved with excellence."""
         for signal in self.manifest["mission_critical"]:
             if signal["id"] == signal_id:
                 signal["status"] = "completed"
                 logging.info(f"CIRCADIAN: Signal {signal_id} resolved with excellence.")
                 break
-        
-        # Check if all 3 are done to trigger consolidation
         if all(s["status"] == "completed" for s in self.manifest["mission_critical"]):
             self.manifest["phase"] = "consolidation"
             logging.info("CIRCADIAN: All 3 mission-critical signals resolved. Entering consolidation.")
         self._save_manifest()
 
     def reset_cycle(self):
-        """Resets the manifest for the next 24-hour day."""
         self.manifest["consolidation_complete"] = True
         self.manifest["phase"] = "rest"
         self._save_manifest()
-        logging.info("CIRCADIAN: Cycle complete. Brain is resting and consolidating memories.")
