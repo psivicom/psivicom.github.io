@@ -1,0 +1,74 @@
+{
+  "Healer": {
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Synthesizer": {
+    "Healer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Architect": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Critic": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Explorer": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Guardian": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Oracle": 0.1,
+    "Sentinel": 0.1
+  },
+  "Oracle": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Sentinel": 0.1
+  },
+  "Sentinel": {
+    "Healer": 0.1,
+    "Synthesizer": 0.1,
+    "Architect": 0.1,
+    "Critic": 0.1,
+    "Explorer": 0.1,
+    "Guardian": 0.1,
+    "Oracle": 0.1
+  }
+}
