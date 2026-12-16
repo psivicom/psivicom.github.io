@@ -1,8 +1,8 @@
-name: 🌱🧪 WENDY Seed Check
+name: 🧪 WENDY Seed Check
 
 # Add-only, non-destructive. Never pushes, never edits tracked files.
 on:
-  workflow_dispatch:            # manual trigger from the Actions tab
+  workflow_dispatch:
   push:
     paths:
       - "wendy/**"
@@ -10,10 +10,10 @@ on:
       - "scripts/build_manifest.py"
       - ".github/workflows/wendy-seed-check.yml"
   schedule:
-    - cron: "17 6 * * *"        # daily at 06:17 UTC (off-peak)
+    - cron: "17 6 * * *"
 
 permissions:
-  contents: read                # read-only: the workflow cannot push
+  contents: read
 
 concurrency:
   group: wendy-seed-check
@@ -64,34 +64,42 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check placeholders are replaced
+      - name: Check constitution secret is set
         if: steps.preflight.outputs.ready == 'true'
-        id: placeholders
         run: |
           set -euo pipefail
-          unresolved=0
-          if grep -q "REPLACE_WITH_LINEAGE_HASH" manifest.json 2>/dev/null; then
-            echo "::warning file=manifest.json::constitution hash still a placeholder"
-            unresolved=1
+          if [ -z "${WENDY_CONSTITUTION_HASH:-}" ]; then
+            echo "::error::WENDY_CONSTITUTION_HASH secret is not set"
+            exit 1
           fi
-          if grep -q "REPLACE_WITH_LINEAGE_HASH" wendy/brain.py 2>/dev/null; then
-            echo "::warning file=wendy/brain.py::constitution hash still a placeholder"
-            unresolved=1
+          echo "Constitution trust anchor present (value not echoed)"
+        env:
+          WENDY_CONSTITUTION_HASH: ${{ secrets.WENDY_CONSTITUTION_HASH }}
+
+      - name: Rebuild manifest from repo contents
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          python scripts/build_manifest.py
+
+      - name: Verify committed manifest matches rebuilt
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet manifest.json; then
+            echo "::error::manifest.json does not match repo contents — possible tamper"
+            git diff manifest.json
+            exit 1
           fi
-          if [ "$unresolved" -ne 0 ]; then
-            echo "::warning::Lineage hash not set — running will fail verification (safe failure)"
-          fi
-          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "Manifest matches repo contents"
 
       - name: Run WENDY activation
         if: steps.preflight.outputs.ready == 'true'
+        env:
+          WENDY_CONSTITUTION_HASH: ${{ secrets.WENDY_CONSTITUTION_HASH }}
         run: |
           set -euo pipefail
           python -m wendy.brain
-        # Exit codes:
-        #   0 = activation succeeded (one action committed)
-        #   1 = boot rejected (manifest/hash problem)
-        #   2 = no candidate committed (gate rejected all)
         continue-on-error: false
 
       - name: Run gate tests (if present)
