@@ -93,6 +93,31 @@ jobs:
           fi
           echo "Manifest matches repo contents"
 
+      - name: 📥 Restore previous WENDY state from artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: wendy-state
+          path: state/
+          # Downloads the most recent artifact named "wendy-state" from
+          # the same repository. On the first run there is none — the
+          # step continues on error, leaving state/ empty.
+
+      - name: 🔍 Verify restored state
+        run: |
+          set -euo pipefail
+          python -c "
+          from wendy.state_io import inspect_state, write_state_provenance
+          import os
+          prov = inspect_state(
+              run_id=os.environ.get('GITHUB_RUN_ID', 'unknown'),
+              restored_from='artifact'
+          )
+          write_state_provenance(prov)
+          print('State restored:', len(prov.files_present), 'files')
+          print('Consistent:', prov.consistent)
+          "
+
       - name: Run repair tests (if present)
         if: steps.preflight.outputs.ready == 'true'
         run: |
