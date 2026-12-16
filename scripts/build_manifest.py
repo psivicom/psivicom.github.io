@@ -12,8 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXCLUDE_DIRS = {".git", "__pycache__", "node_modules"}
-EXCLUDE_FILES = {"manifest.json"}
-
+EXCLUDE_FILES = {"manifest.json", ".wendy_manifest.gmi"}
 
 def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
