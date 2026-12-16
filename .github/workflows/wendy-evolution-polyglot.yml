@@ -115,6 +115,11 @@ jobs:
           echo "--- IPC log tail ---"
           tail -20 wendy_ipc.log 2>/dev/null || true
 
+      - name: 🔐 Rebuild manifest after evolution
+        run: |
+          set -euo pipefail
+          python3 scripts/build_manifest.py
+
       - name: 💾 Commit Evolved Sovereign Code (Race-Safe)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
