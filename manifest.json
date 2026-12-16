@@ -33,7 +33,7 @@
     ".github/workflows/wendy-ouroboros.yml": "c47317ed20d0550756fba196ec6d46539d2ecf2aea44384c76ec3a013df9b714",
     ".github/workflows/wendy-pages-deploy.yml": "f1825628ef019007bfd3d035c26af015ac9e3b54e90d6551d04c5db5a163fcba",
     ".github/workflows/wendy-restore-secrets.yml": "3504e46959fe5baa3f3c99ab9c0240102c68ff272cdbd8cde52efd6d794cc7c8",
-    ".github/workflows/wendy-seed-check.yml": "0e7573ec9a43e21244c6de102b05a09cb131afbe5ba75934a58f57ac3cdd9f62",
+    ".github/workflows/wendy-seed-check.yml": "e5942dbc00941e0ca42de097842855912ed987a3e05e1f94e491aa017d92a02a",
     ".github/workflows/wendy-self-bootstrap.yml": "08a2315083038887cdc26b28f5f87663c10bc06cce8d966a8a4ce199821eef36",
     ".github/workflows/wendy-smart-dispatch.yml": "8c8e4e6f0a990edefb5ad8c232deb46a1c6ffa6c3ff44ca0b4d6c9c6114dfdf7",
     ".github/workflows/wendy-swarm-ingest.yml": "82e474c81ad3c850493b11ebe777a9753591304e72386407b5d1282400b8203f",
