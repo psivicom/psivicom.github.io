@@ -193,7 +193,6 @@ jobs:
             echo "tests/test_escher.py not present — skipping"
           fi
 
-
       - name: Run lineage tests (if present)
         if: steps.preflight.outputs.ready == 'true'
         run: |
