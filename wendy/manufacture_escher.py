@@ -12,7 +12,6 @@ The composition:
 """
 from wendy import manufacture as mf
 from wendy.escher_live import LiveEscher
-from wendy.recompute import compute_g as recompute_g  # via replay
 from wendy.replay import compute_g
 
 
