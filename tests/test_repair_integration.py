@@ -4,6 +4,17 @@ import os
 from wendy import repair as rp
 from wendy.replay import STATE, save_checkpoint, load_checkpoint
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def cleanup_state():
+    """Delete state after every test so unverified checkpoints don't leak."""
+    yield
+    if STATE.exists():
+        for p in STATE.rglob("*"):
+            if p.is_file():
+                p.unlink()
 
 def _reset_state():
     """Clean state directory for tests."""
