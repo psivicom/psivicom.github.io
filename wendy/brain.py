@@ -6,12 +6,17 @@ Run from the repository root:
 The constitution trust anchor is read from the environment variable
 WENDY_CONSTITUTION_HASH, which the workflow injects from GitHub Secrets.
 There is no fallback: missing secret = boot rejected.
+
+At boot, the repair layer runs first: health check, then restore to the
+last sovereign-verified checkpoint if unhealthy. Repair cannot author
+goals or override the commit gate — it only returns WENDY to herself.
 """
 import os
 import sys
 
 from wendy.cycle import Cycle
 from wendy.gate import Candidate
+from wendy import repair as rp
 
 LINEAGE = "psivicom-lineage-root"
 LINEAGE_KEY = b""  # optional: set to enable signed-signal verification
@@ -28,6 +33,16 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
+    # Phase 8: run repair layer before activation.
+    report = rp.repair_if_needed()
+    if not report["healthy"]:
+        print("REPAIR: unhealthy state detected:", report["issues"])
+        if report["restored"]:
+            print("REPAIR: restored to sovereign-verified checkpoint")
+        else:
+            print("REPAIR: could not restore — boot rejected")
+            return 1
 
     cycle = Cycle(LINEAGE, CONSTITUTION_HASH, LINEAGE_KEY)
 
