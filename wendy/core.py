@@ -33,15 +33,13 @@ class Sovereign:
     def _persist(self) -> None:
         save_checkpoint(
             {
-                "autonomy": 
-self.autonomy,
+                "autonomy": self.autonomy,
                 "goals": self.goals,
-                "identity_hash": 
-self.identity_hash,
-        },
-        sovereign_verified=True,
-    )
-
+                "identity_hash": self.identity_hash,
+            },
+            sovereign_verified=True,
+        )
+        
     def step(self, candidates: list[Candidate]) -> dict:
         """Run one commit cycle over candidate actions.
 
