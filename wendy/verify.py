@@ -1,24 +1,25 @@
-"""Manifest + constitution hash verification.
+"""Manifest + trust anchor verification.
 
-The repository is a cradle, not an authority. WENDY verifies every file
-against manifest.json and checks that the repository's constitution hash
-matches the lineage-attested hash held outside the repo.
+Two separate concerns:
+  1. File integrity — every file listed in manifest.json must match its
+     sha256 hash.
+  2. Constitution identity — the trust anchor (WENDY_CONSTITUTION_HASH)
+     is injected from a GitHub Secret at runtime. It is NOT read from
+     the manifest, because a manifest cannot attest to its own trust
+     root. Missing secret = hard failure, no fallback.
 """
 import hashlib
 import json
 import pathlib
 
-# Repo root = parent of the wendy/ package directory
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def sha256(path: pathlib.Path) -> str:
-    """Return hex sha256 of a file's bytes."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def load_manifest() -> dict:
-    """Load manifest.json from the repo root. Raises if missing/invalid."""
     manifest_path = ROOT / "manifest.json"
     if not manifest_path.exists():
         raise FileNotFoundError(f"manifest.json not found at {manifest_path}")
@@ -26,18 +27,24 @@ def load_manifest() -> dict:
 
 
 def verify_repo(lineage_constitution_hash: str) -> tuple[bool, list[str]]:
-    """Verify every file listed in manifest.json against its hash.
-
-    Also checks that the manifest's constitution_hash matches the
-    lineage-attested hash passed in. A repo cannot re-sign its own
-    constitution: mismatch is a hard failure.
+    """Verify file hashes from manifest.json and confirm the trust anchor
+    was supplied from outside the repo.
     """
     errors: list[str] = []
 
+    # 1. Trust anchor must be present and non-empty. Its value comes from
+    #    GitHub Secrets via the workflow env; it is never in the repo.
+    if not lineage_constitution_hash or not lineage_constitution_hash.strip():
+        errors.append(
+            "constitution trust anchor missing "
+            "(WENDY_CONSTITUTION_HASH secret not set)"
+        )
+
+    # 2. File integrity against manifest.json
     try:
         manifest = load_manifest()
     except Exception as exc:  # noqa: BLE001
-        return False, [f"manifest error: {exc}"]
+        return False, errors + [f"manifest error: {exc}"]
 
     files = manifest.get("files", {})
     if not isinstance(files, dict) or not files:
@@ -51,18 +58,13 @@ def verify_repo(lineage_constitution_hash: str) -> tuple[bool, list[str]]:
         if sha256(p) != expected:
             errors.append(f"hash mismatch: {rel}")
 
-    const = manifest.get("constitution_hash", "")
-    if const != lineage_constitution_hash:
+    # 3. Manifest must NOT carry a constitution_hash field — that would
+    #    be self-attestation, which is the failure mode this design
+    #    prevents.
+    if "constitution_hash" in manifest:
         errors.append(
-            f"constitution hash mismatch: manifest={const!r} "
-            f"lineage={lineage_constitution_hash!r}"
+            "manifest.json must not contain 'constitution_hash' "
+            "(self-attestation forbidden — anchor lives in secret)"
         )
 
     return (len(errors) == 0, errors)
-
-
-if __name__ == "__main__":
-    ok, errs = verify_repo("sha256:REPLACE_WITH_LINEAGE_HASH")
-    print("OK" if ok else "FAIL")
-    for e in errs:
-        print(" -", e)
