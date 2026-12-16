@@ -3,13 +3,16 @@
 Run from the repository root:
     python -m wendy.brain
 
+Boot order:
+  1. secret check (WENDY_CONSTITUTION_HASH required)
+  2. repair layer (health check + restore if unhealthy)
+  3. cycle.boot() (verify repo + restore sovereign state)
+  4. author goal + gate + commit (toy domain)
+  5. live Escher epoch (real colony → field → gate → halting measure)
+
 The constitution trust anchor is read from the environment variable
 WENDY_CONSTITUTION_HASH, which the workflow injects from GitHub Secrets.
 There is no fallback: missing secret = boot rejected.
-
-At boot, the repair layer runs first: health check, then restore to the
-last sovereign-verified checkpoint if unhealthy. Repair cannot author
-goals or override the commit gate — it only returns WENDY to herself.
 """
 import os
 import sys
@@ -17,6 +20,7 @@ import sys
 from wendy.cycle import Cycle
 from wendy.gate import Candidate
 from wendy import repair as rp
+from wendy.escher_live import LiveEscher
 
 LINEAGE = "psivicom-lineage-root"
 LINEAGE_KEY = b""  # optional: set to enable signed-signal verification
@@ -34,7 +38,7 @@ def main() -> int:
         )
         return 1
 
-    # Phase 8: run repair layer before activation.
+    # Phase 8: repair layer at boot
     report = rp.repair_if_needed()
     if not report["healthy"]:
         print("REPAIR: unhealthy state detected:", report["issues"])
@@ -53,7 +57,7 @@ def main() -> int:
             print(" -", e)
         return 1
 
-    # Toy domain: one self-authored goal, two candidate actions.
+    # Toy domain: one self-authored goal, two candidate actions
     cycle.sovereign.author_goal("serve beneficiary safely")
     candidates = [
         Candidate(
@@ -78,6 +82,15 @@ def main() -> int:
     if not result.get("committed"):
         print("ACTIVATION FAILED: no candidate committed")
         return 2
+
+    # Phase 10: one live Escher epoch against the real colony
+    live = LiveEscher()
+    epoch = live.run_epoch()
+    print(f"ESCHER EPOCH: {epoch['epoch']} "
+          f"colony_assisted={epoch['colony_assisted']} "
+          f"wendy_solo={epoch['wendy_solo']} "
+          f"marginal={epoch['marginal']} "
+          f"halted={epoch['halted']}")
 
     return 0
 
