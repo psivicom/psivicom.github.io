@@ -79,7 +79,7 @@ def health_check(now: float | None = None) -> tuple[bool, list[str]]:
     if g < directive["g_min"]:
         issues.append(f"G={g:.3f} below g_min={directive['g_min']}")
 
-    # 2. Checkpoint corruption
+    # 2. Checkpoint corruption / verification
     cp = load_checkpoint()
     if cp and "autonomy" not in cp:
         issues.append("checkpoint corrupt: missing autonomy")
@@ -98,8 +98,7 @@ def health_check(now: float | None = None) -> tuple[bool, list[str]]:
             issues.append("heartbeat corrupt")
 
     return (len(issues) == 0, issues)
-
-
+    
 def restore_to_self() -> tuple[bool, dict]:
     """Restore WENDY to the last sovereign-verified checkpoint.
 
