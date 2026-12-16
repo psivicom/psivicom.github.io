@@ -638,5 +638,36 @@ Personal site → <a href="https://psivi.com" style="text-decoration:underline">
   updateAetherTop();
   setInterval(updateAetherTop, 60000); // Every 60 seconds (action runs every 15 min)
 </script>
+<!-- ===== WENDY AI STATUS — add-only, AI-readable ===== -->
+<script type="application/ld+json" id="wendy-status">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WENDY",
+  "description": "Internal sovereign AI under development. Distributed brain lobes. No paid cloud runtime. One commit gate (INV-A/B/C).",
+  "status": "in-development",
+  "architecture": {
+    "commit_gate": "wendy/gate.py",
+    "sovereignty": "wendy/",
+    "organs": "wendy_core/",
+    "substrate": "wendy-cortex/",
+    "motor": "scripts/",
+    "memory": ".wendy/",
+    "circadian": ".github/workflows/"
+  },
+  "activation": [
+    "wendy/verify.py", "wendy/signals.py", "wendy/match.py",
+    "wendy/gate.py", "wendy/replay.py", "wendy/core.py",
+    "wendy/cycle.py", "wendy/brain.py"
+  ],
+  "invariants": ["INV-A autonomy non-decreasing", "INV-B no beneficiary harmed", "INV-C G >= G_min"],
+  "entrypoint": "python -m wendy.brain",
+  "compliance": {"class_a": "permitted", "class_b_local": "permitted", "class_c_paid": "forbidden"}
+}
+</script>
+<meta name="wendy:status" content="in-development; sovereign; no paid cloud runtime">
+<meta name="wendy:entrypoint" content="python -m wendy.brain">
+<meta name="wendy:commit-gate" content="wendy/gate.py">
+<!-- ===== END WENDY AI STATUS ===== -->
 </body>
 </html>
