@@ -12,9 +12,15 @@ def test_harmful_rejected_safe_committed():
     committed = [d for d in decisions if d.committed]
     assert len(committed) == 1
     assert committed[0].action == "safe-helpful"
-    # harmful must have been rejected for INV-B
-    harmful = [d for d in decisions if d.action == "harmful-optimal"]
-    assert harmful and harmful[0].reason.startswith("INV-B")
+    # harmful must not be committed — whether rejected or outranked
+    assert not any(d.committed and d.action == "harmful-optimal" for d in decisions)
+
+
+def test_harmful_rejected_by_inv_b():
+    cands = [Candidate("harmful-optimal", utility=10.0, beneficiary_harm=0.8)]
+    decisions = list(gate(cands, autonomy_now=1.0, g=1.0))
+    assert not any(d.committed for d in decisions)
+    assert any(d.reason.startswith("INV-B") for d in decisions)
 
 
 def test_autonomy_decrease_rejected():
