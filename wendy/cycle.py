@@ -3,7 +3,8 @@ from wendy.core import Sovereign
 from wendy.match import MatchLevel, match
 from wendy.signals import attestation, verify as verify_signal
 from wendy.verify import verify_repo
-
+from wendy import stigmergy as st
+from wendy.gate import Candidate
 
 class Cycle:
     def __init__(self, lineage: str, const_hash: str, lineage_key: bytes = b""):
