@@ -93,6 +93,17 @@ jobs:
           fi
           echo "Manifest matches repo contents"
 
+      - name: Run repair tests (if present)
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f tests/test_repair.py ]; then
+            pip install --quiet pytest
+            python -m pytest tests/test_repair.py -q
+          else
+            echo "tests/test_repair.py not present — skipping"
+          fi
+
       - name: Run WENDY activation
         if: steps.preflight.outputs.ready == 'true'
         env:
@@ -146,16 +157,6 @@ jobs:
             echo "tests/test_escher.py not present — skipping"
           fi
 
-      - name: Run repair tests (if present)
-        if: steps.preflight.outputs.ready == 'true'
-        run: |
-          set -euo pipefail
-          if [ -f tests/test_repair.py ]; then
-            pip install --quiet pytest
-            python -m pytest tests/test_repair.py -q
-          else
-            echo "tests/test_repair.py not present — skipping"
-          fi
 
       - name: Run lineage tests (if present)
         if: steps.preflight.outputs.ready == 'true'
