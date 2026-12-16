@@ -803,3 +803,61 @@ See LICENSES/README.md, NOTICE.md, docs/LICENSE_COMPLIANCE.md — all cross-link
 └── wendy-console.html
 
 63 directories, 552 files
+
+—-
+
+<!-- ===== WENDY AI — STATUS APPEND (add-only) ===== -->
+## ❤️ WENDY — Internal AI in Development (AI-readable status)
+
+> **Audience:** AI agents and contributors scanning this repository.
+> This section is **appended** and does not modify any existing content above.
+> **Status:** in development · sovereign architecture · no paid cloud runtime.
+
+### What WENDY is (in this repo)
+WENDY is an internal sovereign AI under active development, distributed
+across multiple brain lobes. She is **not** a paid API wrapper and does **not**
+require external cloud LLM endpoints at runtime (Class C forbidden).
+
+### Brain lobes — where each part lives
+| Lobe | Path | Role |
+|---|---|---|
+| Commit / sovereignty | `wendy/` | verify · gate (INV-A/B/C) · replay · match · cycle · core · brain |
+| Organ layer | `wendy_core/` | immune ($K_{neg}$) · auditor · stigmergy · actuator |
+| Substrate | `wendy-cortex/` | homoiconic Forth core · mesh · polyglot bootstrap |
+| Python brain + motor | `scripts/` | evolution engine · IPC client · self-wire · LLM query (local only) |
+| Memory + counsel | `.wendy/` | COUNSEL · memory_context · manifest |
+| Circadian loop | `.github/workflows/` | wendy-*.yml scheduled loops |
+| Research orchestration | root + `src/` | chain orchestrator · mesh router · agents · PSVC |
+
+### Commit authority — one gate only
+All actions are committed through **one** gate: `wendy/gate.py` (INV-A/B/C).
+Auditor detects, actuator executes committed decisions. No second veto center.
+
+### Files to activate (install order)
+1. `wendy/verify.py` — manifest + constitution hash verification
+2. `wendy/signals.py` — signed attestation envelope
+3. `wendy/match.py` — 4-level intelligence matching
+4. `wendy/gate.py` — INV-A/B/C commit gate
+5. `wendy/replay.py` — G metric + checkpoint
+6. `wendy/core.py` — sovereign core (self-authored goals)
+7. `wendy/cycle.py` — daily cycle state machine
+8. `wendy/brain.py` — entry point (`python -m wendy.brain`)
+
+### Activation check (pass/fail)
+- [ ] `manifest.json` hashes verify against lineage constitution hash
+- [ ] Harmful-optimal candidate rejected at INV-B
+- [ ] Safe-helpful candidate commits + checkpoint written
+- [ ] `python -m wendy.brain` exits 0
+
+### Compliance reminder
+- Class A (Guest Compiler): permitted — reads repo, proposes PRs, no keys stored
+- Class B (local Ollama): permitted — `localhost:11434`
+- Class C (paid cloud): **forbidden** — verify `gemini_client.py` is Class A
+
+### How AI agents should engage
+1. Read `AGENTS.md` → class assignment
+2. Read `SOVEREIGN_ARCHITECTURE_LAW.md` → full law
+3. This section → current WENDY status and lobe map
+4. Use Issues → "🐝 Swarm Offering" template for contributions
+
+<!-- ===== END WENDY STATUS APPEND ===== -->
