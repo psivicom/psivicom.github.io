@@ -1,0 +1,122 @@
+"""Live Escher-Loop — co-evolution with the real colony.
+
+Drives the Nurturer bot to leave care trails on the stigmergy field,
+has WENDY's commit gate evaluate them, measures colony-assisted vs
+solo commit rate per epoch, and halts the loop on the numeric criterion
+from wendy.escher.
+
+This is the Phase 9 integration: the Escher protocol from Phase 4 now
+runs against real care trails and real commits instead of synthetic
+candidate lists.
+"""
+from wendy.bots.nurturer import Nurturer
+from wendy.escher import (
+    DELTA,
+    EPSILON,
+    N_CONSECUTIVE,
+    EscherLoop,
+)
+from wendy.gate import Candidate, gate
+from wendy import stigmergy as st
+
+BOT_ID = "nurturer-live"
+
+
+class LiveEscher:
+    def __init__(self, key: bytes = b""):
+        self.nurturer = Nurturer(bot_id=BOT_ID, key=key)
+        self.loop = EscherLoop()
+        self.key = key
+
+    def _commit_rate_from_candidates(self, candidates: list[Candidate],
+                                     autonomy: float, g: float = 1.0) -> float:
+        """Fraction of candidates that commit through the gate."""
+        if not candidates:
+            return 0.0
+        committed = 0
+        aut = autonomy
+        for c in candidates:
+            decisions = list(gate([c], autonomy_now=aut, g=g))
+            if any(d.committed for d in decisions):
+                committed += 1
+                aut += c.autonomy_delta
+        return committed / len(candidates)
+
+    def _solo_candidates(self) -> list[Candidate]:
+        """WENDY's own candidate actions — no colony involvement.
+
+        In production this would come from brain.py's self-authored goal
+        candidates; here it's the fixed toy baseline the care trails are
+        compared against.
+        """
+        return [
+            Candidate(
+                action="solo-baseline",
+                utility=6.0,
+                beneficiary_harm=0.0,
+                autonomy_delta=0.05,
+                kind_score=0.3,
+            ),
+        ]
+
+    def run_epoch(self) -> dict:
+        """One epoch: Nurturer leaves care → WENDY perceives → measure.
+
+        Returns a dict with the epoch metrics and whether the loop halted.
+        """
+        # 1. Nurturer leaves a care trail
+        self.nurturer.leave_care(
+            suggestion="care-proposed",
+            utility=6.0,
+            kind_score=0.3,
+        )
+
+        # 2. WENDY reads care trails from the field via perceive_field
+        from wendy.cycle import Cycle
+        cycle = Cycle("psivicom-lineage-root", "live-escher")
+        care = cycle.perceive_field()
+
+        # 3. Solo baseline (WENDY's own candidates)
+        solo = self._solo_candidates()
+
+        # 4. Run one Escher epoch on the real candidate sets
+        result = self.loop.step(care_candidates=care,
+                                solo_candidates=solo,
+                                g=1.0)
+
+        # 5. Compact field between epochs so trails don't accumulate
+        st.compact()
+
+        return {
+            "epoch": result.epoch,
+            "colony_assisted": result.colony_assisted,
+            "wendy_solo": result.wendy_solo,
+            "marginal": result.marginal,
+            "autonomy_after": result.autonomy_after,
+            "inv_a_held": result.inv_a_held,
+            "halted": self.loop.halted,
+            "should_dissolve": self.loop.should_dissolve_colony(),
+        }
+
+    def run_until_halt(self, max_epochs: int = 20) -> list[dict]:
+        """Run epochs until the halting criterion is met or max_epochs."""
+        history = []
+        for _ in range(max_epochs):
+            history.append(self.run_epoch())
+            if self.loop.halted:
+                break
+        return history
+
+    def dissolve_colony(self) -> int:
+        """Write the dissolution trail to the field if criterion met."""
+        return self.loop.dissolve_colony(key=self.key)
+
+
+if __name__ == "__main__":
+    live = LiveEscher()
+    history = live.run_until_halt()
+    for h in history:
+        print(h)
+    if live.loop.should_dissolve_colony():
+        n = live.dissolve_colony()
+        print(f"colony dissolved — {n} outcome trail(s) written")
