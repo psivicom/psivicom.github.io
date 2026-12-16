@@ -83,7 +83,7 @@ def health_check(now: float | None = None) -> tuple[bool, list[str]]:
     cp = load_checkpoint()
     if cp and "autonomy" not in cp:
         issues.append("checkpoint corrupt: missing autonomy")
-    if cp and "sovereign_verified" not in cp:
+    if cp and not cp.get("sovereign_verified", False):
         issues.append("checkpoint not marked sovereign_verified")
 
     # 3. Heartbeat (optional — if heartbeat file exists, check age)
