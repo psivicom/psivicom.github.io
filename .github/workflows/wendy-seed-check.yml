@@ -113,6 +113,17 @@ jobs:
             echo "tests/test_gate.py not present — skipping"
           fi
 
+      - name: Run stigmergy tests (if present)
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f tests/test_stigmergy.py ]; then
+            pip install --quiet pytest
+            python -m pytest tests/test_stigmergy.py -q
+          else
+            echo "tests/test_stigmergy.py not present — skipping"
+          fi
+
       - name: Show runtime state (ephemeral, not committed)
         if: always()
         run: |
