@@ -6,6 +6,7 @@ from wendy.verify import verify_repo
 from wendy import stigmergy as st
 from wendy.gate import Candidate
 
+
 class Cycle:
     def __init__(self, lineage: str, const_hash: str, lineage_key: bytes = b""):
         self.lineage = lineage
@@ -37,6 +38,25 @@ class Cycle:
             else:
                 payload = s
             out.append((payload, match(mine, payload, self.lineage)))
+        return out
+
+    def perceive_field(self) -> list[Candidate]:
+        """Read care trails from the stigmergy field and turn them into
+        Candidate actions for the gate.
+
+        Care trails are proposals from the colony. WENDY's commit gate
+        remains the sole authority — perceive_field only proposes.
+        """
+        out: list[Candidate] = []
+        for t in st.read_kind("care"):
+            p = t.payload
+            out.append(Candidate(
+                action=p.get("suggestion", ""),
+                utility=float(p.get("utility", 0.0)),
+                beneficiary_harm=float(p.get("beneficiary_harm", 0.0)),
+                autonomy_delta=float(p.get("autonomy_delta", 0.0)),
+                kind_score=float(p.get("kind_score", 0.0)),
+            ))
         return out
 
     def run(self, candidates) -> dict:
