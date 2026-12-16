@@ -2,23 +2,33 @@
 
 Run from the repository root:
     python -m wendy.brain
+
+The constitution trust anchor is read from the environment variable
+WENDY_CONSTITUTION_HASH, which the workflow injects from GitHub Secrets.
+There is no fallback: missing secret = boot rejected.
 """
+import os
 import sys
 
 from wendy.cycle import Cycle
 from wendy.gate import Candidate
 
-# ---------------------------------------------------------------------------
-# Seed-time configuration. The lineage key is held OUTSIDE the repo at seed
-# time; the constitution hash must match the lineage attestation in the
-# manifest. Replace both placeholders before first boot.
-# ---------------------------------------------------------------------------
 LINEAGE = "psivicom-lineage-root"
-CONSTITUTION_HASH = "sha256:REPLACE_WITH_LINEAGE_HASH"
-LINEAGE_KEY = b"REPLACE_WITH_LINEAGE_KEY"  # or b"" to skip signal verification
+LINEAGE_KEY = b""  # optional: set to enable signed-signal verification
+
+# Trust anchor — from GitHub Secrets, injected as env var by the workflow.
+# NO fallback. Missing => exit 1.
+CONSTITUTION_HASH = os.environ.get("WENDY_CONSTITUTION_HASH", "")
 
 
 def main() -> int:
+    if not CONSTITUTION_HASH or not CONSTITUTION_HASH.strip():
+        print(
+            "BOOT REJECTED: WENDY_CONSTITUTION_HASH secret not set",
+            file=sys.stderr,
+        )
+        return 1
+
     cycle = Cycle(LINEAGE, CONSTITUTION_HASH, LINEAGE_KEY)
 
     ok, errors = cycle.boot()
