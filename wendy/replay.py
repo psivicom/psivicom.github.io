@@ -25,9 +25,16 @@ def load_checkpoint() -> dict:
         return {}
 
 
-def save_checkpoint(state: dict) -> None:
-    """Atomically write checkpoint (write temp, then replace)."""
+def save_checkpoint(state: dict, sovereign_verified: bool = False) -> None:
+    """Atomically write checkpoint (write temp, then replace).
+
+    sovereign_verified marks a checkpoint written after a clean gate
+    commit. The repair layer only restores to sovereign-verified
+    checkpoints — never to a state WENDY hasn't authorized.
+    """
     _ensure_state()
+    state = dict(state)
+    state["sovereign_verified"] = bool(sovereign_verified)
     target = STATE / "checkpoint.json"
     tmp = STATE / "checkpoint.json.tmp"
     tmp.write_text(json.dumps(state, indent=2))
