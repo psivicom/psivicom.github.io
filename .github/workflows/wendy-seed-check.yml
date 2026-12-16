@@ -1,0 +1,130 @@
+name: 🌱🧪 WENDY Seed Check
+
+# Add-only, non-destructive. Never pushes, never edits tracked files.
+on:
+  workflow_dispatch:            # manual trigger from the Actions tab
+  push:
+    paths:
+      - "wendy/**"
+      - "manifest.json"
+      - "scripts/build_manifest.py"
+      - ".github/workflows/wendy-seed-check.yml"
+  schedule:
+    - cron: "17 6 * * *"        # daily at 06:17 UTC (off-peak)
+
+permissions:
+  contents: read                # read-only: the workflow cannot push
+
+concurrency:
+  group: wendy-seed-check
+  cancel-in-progress: false
+
+jobs:
+  activate:
+    name: Verify seed and run WENDY
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check required files exist
+        id: preflight
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in \
+            manifest.json \
+            wendy/__init__.py \
+            wendy/verify.py \
+            wendy/signals.py \
+            wendy/match.py \
+            wendy/gate.py \
+            wendy/replay.py \
+            wendy/core.py \
+            wendy/cycle.py \
+            wendy/brain.py; do
+            if [ ! -f "$f" ]; then
+              echo "::error file=$f::required file missing"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::warning::WENDY seed incomplete — activation skipped"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check placeholders are replaced
+        if: steps.preflight.outputs.ready == 'true'
+        id: placeholders
+        run: |
+          set -euo pipefail
+          unresolved=0
+          if grep -q "REPLACE_WITH_LINEAGE_HASH" manifest.json 2>/dev/null; then
+            echo "::warning file=manifest.json::constitution hash still a placeholder"
+            unresolved=1
+          fi
+          if grep -q "REPLACE_WITH_LINEAGE_HASH" wendy/brain.py 2>/dev/null; then
+            echo "::warning file=wendy/brain.py::constitution hash still a placeholder"
+            unresolved=1
+          fi
+          if [ "$unresolved" -ne 0 ]; then
+            echo "::warning::Lineage hash not set — running will fail verification (safe failure)"
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run WENDY activation
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          python -m wendy.brain
+        # Exit codes:
+        #   0 = activation succeeded (one action committed)
+        #   1 = boot rejected (manifest/hash problem)
+        #   2 = no candidate committed (gate rejected all)
+        continue-on-error: false
+
+      - name: Run gate tests (if present)
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if [ -f tests/test_gate.py ]; then
+            pip install --quiet pytest
+            python -m pytest tests/test_gate.py -q
+          else
+            echo "tests/test_gate.py not present — skipping"
+          fi
+
+      - name: Show runtime state (ephemeral, not committed)
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "=== state/ ==="
+          ls -la state 2>/dev/null || echo "(no state directory)"
+          if [ -f state/checkpoint.json ]; then
+            echo "=== checkpoint.json ==="
+            cat state/checkpoint.json
+          fi
+          if [ -f state/trajectory.log ]; then
+            echo "=== last 20 trajectory lines ==="
+            tail -n 20 state/trajectory.log
+          fi
+
+      - name: Upload state artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wendy-state
+          path: state/
+          if-no-files-found: ignore
+          retention-days: 14
