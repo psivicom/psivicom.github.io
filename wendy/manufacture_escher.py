@@ -14,7 +14,6 @@ from wendy import manufacture as mf
 from wendy.escher_live import LiveEscher
 from wendy.replay import compute_g
 
-
 def _escher_epoch_metrics() -> dict:
     """Run one live Escher epoch; return its metrics."""
     live = LiveEscher()
