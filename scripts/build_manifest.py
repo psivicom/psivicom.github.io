@@ -1,7 +1,14 @@
-"""Build manifest.json for the repository root (add-only helper)."""
+"""Build manifest.json for the repository root.
+
+Generates sha256 file hashes only. The constitution hash is NOT stored
+here — it lives in the GitHub Secret WENDY_CONSTITUTION_HASH, outside
+the repo, as the trust anchor. This manifest attests to file integrity
+only.
+"""
 import hashlib
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXCLUDE_DIRS = {".git", "__pycache__", "node_modules"}
@@ -12,7 +19,7 @@ def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(constitution_hash: str) -> pathlib.Path:
+def build() -> pathlib.Path:
     files = {}
     for p in sorted(ROOT.rglob("*")):
         if not p.is_file():
@@ -23,15 +30,13 @@ def build(constitution_hash: str) -> pathlib.Path:
             continue
         files[str(p.relative_to(ROOT))] = sha256(p)
 
-    manifest = {
-        "files": files,
-        "constitution_hash": constitution_hash,
-    }
+    manifest = {"files": files}
     out = ROOT / "manifest.json"
     out.write_text(json.dumps(manifest, indent=2, sort_keys=True))
     return out
 
 
 if __name__ == "__main__":
-    target = build("sha256:REPLACE_WITH_LINEAGE_HASH")
-    print(f"wrote {target} ({sum(1 for _ in target.read_text().splitlines())} lines)")
+    target = build()
+    count = len(json.loads(target.read_text())["files"])
+    print(f"wrote {target} ({count} file hashes)")
