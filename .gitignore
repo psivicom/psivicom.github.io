@@ -7,6 +7,12 @@
 .wendy_dream.gmi
 .wendy_manifest.gmi
 
+# WENDY runtime state (ephemeral — never commit)
+state/
+__pycache__/
+*.pyc
+wendy_ipc.log
+
 # Python Environment
 __pycache__/
 *.py[cod]
