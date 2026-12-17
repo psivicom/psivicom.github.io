@@ -1,13 +1,17 @@
 """Pass/fail tests for live Escher-Loop integration (Phase 9)."""
 from wendy import stigmergy as st
+from wendy import escher_state as es
 from wendy.escher_live import LiveEscher
-
 
 def _reset_field():
     if st.FIELD_LOG.exists():
         st.FIELD_LOG.unlink()
-
-
+    # Phase 12.1b: also reset the persisted Escher counter so tests
+    # start from a clean state (not the accumulated counter from
+    # previous workflow runs)
+    if es.ESCHER_STATE.exists():
+        es.ESCHER_STATE.unlink()
+        
 def test_single_epoch_returns_metrics():
     """One epoch produces the expected metric fields."""
     _reset_field()
@@ -19,7 +23,6 @@ def test_single_epoch_returns_metrics():
     assert "marginal" in result
     assert result["epoch"] == 1
 
-
 def test_colony_contributes_after_care_trail():
     """Nurturer leaves a care trail, WENDY perceives → colony_assisted > 0."""
     _reset_field()
@@ -28,7 +31,6 @@ def test_colony_contributes_after_care_trail():
     # Both care and solo candidates have beneficiary_harm=0 → both commit
     assert result["colony_assisted"] > 0
     assert result["wendy_solo"] > 0
-
 
 def test_loop_halts_when_colony_adds_nothing():
     """After N epochs of zero marginal, the loop halts."""
@@ -43,7 +45,6 @@ def test_loop_halts_when_colony_adds_nothing():
     # Halted within N epochs (or earlier if N_CONSECUTIVE already reached)
     assert len(history) >= 1
 
-
 def test_dissolution_writes_outcome_trail():
     """Dissolution leaves a colony_dissolved trail on the field."""
     _reset_field()
@@ -53,7 +54,6 @@ def test_dissolution_writes_outcome_trail():
     assert n == 1
     outcomes = st.read_kind("outcome")
     assert any(o.payload.get("event") == "colony_dissolved" for o in outcomes)
-
 
 def test_field_compacts_between_epochs():
     """Field doesn't grow unbounded across multiple epochs."""
