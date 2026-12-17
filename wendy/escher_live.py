@@ -70,7 +70,24 @@ class LiveEscher:
         counter after each epoch. The counter accumulates across runs —
         after N_CONSECUTIVE (5) consecutive epochs with marginal below
         EPSILON, halted becomes True and the colony dissolves by design.
+
+        Phase 12.1c guard: if halted from a previous run, return a
+        halted-state summary without calling step() — the loop is done.
         """
+        # Phase 12.1c guard — already halted, skip the epoch
+        if self.loop.halted:
+            return {
+                "epoch": self.loop.epoch,
+                "colony_assisted": 0.0,
+                "wendy_solo": 0.0,
+                "marginal": 0.0,
+                "autonomy_after": 1.0,
+                "inv_a_held": True,
+                "halted": True,
+                "should_dissolve": True,
+                "consecutive_below_eps": self.loop.consecutive_below_eps,
+            }
+
         # 1. Nurturer leaves a care trail
         self.nurturer.leave_care(
             suggestion="care-proposed",
