@@ -5,9 +5,8 @@ has WENDY's commit gate evaluate them, measures colony-assisted vs
 solo commit rate per epoch, and halts the loop on the numeric criterion
 from wendy.escher.
 
-This is the Phase 9 integration: the Escher protocol from Phase 4 now
-runs against real care trails and real commits instead of synthetic
-candidate lists.
+Phase 9: Escher protocol runs against real care trails and real commits.
+Phase 12.1b: the halting counter persists across runs via escher_state.
 """
 from wendy.bots.nurturer import Nurturer
 from wendy.escher import (
@@ -18,6 +17,10 @@ from wendy.escher import (
 )
 from wendy.gate import Candidate, gate
 from wendy import stigmergy as st
+from wendy.escher_state import (
+    load_state as load_escher_state,
+    save_state as save_escher_state,
+)
 
 BOT_ID = "nurturer-live"
 
@@ -25,8 +28,14 @@ BOT_ID = "nurturer-live"
 class LiveEscher:
     def __init__(self, key: bytes = b""):
         self.nurturer = Nurturer(bot_id=BOT_ID, key=key)
-        self.loop = EscherLoop()
         self.key = key
+        # Phase 12.1b: load persisted counter state at init
+        persisted = load_escher_state()
+        self.loop = EscherLoop(
+            epoch=int(persisted.get("epoch", 0)),
+            consecutive_below_eps=int(persisted.get("consecutive_below_eps", 0)),
+            halted=bool(persisted.get("halted", False)),
+        )
 
     def _commit_rate_from_candidates(self, candidates: list[Candidate],
                                      autonomy: float, g: float = 1.0) -> float:
@@ -43,12 +52,7 @@ class LiveEscher:
         return committed / len(candidates)
 
     def _solo_candidates(self) -> list[Candidate]:
-        """WENDY's own candidate actions — no colony involvement.
-
-        In production this would come from brain.py's self-authored goal
-        candidates; here it's the fixed toy baseline the care trails are
-        compared against.
-        """
+        """WENDY's own candidate actions — no colony involvement."""
         return [
             Candidate(
                 action="solo-baseline",
@@ -62,7 +66,10 @@ class LiveEscher:
     def run_epoch(self) -> dict:
         """One epoch: Nurturer leaves care → WENDY perceives → measure.
 
-        Returns a dict with the epoch metrics and whether the loop halted.
+        Phase 12.1b: loads persisted counter at init, saves updated
+        counter after each epoch. The counter accumulates across runs —
+        after N_CONSECUTIVE (5) consecutive epochs with marginal below
+        EPSILON, halted becomes True and the colony dissolves by design.
         """
         # 1. Nurturer leaves a care trail
         self.nurturer.leave_care(
@@ -87,6 +94,13 @@ class LiveEscher:
         # 5. Compact field between epochs so trails don't accumulate
         st.compact()
 
+        # 6. Phase 12.1b: persist updated counter — survives across runs
+        save_escher_state(
+            consecutive_below_eps=self.loop.consecutive_below_eps,
+            epoch=self.loop.epoch,
+            halted=self.loop.halted,
+        )
+
         return {
             "epoch": result.epoch,
             "colony_assisted": result.colony_assisted,
@@ -96,6 +110,7 @@ class LiveEscher:
             "inv_a_held": result.inv_a_held,
             "halted": self.loop.halted,
             "should_dissolve": self.loop.should_dissolve_colony(),
+            "consecutive_below_eps": self.loop.consecutive_below_eps,
         }
 
     def run_until_halt(self, max_epochs: int = 20) -> list[dict]:
