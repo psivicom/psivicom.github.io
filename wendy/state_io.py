@@ -24,6 +24,7 @@ MANUFACTURED = STATE / "manufactured.json"
 ADVANCE_DIRECTIVE = STATE / "advance_directive.json"
 STIGMERGY_DIR = STATE / "stigmergy"
 STIGMERGY_LOG = STIGMERGY_DIR / "field.log"
+ESCHER_STATE = STATE / "escher_state.json"
 
 # All files that constitute WENDY's persistent state
 STATE_FILES = [
@@ -33,8 +34,8 @@ STATE_FILES = [
     MANUFACTURED,
     ADVANCE_DIRECTIVE,
     STIGMERGY_LOG,
+    STATE / "escher_state.json",
 ]
-
 
 @dataclass
 class StateProvenance:
@@ -46,13 +47,11 @@ class StateProvenance:
     state_manifest_hash: str
     consistent: bool
 
-
 def _hash_file(path: pathlib.Path) -> str:
     import hashlib
     if not path.exists():
         return ""
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
 
 def compute_state_manifest_hash() -> str:
     """Hash of all state files' hashes — a single fingerprint of state."""
@@ -63,7 +62,6 @@ def compute_state_manifest_hash() -> str:
             parts.append(f"{f.relative_to(STATE)}:{_hash_file(f)}")
     combined = "\n".join(sorted(parts)).encode()
     return hashlib.sha256(combined).hexdigest()
-
 
 def inspect_state(run_id: str = "unknown",
                   restored_from: str = "fresh") -> StateProvenance:
@@ -81,14 +79,12 @@ def inspect_state(run_id: str = "unknown",
         consistent=consistent,
     )
 
-
 def write_state_provenance(prov: StateProvenance) -> pathlib.Path:
     """Record the provenance of this run's state."""
     STATE.mkdir(exist_ok=True)
     out = STATE / "provenance.json"
     out.write_text(json.dumps(asdict(prov), indent=2))
     return out
-
 
 def read_state_provenance() -> dict:
     """Read the provenance record from this or a previous run."""
@@ -100,11 +96,9 @@ def read_state_provenance() -> dict:
     except Exception:  # noqa: BLE001
         return {}
 
-
 def state_is_fresh() -> bool:
     """True if state/ is empty (first run) or has no persisted files."""
     return not any(f.exists() for f in STATE_FILES)
-
 
 if __name__ == "__main__":
     prov = inspect_state()
