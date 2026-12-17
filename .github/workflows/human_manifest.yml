@@ -1,10 +1,10 @@
 name: 🧍🧍‍♀️ 🔆 Manual Human Rebuild Manifest json
 
 on:
-  workflow_dispatch: # Shows the green "Run workflow" button on iPhone
+  workflow_dispatch: # Shows the green "Run workflow" button
 
 permissions:
-  contents: write # Allows pushing the updated manifest.json back to main
+  contents: write 
 
 jobs:
   build:
@@ -19,27 +19,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Commit and push manifest.json
+      - name: Execute commands.txt with retry loop
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@https://github.com"
           
-          # Retry up to 3 times in case another wendy workflow pushes at the exact same second
+          # Retry up to 3 times in case of push collisions
           for i in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            python scripts/build_manifest.py
-            git add manifest.json
-            if git diff --staged --quiet; then
-              echo "manifest.json is already up to date."
+            
+            # Execute the external txt file
+            bash commands.txt
+            
+            # Check if the txt file executed and pushed successfully
+            if [ $? -eq 0 ]; then
+              echo "Successfully executed and pushed!"
               exit 0
             fi
-            git commit -m "chore: rebuild manifest.json via workflow_dispatch"
-            if git push origin main; then
-              echo "Successfully pushed updated manifest.json!"
-              exit 0
-            fi
-            echo "Push collision detected, retrying ($i/3)..."
+            
+            echo "Push collision or error detected, retrying ($i/3)..."
             sleep 2
           done
           exit 1
