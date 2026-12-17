@@ -1,7 +1,23 @@
 """Pass/fail tests for Escher counter persistence (Phase 12.1b)."""
+import pytest
+
 from wendy import escher_state as es
 from wendy import stigmergy as st
 from wendy.escher_live import LiveEscher
+
+
+@pytest.fixture(autouse=True)
+def preserve_state():
+    """Save escher_state before each test, restore after — tests can't leak."""
+    backup = None
+    if es.ESCHER_STATE.exists():
+        backup = es.ESCHER_STATE.read_text()
+    yield
+    if backup is None:
+        if es.ESCHER_STATE.exists():
+            es.ESCHER_STATE.unlink()
+    else:
+        es.ESCHER_STATE.write_text(backup)
 
 
 def _reset():
