@@ -1,4 +1,4 @@
-python scripts/build_manifest.py
-git add tests/test_brain_live_escher.py manifest.json
-git commit -m "phase 12.1b fix: preserve escher_state across brain_live_escher tests"
-git push
+#python scripts/build_manifest.py
+#git add tests/test_brain_live_escher.py manifest.json
+#git commit -m "phase 12.1b fix: preserve escher_state across brain_live_escher tests"
+#git push
