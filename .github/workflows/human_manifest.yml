@@ -19,20 +19,27 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Runs your script (uncomment the pip line below ONLY if build_manifest.py imports non-standard libraries)
-      - name: Run build_manifest.py
-        run: |
-          # pip install -r requirements-core.txt
-          python scripts/build_manifest.py
-
       - name: Commit and push manifest.json
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@https://github.com"
-          git add manifest.json
-          if ! git diff --staged --quiet; then
+          
+          # Retry up to 3 times in case another wendy workflow pushes at the exact same second
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/build_manifest.py
+            git add manifest.json
+            if git diff --staged --quiet; then
+              echo "manifest.json is already up to date."
+              exit 0
+            fi
             git commit -m "chore: rebuild manifest.json via workflow_dispatch"
-            git push
-          else
-            echo "manifest.json is already up to date."
-          fi
+            if git push origin main; then
+              echo "Successfully pushed updated manifest.json!"
+              exit 0
+            fi
+            echo "Push collision detected, retrying ($i/3)..."
+            sleep 2
+          done
+          exit 1
