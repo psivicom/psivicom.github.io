@@ -93,16 +93,34 @@ jobs:
           fi
           echo "Manifest matches repo contents"
 
+      - name: 🔍 Find previous successful run
+        id: prev_run
+        run: |
+          set -euo pipefail
+          PREV_RUN_ID=$(gh run list \
+            --workflow=wendy-seed-check.yml \
+            --status=success \
+            --limit=1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$PREV_RUN_ID" ]; then
+            echo "No previous successful run — first run, no state to restore"
+            echo "run_id=" >> "$GITHUB_OUTPUT"
+          else
+            echo "Previous successful run: $PREV_RUN_ID"
+            echo "run_id=$PREV_RUN_ID" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: 📥 Restore previous WENDY state from artifact
+        if: steps.prev_run.outputs.run_id != ''
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           name: wendy-state
           path: state/
-          # Downloads the most recent artifact named "wendy-state" from
-          # the same repository. On the first run there is none — the
-          # step continues on error, leaving state/ empty.
-
+          run-id: ${{ steps.prev_run.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: 🔍 Verify restored state
         run: |
           set -euo pipefail
