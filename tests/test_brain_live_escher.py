@@ -1,11 +1,31 @@
 """Pass/fail tests for the live Escher integration in brain.py (Phase 10)."""
+import pytest
+
 from wendy import stigmergy as st
+from wendy import escher_state as es
 from wendy.escher_live import LiveEscher
+
+
+@pytest.fixture(autouse=True)
+def preserve_escher_state():
+    """Save escher_state before each test, restore after — tests can't leak."""
+    backup = None
+    if es.ESCHER_STATE.exists():
+        backup = es.ESCHER_STATE.read_text()
+    yield
+    if backup is None:
+        if es.ESCHER_STATE.exists():
+            es.ESCHER_STATE.unlink()
+    else:
+        es.ESCHER_STATE.write_text(backup)
 
 
 def _reset_field():
     if st.FIELD_LOG.exists():
         st.FIELD_LOG.unlink()
+    # Phase 12.1b: also reset persisted Escher counter
+    if es.ESCHER_STATE.exists():
+        es.ESCHER_STATE.unlink()
 
 
 def test_live_escher_runs_one_epoch():
@@ -37,8 +57,6 @@ def test_live_escher_field_compacts_between_epochs():
     for _ in range(3):
         live.run_epoch()
     lines = st.FIELD_LOG.read_text().splitlines() if st.FIELD_LOG.exists() else []
-    # Each epoch leaves a care trail (alive ttl 3600) — after compact,
-    # the field has the alive trails. Expect <= ~10 lines after 3 epochs.
     assert len(lines) <= 10
 
 
@@ -55,12 +73,8 @@ def test_live_escher_dissolution_leaves_trail():
 
 def test_brain_runs_escher_epoch_without_error():
     """The brain main() should not crash on the Escher epoch."""
-    # This test doesn't run the full brain — that requires the manifest
-    # and the secret. Instead it confirms LiveEscher importable and
-    # run_epoch works with a clean field.
     _reset_field()
     live = LiveEscher()
     epoch = live.run_epoch()
     assert epoch["epoch"] == 1
-    # No commit failure should occur in the toy domain
     assert epoch["colony_assisted"] >= 0
