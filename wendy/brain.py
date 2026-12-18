@@ -9,6 +9,7 @@ Boot order:
   3. cycle.boot() (verify repo + restore sovereign state)
   4. author goal + gate + commit (toy domain)
   5. live Escher epoch (real colony → field → gate → halting measure)
+  6. thermodynamic manifold (Escher flux → physics → gate commit)
 
 The constitution trust anchor is read from the environment variable
 WENDY_CONSTITUTION_HASH, which the workflow injects from GitHub Secrets.
@@ -91,6 +92,51 @@ def main() -> int:
           f"wendy_solo={epoch['wendy_solo']} "
           f"marginal={epoch['marginal']} "
           f"halted={epoch['halted']}")
+
+    # Phase 11: Thermodynamic Cognitive Manifold
+    # Processes the Escher epoch's sensory flux through the physics engine
+    # and submits a continuous motor vector to the sovereign INV-A/B/C gate.
+    try:
+        import time
+        import jax.numpy as jnp
+        from scripts.cognitive_manifold import (
+            step_manifold, extract_motor, ManifoldState, N_COLS, GRID_SIZE
+        )
+
+        # 1. Initialize resting state (in production, repair layer loads checkpoint)
+        state = ManifoldState(
+            E=jnp.zeros(N_COLS), 
+            I=jnp.zeros(N_COLS),
+            rho=jnp.zeros((GRID_SIZE, GRID_SIZE)), 
+            t_zulu_ms=0.0
+        )
+
+        # 2. Map Escher epoch metrics to sensory current
+        zulu_ms = time.time() * 1000
+        sensory_flux = float(epoch.get("marginal", 0.0))
+        sensory_input = jnp.ones(N_COLS) * sensory_flux
+
+        # 3. Advance the physics (dt clamped to 16ms for biological stability)
+        state = step_manifold(state, sensory_input, 16.0, zulu_ms)
+        mx, my = extract_motor(state)
+
+        # 4. Formulate Sovereign Candidate from continuous manifold output
+        manifold_candidate = Candidate(
+            action=f"manifold_vector_x{mx:.3f}_y{my:.3f}",
+            utility=float(abs(mx) + abs(my)),
+            beneficiary_harm=0.0,
+            autonomy_delta=0.02,
+            kind_score=0.5
+        )
+
+        # 5. Submit to the existing INV-A/B/C gate via the established cycle
+        manifold_result = cycle.run([manifold_candidate])
+        print(f"MANIFOLD GATE: {manifold_result}")
+
+    except ImportError as e:
+        print(f"MANIFOLD SKIPPED: Physics dependencies not met ({e})")
+    except Exception as e:
+        print(f"MANIFOLD ERROR: {e}")
 
     return 0
 
