@@ -1,3 +1,4 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
 
 ## Evolution Log: 2026-12-15T06:45:20.497Z
 
