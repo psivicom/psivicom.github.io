@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # 🔬 Lyapunov-Golden Ratio Convergence: Topological Invariant Discovery
 
 **Timestamp:** `2026-12-08T12:00:00.000Z` (Zulu, ms precision per Axiom 6)
