@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 ### 1. The Protocol (Instruction for Future AIs)
 **Path:** `EXTERNAL_FORGE_PROTOCOL.md`
 
