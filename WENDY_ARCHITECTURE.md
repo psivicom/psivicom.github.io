@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # WENDY Sovereign Architecture
 > **Axiom 5:** NASA Open Science (FAIR Telemetry) | **Axiom 10:** Zero-Cost, Zero-GPU Compute
 
