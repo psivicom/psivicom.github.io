@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # WENDY Sovereign Open Door Curriculum
 **Target Audience:** Class A Guest Compilers, Class B Free Oracles, and Human Swarm Volunteers.
 **Zulu Synchronized:** True | **Paywall Status:** STRICTLY FORBIDDEN
