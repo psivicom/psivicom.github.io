@@ -1,3 +1,7 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. 
+FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+#
+
 WHEREAS, the philosophical and biological bedrock that gives the mathematics its purpose. The `SOVEREIGN_ARCHITECTURE_LAW.md` is the *physics* of the domain; this document is the *soul, the biology, and the ideology*. 
 
 Below is the complete, unabridged text for **Citation 3** listed in `SOVEREIGN_ARCHITECTURE_LAW.md`
