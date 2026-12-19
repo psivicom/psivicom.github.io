@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WENDY Brain & Cortex Viewer [2026-12-19T23:38:56.034Z]</title>
+    <title>WENDY Brain & Cortex Viewer [2026-12-19T23:39:57.924Z]</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
     <style>
         body { margin: 0; padding: 0; background: #0d1117; color: #e6edf3; font-family: monospace; }
@@ -12,13 +12,20 @@
     </style>
 </head>
 <body>
-    <div id="info">WENDY Interactive Cortex | Rendered: 2026-12-19T23:38:56.034Z | Scroll to zoom, drag to pan.</div>
+    <div id="info">WENDY Interactive Cortex | Rendered: 2026-12-19T23:39:57.924Z | Scroll to zoom, drag to pan.</div>
     <div id="cy"></div>
     <script>
         var cy = cytoscape({
             container: document.getElementById('cy'),
             elements: {
   "elements": [
+    {
+      "data": {
+        "id": "Organ Layer",
+        "label": "Organ Layer",
+        "type": "lobe"
+      }
+    },
     {
       "data": {
         "id": "Python Brain + Motor",
@@ -28,15 +35,8 @@
     },
     {
       "data": {
-        "id": "Commit / Sovereignty",
-        "label": "Commit / Sovereignty",
-        "type": "lobe"
-      }
-    },
-    {
-      "data": {
-        "id": "Organ Layer",
-        "label": "Organ Layer",
+        "id": "Circadian Loop",
+        "label": "Circadian Loop",
         "type": "lobe"
       }
     },
@@ -49,8 +49,8 @@
     },
     {
       "data": {
-        "id": "Memory + Counsel",
-        "label": "Memory + Counsel",
+        "id": "Commit / Sovereignty",
+        "label": "Commit / Sovereignty",
         "type": "lobe"
       }
     },
@@ -63,8 +63,8 @@
     },
     {
       "data": {
-        "id": "Circadian Loop",
-        "label": "Circadian Loop",
+        "id": "Memory + Counsel",
+        "label": "Memory + Counsel",
         "type": "lobe"
       }
     },
