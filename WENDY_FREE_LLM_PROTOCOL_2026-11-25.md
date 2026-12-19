@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # 🤝 WENDY Free LLM Engagement Protocol (FLEP)
 
 **Timestamp:** `2026-11-25T20:00:00.000Z` (Zulu)
