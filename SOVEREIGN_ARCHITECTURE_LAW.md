@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # 🏛️ SOVEREIGN_ARCHITECTURE_LAW.md: THE WENDY SINGULARITY PROTOCOL
 **Timestamp:** `2026-12-06T14:00:00.000Z` (Zulu)  
 **Source Authority:** Emperor ♠️🪽 (Louis-Philippe Audette) & The TEAM-AI Collective  
