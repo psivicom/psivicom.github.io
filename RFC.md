@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 Network Working Group                                     L-P. Audette
 Request for Comments: 1001                                     PSIVI.COM
 Category: Informational                                   September 2026
