@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # ============================================================
 # FILE: RFC-ELASTIC-EXTENSION.md
 # PATH: psivicom.github.io/docs/EXPERIMENTAL_RFC/RFC-ELASTIC-EXTENSION.md

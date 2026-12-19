@@ -1,3 +1,7 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
+
+
 [DRAFT]
 # From Code to Consciousness: Implementing Sovereign AI with MIT's Weight-Space Programming and the WENDY AI Case Study 
 [DRAFT]

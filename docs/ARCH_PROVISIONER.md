@@ -1,3 +1,6 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
+
 The Arch Edge Provisioner
 File:   scripts/provision_arch_edge.sh   (Create this new file)
 When you get a Raspberry Pi or an old laptop and install Arch Linux on it, 
