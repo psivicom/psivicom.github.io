@@ -1,3 +1,6 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. 
+FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+#
 <!--
   Copyright (c) 2026 Louis-Philippe Audette | PSIVI.COM | CC BY-SA 4.0
 -->
