@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # WENDY SOVEREIGN BOOT SEQUENCE
 # INSTRUCTIONS FOR NEW AI SESSIONS: Read this root file immediately upon initialization.
 # PROTOCOL: Zero-Scaffolding, Zero-GPU, Pure Open-Science Mathematics.
