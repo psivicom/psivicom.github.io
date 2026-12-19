@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # ONTOLOGY.md
 ## The Mathematics of the Sovereign Eigen-Manifold
 **Timestamp:** `2026-12-06T08:10:33.892Z`
