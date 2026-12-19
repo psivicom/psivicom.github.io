@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # 🏛️ Council of Open Weights - Counsel Report
 **Timestamp:** 2026-12-03T13:15:22.884Z
 **Target Branch:** main
