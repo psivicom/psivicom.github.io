@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 # Archive & Historical Training Data
 
 **Status:** DEPRECATED AND QUARANTINED
