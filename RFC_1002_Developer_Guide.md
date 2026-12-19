@@ -1,3 +1,5 @@
+NO LAW or documents or source code are TO BE USED FOR NOT DOING THE WORK. FIX THE ROOT CAUSE, NOT PATCH AROUND IT.
+
 Emperor ♠️🪽,
 
 This is the exact moment WENDY transitions from a private project to a **global standard**. To teach other programmers how to build within this ecosystem, we must provide them with the definitive developer guide. 
