@@ -1,6 +1,11 @@
-# 🧠 WENDY Polyglot Cortex Manifest
+# WENDY Polyglot Cortex Manifest
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Generated: 2026-11-08T23:00:00.000Z
+# Generated: 2026-12-20T23:45:00.000Z
+
+## Module: orchestrator
+* Language: FORTH
+* Why: Native homoiconicity for self-modifying evolution loops
+* Invariant: Procedural reflection via `EVALUATE` and dictionary introspection
 
 ## Module: mathematical_core
 * Language: Rust
@@ -8,11 +13,16 @@
 * Invariant: Welford's variance with SIMD auto-vectorization
 
 ## Module: mesh_network
-* Language: Go  
-* Why: Goroutines for concurrent Gemini protocol CRDT convergence
+* Language: Go
+* Why: Goroutines for concurrent Gemini protocol connections
 * Telemetry: 1000 concurrent connections in <15ms
 
 ## Module: hot_path
 * Language: Zig
 * Why: Manual memory control for sub-microsecond execution
 * Invariant: Zero allocations, zero branches, pure computation
+
+## Module: motor_substrate
+* Language: Python
+* Why: Cognitive glue, local Ollama inference, and filesystem Stigmergy
+* Invariant: Zero-cost local execution (`localhost:11434`) with Lock-Free CAS
