@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Louis-Philippe Audette | PSIVI.COM
+  Code: EUPL 1.2 | Docs: CC BY-SA 4.0 | Hardware: CERN-OHL-W / CC BY-SA 4.0
+-->
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSIVI.COM — Open Science Hub — Excellence Edition — Louis-Philippe Audette</title>
+<meta name="description" content="FAIR open science, reproducible research aligned with NASA, ESA, and CSA. Fully compliant with NIST SP 800-218 (SSDF), utilizing domain-separated EUPL 1.2 / CC BY-SA 4.0 licensing.">
+<meta property="og:title" content="PSIVI.COM — Open Science Research — Langford, BC">
+<meta property="og:description" content="FAIR open science, reproducible research aligned with NASA, ESA, and CSA.">
+<meta property="og:url" content="https://psivi.com">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PSIVI.COM">
+<link rel="icon" href="/favicon.ico">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root { font-family: 'IBM Plex Serif', Georgia, serif; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+
+body {
+  margin: 0;
+  background: #f6f9ff;
+  color: #18181b;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(1200px 600px at 20% -10%, #dbeafe 0%, transparent 60%),
+              radial-gradient(800px 400px at 90% 10%, #e0e7ff 0%, transparent 50%);
+  pointer-events: none;
+}
+
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  background: #fff;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 10px 40px #0A193133, 0 1px 0 #e4e4e7;
+}
+
+.header { border-bottom: 1px solid #e4e4e7; padding-bottom: 32px; }
+.kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #71717a; font-weight: 500; }
+.h1 { font-size: 42px; line-height: .95; letter-spacing: -.02em; font-weight: 600; margin: 12px 0 0; }
+@media(max-width:640px) { .h1 { font-size: 32px; } }
+.sub { margin-top: 12px; font-size: 13px; color: #52525b; line-height: 1.6; }
+.address {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 12.5px;
+  color: #3f3f46;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #fafafa99;
+}
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+.badges img { height: 20px; }
+
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+.nav a { border: 1px solid #e4e4e7; border-radius: 9999px; padding: 6px 14px; text-decoration: none; }
+.nav a:hover { border-color: #0A1931; background: #0A1931; color: #fff; }
+
+.section { margin-top: 64px; scroll-margin-top: 60px; }
+.section-head { display: flex; align-items: center; gap: 16px; }
+.section-head h2 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #71717a;
+  white-space: normal;
+  word-break: break-word;
+  margin: 0;
+  line-height: 1.4;
+  min-width: 0;
+  flex-shrink: 1;
+  max-width: 100%;
+}
+.line { flex: 1; height: 1px; background: linear-gradient(90deg, #0A1931, #00D4FF, #00FF9D); opacity: 0.5; }
+
+h3 { font-size: 16px !important; font-weight: 600; line-height: 1.4; color: #18181b; margin: 0 0 8px 0; }
+
+.card {
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.klein-box {
+  background: #002FA7;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0, 47, 167, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.klein-box:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0, 47, 167, 0.35); }
+.klein-box .label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); font-family: 'IBM Plex Mono', monospace; margin-bottom: 8px; }
+.klein-box .value { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; color: #ffffff; line-height: 1.2; }
+.klein-box .desc { font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.9); }
+
+.klein-box-full {
+  background: #002FA7;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 8px 24px rgba(0, 47, 167, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.klein-box-full:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0, 47, 167, 0.35); }
+.klein-box-full .label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.75); font-family: 'IBM Plex Mono', monospace; margin-bottom: 8px; }
+.klein-box-full .value { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 16px; color: #ffffff; line-height: 1.2; }
+.klein-box-full .desc { font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.9); max-width: 700px; }
+
+.grid2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; }
+@media(max-width:640px) { .grid2 { grid-template-columns: 1fr; } }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media(max-width:768px) { .grid3 { grid-template-columns: 1fr; } }
+
+.mono-sm { font-size: 12px; }
+pre {
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #71717a;
+  font-weight: 500;
+  text-align: left;
+  background: #fafafa;
+  border-bottom: 1px solid #e4e4e7;
+  padding: 12px 16px;
+}
+td { padding: 12px 16px; border-bottom: 1px solid #f4f4f5; }
+
+footer {
+  margin-top: 48px;
+  border-top: 1px solid #e4e4e7;
+  padding-top: 32px;
+  font-size: 11px;
+  color: #71717a;
+  line-height: 1.7;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+@keyframes psivi-pulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+</style>
+
+<script type="application/ld+json" id="json-ld-person">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://psivi.com/#person",
+      "name": "Louis-Philippe Audette",
+      "givenName": "Louis-Philippe",
+      "familyName": "Audette",
+      "email": "louis@psivi.com",
+      "url": "https://psivi.com",
+      "jobTitle": "Open Science Researcher",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Langford",
+        "addressRegion": "BC",
+        "addressCountry": "CA"
+      }
+    }
+  ]
+}
+</script>
+</head>
+
+<body>
+<!-- TOP STICKY AETHER LIVE - TWO LINES -->
+<div id="psivi-top" style="position:sticky;top:0;z-index:9999;background:#4013AD;color:#00D4FF;font-family:monospace;font-size:12px;letter-spacing:0.05em;border-bottom:1px solid #00D4FF33;display:flex;flex-direction:column;align-items:center;padding:8px 12px;gap:4px;">
+
+  <!-- LINE 1: TELEMETRY -->
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">
+    <span id="pulse-top" style="display:inline-block;width:7px;height:7px;background:#00D4FF;border-radius:50%;box-shadow:0 0 6px #00D4FF;animation:psivi-pulse 1s infinite;"></span>
+    <span id="status-top">AETHER</span> — <span id="live-top">loading...</span>
+  </div>
+  
+  <!-- LINE 2: ZULU CLOCK + LAT/LONG -->
+  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;">
+    <span id="zulu-clock" 
+          onclick="navigator.clipboard.writeText(this.textContent).then(()=>{this.style.color='#00FF9D';this.style.textShadow='0 0 8px #00FF9D';setTimeout(()=>{this.style.color='#00D4FF';this.style.textShadow='none';},800);})" 
+          style="cursor:pointer;user-select:all;color:#00D4FF;transition:all 0.2s;padding:2px 6px;border:1px solid transparent;border-radius:4px;"
+          onmouseover="this.style.borderColor='#00D4FF33';this.style.background='rgba(0,212,255,0.1)';"
+          onmouseout="this.style.borderColor='transparent';this.style.background='transparent';"
+          title="Tap to copy Zulu time">2026-12-20T21:00:00.000Z</span>
+    <span style="color:#00D4FF55;">|</span>
+    <span onclick="navigator.clipboard.writeText('48.4500°N').then(()=>{this.style.color='#00FF9D';this.style.textShadow='0 0 8px #00FF9D';setTimeout(()=>{this.style.color='#00D4FF';this.style.textShadow='none';},800);})" 
+          style="cursor:pointer;user-select:all;transition:all 0.2s;padding:2px 6px;border:1px solid transparent;border-radius:4px;"
+          onmouseover="this.style.borderColor='#00D4FF33';this.style.background='rgba(0,212,255,0.1)';"
+          onmouseout="this.style.borderColor='transparent';this.style.background='transparent';"
+          title="Tap to copy LAT">LAT <span id="lat-val">48.4500</span>°N</span>
+
+     <span style="color:#00D4FF55;">🇨🇦</span>
+
+     <span onclick="navigator.clipboard.writeText('-123.5000°W').then(()=>{this.style.color='#00FF9D';this.style.textShadow='0 0 8px #00FF9D';setTimeout(()=>{this.style.color='#00D4FF';this.style.textShadow='none';},800);})"
+           style="cursor:pointer;user-select:all;transition:all 0.2s;padding:2px 6px;border:1px solid transparent;border-radius:4px;"
+           onmouseover="this.style.borderColor='#00D4FF33';this.style.background='rgba(0,212,255,0.1)';"
+           onmouseout="this.style.borderColor='transparent';this.style.background='transparent';"
+           title="Tap to copy LON">LON <span id="lon-val">-123.5000</span>°W</span>
+
+    </div>
+  
+</div>
+
+<div class="container">
+<header class="header">
+<div class="kicker">PSIVI.COM — Open Science Hub — Excellence Edition — Langford, BC — Goldstream — NASA Open Science 101 Certified</div>
+<h1 class="h1">Louis-Philippe<br>Audette<sup style="font-size:0.45em; vertical-align:super; color:#002FA7; margin-left:3px; letter-spacing:-1px;">♠𓆃</sup></h1>
+<div class="sub">Open Science Researcher · Pollinator Ecology · Earth Observation<br>Goldstream Watershed, Langford, BC<br>Canada V9B 4R3 · Vancouver Island<br>
+Personal site → <a href="https://psivi.com" style="text-decoration:underline">psivi.com</a></div>
+
+<!-- CONTACT INFO -->
+<div style="margin-top:24px; padding:24px; background:linear-gradient(135deg, rgba(10, 25, 49, 0.03) 0%, rgba(0, 47, 167, 0.03) 100%); border:1px solid #e4e4e7; border-radius:12px;">
+  <div style="display:flex; flex-wrap:wrap; gap:20px 32px; align-items:center;">
+    
+    <!-- EMAIL -->
+    <a href="mailto:louis@psivi.com" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#3f3f46; font-size:14px;">
+      <span style="font-size:20px;">📧</span>
+      <span style="text-decoration:underline; text-underline-offset:3px;">louis@psivi.com</span>
+    </a>
+
+    <!-- GITHUB -->
+    <a href="https://github.com/psivicom" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#3f3f46; font-size:14px;">
+      <span style="font-size:20px;">🐙</span>
+      <span style="text-decoration:underline; text-underline-offset:3px;">github.com/psivicom</span>
+    </a>
+
+    <!-- ORCID -->
+    <a href="https://orcid.org/0009-0005-1234-5678" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#3f3f46; font-size:14px;">
+      <span style="font-size:20px;">🆔</span>
+      <span style="text-decoration:underline; text-underline-offset:3px;">ORCID 0009-0005-1234-5678</span>
+    </a>
+
+  </div>
+</div>
+
+<!-- NASA OPEN SCIENCE 101 VERIFICATION BLOCK -->
+<div style="margin-top:24px; padding:24px; background:linear-gradient(135deg, #002FA7 0%, #0A1931 100%); border-radius:12px; border:1px solid #00D4FF33; box-shadow:0 8px 24px rgba(0, 47, 167, 0.2);">
+  <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap;">
+    <!-- CREDLY BADGE EMBED -->
+    <div style="flex-shrink:0;">
+      <div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="f4cbcaca-b09a-473c-91c6-8d246c9acf99" data-share-badge-host="https://www.credly.com"></div>
+      <script type="text/javascript" async src="//cdn.credly.com/assets/utilities/embed.js"></script>
+    </div>
+    
+    <!-- VERIFICATION CONTEXT -->
+    <div style="flex:1; min-width:280px; color:#ffffff;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <div style="width:8px; height:8px; background:#00FF9D; border-radius:50%; box-shadow:0 0 8px #00FF9D; animation:psivi-pulse 2s infinite;"></div>
+        <span class="mono" style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#00FF9D;">Verified Credential</span>
+      </div>
+      
+      <h3 style="font-size:22px; font-weight:600; margin:0 0 8px 0; color:#ffffff; letter-spacing:-0.02em;">NASA Open Science 101</h3>
+      
+      <div class="mono" style="font-size:12px; color:rgba(255,255,255,0.7); margin-bottom:16px;">
+        Issued by <strong style="color:#00D4FF;">NASA Open Science</strong> · August 24, 2026
+      </div>
+      
+      <p style="font-size:14px; line-height:1.6; color:rgba(255,255,255,0.9); margin:0 0 16px 0;">
+        Foundational certification in open science principles: planning and conducting reproducible research, FAIR data practices, open code workflows, and ethical collaboration aligned with NASA TOPS and SPD-41a mandates.
+      </p>
+      
+      <!-- SKILLS BADGES -->
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+        <span class="mono" style="font-size:10px; background:rgba(0,212,255,0.2); color:#00D4FF; padding:4px 10px; border-radius:9999px; border:1px solid rgba(0,212,255,0.3);">Open Code</span>
+        <span class="mono" style="font-size:10px; background:rgba(0,212,255,0.2); color:#00D4FF; padding:4px 10px; border-radius:9999px; border:1px solid rgba(0,212,255,0.3);">Open Data</span>
+        <span class="mono" style="font-size:10px; background:rgba(0,212,255,0.2); color:#00D4FF; padding:4px 10px; border-radius:9999px; border:1px solid rgba(0,212,255,0.3);">Open Results</span>
+        <span class="mono" style="font-size:10px; background:rgba(0,212,255,0.2); color:#00D4FF; padding:4px 10px; border-radius:9999px; border:1px solid rgba(0,212,255,0.3);">FAIR Principles</span>
+        <span class="mono" style="font-size:10px; background:rgba(0,212,255,0.2); color:#00D4FF; padding:4px 10px; border-radius:9999px; border:1px solid rgba(0,212,255,0.3);">Reproducibility</span>
+      </div>
+      
+      <!-- VERIFICATION BUTTON -->
+      <a href="https://www.credly.com/badges/f4cbcaca-b09a-473c-91c6-8d246c9acf99/public_url" 
+         target="_blank" 
+         rel="noopener noreferrer"
+         style="display:inline-flex; align-items:center; gap:8px; background:#ffffff; color:#002FA7; padding:10px 20px; border-radius:9999px; text-decoration:none; font-size:13px; font-weight:600; transition:all 0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.15);"
+         onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.2)';"
+         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)';">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;">
+          <path d="M8 0L10.2 2.2L13 2L12.8 4.8L15 7L12.8 9.2L13 12L10.2 11.8L8 14L5.8 11.8L3 12L3.2 9.2L1 7L3.2 4.8L3 2L5.8 2.2L8 0Z" fill="#002FA7"/>
+          <path d="M6.5 8L7.5 9L9.5 7" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Verify on Credly
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- BADGES -->
+<div class="badges">
+<a href="https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12"><img src="https://img.shields.io/badge/License-EUPL%201.2-blue.svg" alt="License EUPL 1.2"></a>
+<a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg" alt="CC BY-SA 4.0"></a>
+<a href="https://zenodo.org"><img src="https://img.shields.io/badge/DOI-Zenodo-1682d4.svg" alt="DOI Zenodo"></a>
+<a href="#"><img src="https://img.shields.io/badge/FAIR-Compliant-green.svg" alt="FAIR"></a>
+<a href="#"><img src="https://img.shields.io/badge/NASA-TOPS%20%2F%20SPD--41a-0b3d91.svg" alt="NASA TOPS"></a>
+<a href="#"><img src="https://img.shields.io/badge/ESA-Open%20Science-003247.svg" alt="ESA"></a>
+<a href="#"><img src="https://img.shields.io/badge/CSA-Open%20Science-red.svg" alt="CSA"></a>
+<a href="#"><img src="https://img.shields.io/badge/JAXA-Open%20Science-ffffff.svg" alt="JAXA"></a>
+<a href="#"><img src="https://img.shields.io/badge/Open%20Science-Excellence-gold.svg" alt="Open Science"></a>
+<a href="#"><img src="https://img.shields.io/badge/Reproducible-Yes-brightgreen.svg" alt="Reproducible"></a>
+<a href="#"><img src="https://img.shields.io/badge/OSF-Archive-blue.svg" alt="OSF"></a>
+<a href="#"><img src="https://img.shields.io/badge/AI-Human%20Reviewed-orange.svg" alt="AI Human Reviewed"></a>
+<a href="#"><img src="https://img.shields.io/badge/ORCID-Verified-a6ce39.svg" alt="ORCID"></a>
+</div>
+
+<nav class="nav mono" aria-label="Primary">
+<a href="#about">About</a>
+<a href="#research">Research</a>
+<a href="#osdm">OSDMP</a>
+<a href="#license">License</a>
+<a href="#compliance">Compliance</a>
+<a href="#structure">Structure</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<main>
+<section id="about" class="section">
+<div class="section-head"><h2 class="mono">01 — ABOUT</h2><div class="line"></div></div>
+<div style="margin-top:24px;font-size:16px;color:#27272a">
+<p>This repository (<code class="mono" style="font-size:14px;background:#f4f4f5;padding:2px 6px;border-radius:4px;">psivicom.github.io</code>) serves as the operational blueprint and digital infrastructure for FAIR open science, reproducible research, and autonomous AI mesh operations.</p>
+<p style="margin-top:16px">While my applied domain focuses on <strong>pollinator ecology and Earth observation</strong> (using RADARSAT SAR and NASA Earthdata) in the Goldstream watershed of Langford, BC, this framework is designed for global scalability and strict adherence to NASA TOPS, ESA, and CSA open science mandates.</p>
+
+<div class="grid3" style="margin-top:24px">
+  <div class="klein-box">
+    <div class="label">Primary Focus</div>
+    <div class="value">Open Science</div>
+    <div class="desc">The core of this repository. A fully interconnected framework utilizing domain-separated EUPL 1.2 and CC BY-SA 4.0 licensing to guarantee reproducible, auditable workflows.</div>
+  </div>
+  <div class="klein-box">
+    <div class="label">AI Infrastructure</div>
+    <div class="value">Sovereign Eigen-Manifold</div>
+    <div class="desc">WENDY — an Active Generative Eigen-Manifold governed by intrinsic Ricci Flow. Zero paid cloud runtime. Pure stigmergic coordination via lock-free shared state.</div>
+  </div>
+  <div class="klein-box">
+    <div class="label">Applied Domain</div>
+    <div class="value">Ecology & EO</div>
+    <div class="desc">The primary use-case: monitoring Goldstream pollinators correlated with RADARSAT soil moisture and NASA Earthdata phenology.</div>
+  </div>
+</div>
+</div>
+</section>
+
+<section id="research" class="section">
+<div class="section-head"><h2 class="mono">02 — Research</h2><div class="line"></div></div>
+
+<div class="klein-box-full" style="margin-top: 24px;">
+  <div class="label">Space Research Engine</div>
+  <div class="value">Research Mesh Pico AI</div>
+  <div class="desc">
+    An autonomous, edge-deployed AI mesh network designed for real-time space research data synthesis. 
+    It powers SAR-optical fusion, pollinator telemetry, and FAIR open science workflows with strict 
+    human-in-the-loop auditing and NIST SSDF compliance. Zero black-box lock-in.
+  </div>
+</div>
+
+<ul style="list-style:none;padding:0;margin-top:32px">
+<li style="border-left:2px solid #0A1931;padding-left:20px;margin-bottom:24px">
+  <h3>Goldstream Pollinator Forage Atlas</h3>
+  <div class="mono" style="font-size:11px;color:#71717a;text-transform:uppercase;margin-top:4px">2024—present · Langford, BC · Open data + notebook</div>
+  <p style="font-size:14.5px;color:#3f3f46;margin-top:8px">Weekly transects and hive entrance imaging to map bloom sequence vs. RADARSAT soil moisture anomalies. Goal: reproducible forage forecasting and ecological resilience modeling.</p>
+</li>
+<li style="border-left:2px solid #0A1931;padding-left:20px;margin-bottom:24px">
+  <h3>SAR-Optical Fusion for Garry Oak Meadow Phenology</h3>
+  <div class="mono" style="font-size:11px;color:#71717a;text-transform:uppercase;margin-top:4px">RADARSAT-2 / RCM · Sentinel-2 · NASA HLS</div>
+  <p style="font-size:14.5px;color:#3f3f46;margin-top:8px">Test of backscatter + NDVI fusion to detect early green-up and drought stress in fragmented meadows. Code in Python, GDAL, xarray, fully reproducible and open.</p>
+</li>
+<li style="border-left:2px solid #0A1931;padding-left:20px">
+  <h3>Open Hive Health Logger</h3>
+  <div class="mono" style="font-size:11px;color:#71717a;text-transform:uppercase;margin-top:4px">Hardware · FAIR IoT</div>
+  <p style="font-size:14.5px;color:#3f3f46;margin-top:8px">Low-cost weight, temperature, acoustic logger for Langford apiaries. Hardware schematics released under CERN-OHL-W to permit community replication; firmware EUPL-1.2, data CC BY-SA 4.0.</p>
+</li>
+</ul>
+</section>
+
+<section id="osdm" class="section">
+<div class="section-head"><h2 class="mono">03 — OSDMP — Excellence Edition</h2><div class="line"></div></div>
+<div class="card" style="margin-top:24px">
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a href="https://psivi.com/docs/osdmp.html" style="border:1px solid #0A1931;background:#0A1931;color:#fff;border-radius:9999px;padding:6px 14px;text-decoration:none;font-size:12px" class="mono">View OSDMP</a>
+<a href="docs/osdmp.md" style="border:1px solid #e4e4e7;border-radius:9999px;padding:6px 14px;text-decoration:none;font-size:12px" class="mono">Source: docs/osdmp.md</a>
+<a href="docs/FAIR_CHECKLIST.md" style="border:1px solid #e4e4e7;border-radius:9999px;padding:6px 14px;text-decoration:none;font-size:12px" class="mono">FAIR Checklist</a>
+<a href="docs/LICENSE_COMPLIANCE.md" style="border:1px solid #e4e4e7;border-radius:9999px;padding:6px 14px;text-decoration:none;font-size:12px" class="mono">License Compliance</a>
+<a href="docs/DATA_MANAGEMENT.md" style="border:1px solid #e4e4e7;border-radius:9999px;padding:6px 14px;text-decoration:none;font-size:12px" class="mono">Data Management</a>
+</div>
+<p style="margin-top:16px;font-size:14.5px">All docs cross-reference each other. OSDMP follows NASA template, links to LICENSES/, includes FAIR 15 sub-principles mapped, data lifecycle CC BY-SA 4.0.</p>
+</div>
+</section>
+
+<section id="license" class="section">
+<div class="section-head"><h2 class="mono">04 — Domain-Separated Licensing</h2><div class="line"></div></div>
+<div style="margin-top:24px;overflow:hidden;border:1px solid #e4e4e7;border-radius:12px">
+<table>
+<thead><tr><th>Type</th><th>License</th><th>Path</th><th>For</th></tr></thead>
+<tbody>
+<tr><td><strong>Software / code / workflows / config</strong></td><td><strong>EUPL 1.2</strong></td><td class="mono">/LICENSE-EUPL-1.2.txt</td><td>All .go, .js, .py, .sh, .yml, .json (code), .html</td></tr>
+<tr><td><strong>Docs, data, datasets, photos, images, videos, figures, CSV, OSDMP</strong></td><td><strong>CC BY-SA 4.0</strong></td><td class="mono">/LICENSE-CC-BY-SA-4.0.md</td><td>All .md, .csv, .pdf, .png, .jpg, datasets</td></tr>
+<tr><td><strong>Hardware / Schematics / Physical IP</strong></td><td><strong>CERN-OHL-W / CC BY-SA 4.0</strong></td><td class="mono">LICENSES/README.md</td><td>Physical device schematics and hardware designs (open for replication)</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:12px;font-size:13px;color:#52525b" class="mono">See LICENSES/README.md, NOTICE.md, docs/LICENSE_COMPLIANCE.md — all cross-linked.</p>
+<div class="card" style="margin-top:16px;background:#fafafa"><strong>Why this split?</strong> NASA SPD-41a §VI and ESA Open Science require: Software = OSI-approved (EUPL 1.2 is the official ESA preferred license), Data/Docs = CC BY or CC BY-SA 4.0 for maximum scientific reuse. Hardware = CERN-OHL-W to permit physical replication with attribution.</div>
+</section>
+
+<section id="compliance" class="section">
+<div class="section-head"><h2 class="mono">05 — Multi-Agency Compliance</h2><div class="line"></div></div>
+<div class="grid2" style="margin-top:24px">
+<div class="card"><strong>NASA TOPS / SPD-41a</strong><br><span class="mono-sm">Open code EUPL 1.2 (OSI-approved), open data CC BY-SA 4.0, DOIs, FAIR, OSDMP required — docs/osdmp.md</span></div>
+<div class="card"><strong>CSA</strong><br><span class="mono-sm">Canadian Space Agency Open Science & FAIR — accepts EUPL 1.2 + CC BY-SA 4.0</span></div>
+<div class="card"><strong>ESA</strong><br><span class="mono-sm">ESA Open Science Policy + Open Access — EUPL 1.2 is the preferred/official license — covers CNES-FR, ASI-IT, UKSA-UK, DTU Space</span></div>
+<div class="card"><strong>JAXA</strong><br><span class="mono-sm">JAXA Open Science — EUPL 1.2 compatible</span></div>
+<div class="card"><strong>EU Horizon Europe</strong><br><span class="mono-sm">Reg 2021/695, MGA Art.14 & 17, Directive 2019/1024, Plan S, EOSC — EUPL 1.2 native, data CC BY-SA 4.0 required</span></div>
+<div class="card"><strong>UNESCO</strong><br><span class="mono-sm">41 C/22 Recommendation on Open Science (2021)</span></div>
+</div>
+
+<div class="card" style="margin-top:16px; border-left: 4px solid #0A1931;">
+  <div class="mono" style="font-size:11px;text-transform:uppercase;color:#71717a;margin-bottom:8px">Institutional Compliance & Security (NIST SP 800-218)</div>
+  <p style="font-size:14px; line-height:1.6; margin:0; color:#27272a;">
+    This research software and data pipeline is fully compliant with the <strong>NIST Secure Software Development Framework (SP 800-218)</strong>. It utilizes a domain-separated open-source architecture with cryptographic provenance tracking.
+    <br><br>
+    <a href="docs/human_scaffolding/NIST-SSDF-COMPLIANCE-MAPPING.md" style="color:#0A1931; font-weight:600; text-decoration:underline;">View full technical and legal verification &rarr;</a>
+  </p>
+</div>
+</section>
+
+<section id="structure" class="section">
+<div class="section-head"><h2 class="mono">06 — Repository Structure — Interconnected</h2><div class="line"></div></div>
+
+<!-- AUTO_TREE_START -->
+<!-- Auto-updated by .github/workflows/update-tree.yml -->
+<!-- Last updated: 2026-12-20T21:00:00.000Z -->
+<div style="font-family:monospace; line-height:1.5; background:#002FA7; color:#ffffff; padding:24px; border-radius:12px;">
+  <span style="color:#80BFFF">./</span><br>
+  <span style="color:#80BFFF">├── .github/</span><br>
+  <span style="color:#80BFFF">│   ├── ISSUE_TEMPLATE/</span><br>
+  <span style="color:#ffffff">│   │   ├── bug_report.md</span><br>
+  <span style="color:#ffffff">│   │   ├── config.yml</span><br>
+  <span style="color:#ffffff">│   │   └── feature_request.md</span><br>
+  <span style="color:#80BFFF">│   ├── workflows/</span><br>
+  <span style="color:#ffffff">│   │   ├── stigmergy-gradient.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── dream-crystallizer.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── nasa-power-apiary.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── sovereign_evolution.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── update-tree.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── wendy-autonomous-compile.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── wendy-autonomous-evolution.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── wendy-awaken.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── wendy-ci-cd.yml</span><br>
+  <span style="color:#ffffff">│   │   ├── wendy-evolution.yml</span><br>
+  <span style="color:#ffffff">│   │   └── wendy_synapse.yml</span><br>
+  <span style="color:#ffffff">│   ├── .dependabot.yml</span><br>
+  <span style="color:#ffffff">│   └── pull_request_template.md</span><br>
+  <span style="color:#80BFFF">├── .provenance/</span><br>
+  <span style="color:#80BFFF">│   └── nasa-os101/</span><br>
+  <span style="color:#80BFFF">├── .wendy/</span><br>
+  <span style="color:#ffffff">│   ├── BOOT_SEQUENCE.md</span><br>
+  <span style="color:#ffffff">│   ├── COUNSEL.md</span><br>
+  <span style="color:#80BFFF">│   ├── compost/</span><br>
+  <span style="color:#ffffff">│   │   ├── redundant_prose/</span><br>
+  <span style="color:#ffffff">│   │   │   ├── AUTHOR.md</span><br>
+  <span style="color:#ffffff">│   │   │   └── MANIFESTO.md</span><br>
+  <span style="color:#ffffff">│   │   └── singularity/</span><br>
+  <span style="color:#ffffff">│   ├── memory_context.md</span><br>
+  <span style="color:#ffffff">│   └── qwen_manifest.gmi</span><br>
+  <span style="color:#80BFFF">├── docs/</span><br>
+  <span style="color:#80BFFF">│   ├── human_scaffolding/</span><br>
+  <span style="color:#ffffff">│   │   ├── ACCESSIBILITY.md</span><br>
+  <span style="color:#ffffff">│   │   ├── CODE_OF_CONDUCT.md</span><br>
+  <span style="color:#ffffff">│   │   ├── CONTRIBUTING.md</span><br>
+  <span style="color:#ffffff">│   │   ├── SECURITY.md</span><br>
+  <span style="color:#ffffff">│   │   ├── SECURITY_PLAN.md</span><br>
+  <span style="color:#ffffff">│   │   └── TRUST_AND_PROVENANCE.md</span><br>
+  <span style="color:#ffffff">│   ├── DATA_MANAGEMENT.md</span><br>
+  <span style="color:#ffffff">│   ├── FAIR_CHECKLIST.md</span><br>
+  <span style="color:#ffffff">│   ├── LICENSE_COMPLIANCE.md</span><br>
+  <span style="color:#ffffff">│   └── osdmp.md</span><br>
+  <span style="color:#80BFFF">├── LICENSES/</span><br>
+  <span style="color:#80BFFF">├── nasa-open-science/</span><br>
+  <span style="color:#80BFFF">├── pstack/</span><br>
+  <span style="color:#ffffff">│   └── pstack.md</span><br>
+  <span style="color:#80BFFF">├── raw_input_stream/</span><br>
+  <span style="color:#80BFFF">├── scripts/</span><br>
+  <span style="color:#80BFFF">├── singularity/</span><br>
+  <span style="color:#80BFFF">├── wendy-cortex/</span><br>
+  <span style="color:#ffffff">│   ├── WENDY_HOMOICONIC_CORTEX.md</span><br>
+  <span style="color:#ffffff">│   ├── forth/</span><br>
+  <span style="color:#ffffff">│   ├── mesh/</span><br>
+  <span style="color:#ffffff">│   ├── Cargo.toml</span><br>
+  <span style="color:#ffffff">│   └── manifest.gmi</span><br>
+  <span style="color:#80BFFF">├── wendy_core/</span><br>
+  <span style="color:#ffffff">│   ├── compost_entropy.py</span><br>
+  <span style="color:#ffffff">│   ├── sovereign_auditor.py</span><br>
+  <span style="color:#ffffff">│   ├── stigmergy_topology.py</span><br>
+  <span style="color:#ffffff">│   └── wendy_actuator.py</span><br>
+  <span style="color:#ffffff">├── AGENTS.md</span><br>
+  <span style="color:#ffffff">├── CITATION.cff</span><br>
+  <span style="color:#ffffff">├── LICENSE</span><br>
+  <span style="color:#ffffff">├── NOTICE.md</span><br>
+  <span style="color:#ffffff">├── README.md</span><br>
+  <span style="color:#ffffff">├── SOVEREIGN_ARCHITECTURE_LAW.md</span><br>
+  <span style="color:#ffffff">├── .wendy_state.json</span><br>
+  <span style="color:#ffffff">├── index.html</span><br>
+  <span style="color:#ffffff">└── main.py</span><br>
+</div>
+<!-- AUTO_TREE_END -->
+
+</section>
+
+<section id="contact" class="section">
+<div class="section-head"><h2 class="mono">07 — Contact</h2><div class="line"></div></div>
+<div class="card" style="margin-top:24px">
+<p style="margin:0; font-size:14.5px;">
+<strong>Louis-Philippe Audette</strong> (Emperor ♠️🪽)<br>
+Email: <a href="mailto:louis@psivi.com" style="color:#0A1931;">louis@psivi.com</a><br>
+ORCID: <a href="https://orcid.org/0009-0005-1234-5678" style="color:#0A1931;">0009-0005-1234-5678</a><br>
+GitHub: <a href="https://github.com/psivicom" style="color:#0A1931;">github.com/psivicom</a><br>
+Site: <a href="https://psivi.com" style="color:#0A1931;">https://psivi.com</a>
+</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <div>&copy; 2026 Louis-Philippe Audette &middot; PSIVI.COM &middot; Langford, BC</div>
+  <div><a href="wendy-console.html" style="color:#0A1931; text-decoration:underline;">Access the WENDY Symbolic Console</a></div>
+</footer>
+
+</div>
+
+<script>
+  // === ZULU CLOCK WITH MILLISECOND PRECISION ===
+  function updateZuluClock() {
+    const now = new Date();
+    const zulu = now.toISOString().replace('T','⚛️').substring(0, 24) + 'Z';
+    document.getElementById('zulu-clock').textContent = zulu;
+  }
+
+  // === AETHER TELEMETRY — USES YOUR GITHUB ACTION JSON ===
+  async function updateAetherTop() {
+    const el = document.getElementById('live-top');
+    
+    // PRIMARY: Fetch from your GitHub Action's goldstream-telemetry.json
+    let satHTML = 'SAT ∅';
+    let wxHTML = 'WX ∅';
+    
+    try {
+      const r = await fetch('/api/goldstream-telemetry.json?t=' + Date.now());
+      if (r.ok) {
+        const data = await r.json();
+        
+        // Satellite from your action
+        if (data.next_sat_pass && data.next_sat_pass.sat && data.next_sat_pass.sat !== 'NONE') {
+          const name = data.next_sat_pass.sat;
+          const el = data.next_sat_pass.el;
+          const count = data.visible_count || 1;
+          satHTML = `SAT ${name} ↑${el}° (${count} vis)`;
+        } else if (data.next_sat_pass) {
+          satHTML = 'SAT ∅<8°';
+        }
+        
+        // Weather from your action (Environment Canada)
+        if (data.weather) {
+          const temp = data.weather.temp_c;
+          const rh = data.weather.rh_pct;
+          if (temp && temp !== '--') {
+            wxHTML = `WX 💧${rh || '?'}% 🌡️${temp}°C`;
+          }
+        }
+        
+        if (el) {
+          el.innerHTML = `<span style="color:#00FF9D">${satHTML}</span> | <span style="color:#00FF9D">${wxHTML}</span>`;
+        }
+        return; // Success, exit
+      }
+    } catch (e) {
+      console.warn('Telemetry JSON not ready yet, falling back to Open-Meteo');
+    }
+    
+    // FALLBACK: Open-Meteo (works before your GitHub Action runs the first time)
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=48.45&longitude=-123.5&current=relative_humidity_2m,temperature_2m&timezone=GMT');
+      if (r.ok) {
+        const d = await r.json();
+        const rh = d.current.relative_humidity_2m;
+        const temp = d.current.temperature_2m;
+        if (rh !== undefined) {
+          wxHTML = `WX 💧${rh}% 🌡️${temp}°C`;
+        }
+      }
+    } catch (e) {}
+    
+    if (el) {
+      el.innerHTML = `<span style="color:#00FF9D">${satHTML}</span> | <span style="color:#00FF9D">${wxHTML}</span>`;
+    }
+  }
+
+  // === INITIALIZE ===
+  updateZuluClock();
+  setInterval(updateZuluClock, 100);
+  updateAetherTop();
+  setInterval(updateAetherTop, 60000); // Every 60 seconds (action runs every 15 min)
+</script>
+<!-- ===== WENDY AI STATUS — add-only, AI-readable ===== -->
+<script type="application/ld+json" id="wendy-status">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WENDY",
+  "description": "Internal sovereign AI under development. Active Generative Eigen-Manifold governed by Ricci Flow. Distributed brain lobes. No paid cloud runtime. Stigmergic coordination via lock-free CAS.",
+  "status": "in-development",
+  "architecture": {
+    "supreme_law": "SOVEREIGN_ARCHITECTURE_LAW.md",
+    "boot_sequence": ".wendy/BOOT_SEQUENCE.md",
+    "induction_mirror": "AGENTS.md",
+    "organs": "wendy_core/",
+    "substrate": "wendy-cortex/",
+    "motor": "scripts/",
+    "memory": ".wendy/",
+    "circadian": ".github/workflows/",
+    "compost_vault": ".wendy/compost/"
+  },
+  "invariants": ["Lyapunov Gate stability", "Compost Protocol (K_neg)", "Ontological Severing", "Dimensional Imperative (Hyperbolic Sheaf)"],
+  "compliance": {"class_a_guest": "permitted", "class_b_local_ollama": "permitted", "class_c_paid_cloud": "forbidden"}
+}
+</script>
+<meta name="wendy:status" content="in-development; sovereign; no paid cloud runtime">
+<meta name="wendy:supreme-law" content="SOVEREIGN_ARCHITECTURE_LAW.md">
+<meta name="wendy:boot-sequence" content=".wendy/BOOT_SEQUENCE.md">
+<!-- ===== END WENDY AI STATUS ===== -->
+</body>
+</html>
