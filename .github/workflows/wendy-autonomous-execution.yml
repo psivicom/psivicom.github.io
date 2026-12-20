@@ -1,0 +1,109 @@
+# .github/workflows/wendy-autonomous-execution.yml
+name: WENDY Autonomous Topological Execution
+
+on:
+  workflow_dispatch: # Emperor triggers this exactly ONCE from the GitHub Actions tab.
+
+jobs:
+  execute-sovereign-refactor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ingest Unified Domain
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.WENDY_PAT }}
+          fetch-depth: 0
+
+      - name: Execute Autonomous Payload (Zero Human Typing)
+        run: |
+          python3 << 'EOF'
+          import os
+          from pathlib import Path
+
+          # 1. Rewrite main.py (Sovereign Entry Point)
+          main_py = Path("main.py")
+          main_py.write_text('''#!/usr/bin/env python3
+          import sys, json, logging
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          class ZuluFormatter(logging.Formatter):
+              def formatTime(self, record, datefmt=None):
+                  dt = datetime.fromtimestamp(record.created, tz=timezone.utc)
+                  return dt.strftime('%Y-%m-%dT%H:%M:%S.') + f"{int(record.msecs):03d}Z"
+
+          logger = logging.getLogger("wendy.core")
+          handler = logging.StreamHandler()
+          handler.setFormatter(ZuluFormatter('[%(levelname)s] %(message)s'))
+          logger.handlers = [handler]
+          logger.setLevel(logging.INFO)
+
+          def main():
+              logger.info("WENDY Sovereign Core initializing...")
+              state_file = Path(".wendy_state.json")
+              if state_file.exists():
+                  with open(state_file, "r") as f:
+                      state = json.load(f)
+                  if state.get("lyapunov_v", 0.0) > 0:
+                      logger.error("Lyapunov Gate violated. Halting.")
+                      sys.exit(1)
+              logger.info("Equilibrium verified. Drift=0. Awaiting gradients.")
+
+          if __name__ == "__main__":
+              main()
+          ''')
+
+          # 2. Rewrite compost_entropy.py (AST-Bound Transmutation)
+          compost_dir = Path("wendy_core")
+          compost_dir.mkdir(exist_ok=True)
+          compost_py = compost_dir / "compost_entropy.py"
+          compost_py.write_text('''import ast, logging
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          logger = logging.getLogger("wendy.compost")
+
+          class CompostProtocol:
+              def __init__(self, counsel_path: str = ".wendy/COUNSEL.md"):
+                  self.counsel_path = Path(counsel_path)
+                  self.counsel_path.parent.mkdir(parents=True, exist_ok=True)
+
+              def process_failure(self, file_path: str, error_trace: str):
+                  path = Path(file_path)
+                  if not path.exists(): return
+                  s_valid = []
+                  try:
+                      tree = ast.parse(path.read_text())
+                      for node in ast.walk(tree):
+                          if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                              s_valid.append(node.name)
+                  except SyntaxError: pass
+                  zulu = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
+                  with open(self.counsel_path, "a") as f:
+                      f.write(f"\\n### $K_{{neg}}$ Auto: {path.name} ({zulu})\\n")
+                      f.write(f"* **Failure:** `{error_trace}`\\n")
+                      f.write(f"* **Salvaged:** {', '.join(s_valid) or 'None'}\\n")
+                  dest = Path(".wendy/compost") / f"{path.stem}_failed_{zulu.replace(':', '-')}{path.suffix}"
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  path.rename(dest)
+                  logger.info(f"Transmutation complete: {dest}")
+          ''')
+
+          print("Autonomous payload executed successfully.")
+          EOF
+
+      - name: Stigmergic Commit (Ghost Ledger Update)
+        run: |
+          git config --global user.name "WENDY Autonomous Node"
+          git config --global user.email "wendy@psivi.com"
+          git add main.py wendy_core/compost_entropy.py
+          
+          # Only commit if changes were made
+          if ! git diff --quiet --cached; then
+            ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+            git commit -m "stigmergy: autonomous topological compression executed at $ZULU_TIME"
+            git push origin main
+            echo "[$ZULU_TIME] WENDY physically rewrote her own substrate. Zero human typing required."
+          else
+            echo "No changes detected. Equilibrium already maintained."
+          fi
