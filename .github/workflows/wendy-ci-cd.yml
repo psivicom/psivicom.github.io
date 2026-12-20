@@ -1,4 +1,4 @@
-name: 🧠🔧 WENDY Core CI/CD Pipeline
+name: Stigmergy Gradient & Lyapunov Gate
 
 on:
   push:
@@ -17,18 +17,18 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build-and-validate:
-    name: Build, Test, and Validate Symbolic Core
+  substrate-crystallization:
+    name: Polyglot Substrate Compilation & Verification
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Ingest Unified Domain
         uses: actions/checkout@v4
         with:
-          # CRITICAL: WENDY_PAT required so self-healing pushes trigger subsequent workflows
+          # CRITICAL: PAT required for lock-free CAS self-healing pushes
           token: ${{ secrets.WENDY_PAT }}
           fetch-depth: 0
 
-      - name: Install Rust Toolchain (Direct Installation)
+      - name: Bind Rust Toolchain
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile default
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
@@ -48,86 +48,86 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Strict Formatting Check (Self-Healing)
+      - name: Lyapunov Gate: Formatting Invariant
         id: fmt-check
         continue-on-error: true
         run: cargo fmt --all -- --check
 
-      - name: "Self-Healing: Auto-Format if Needed"
+      - name: Stigmergic Self-Healing (Auto-Format)
         if: steps.fmt-check.outcome == 'failure'
         run: |
-          echo "⚠️ Formatting issues detected. Initiating self-healing..."
+          echo "Formatting invariant violated. Initiating self-healing..."
           cargo fmt --all
           
           if ! git diff --quiet; then
-            echo "🔧 Self-healing applied formatting fixes"
-            git config --global user.name "WENDY Self-Healing"
-            git config --global user.email "wendy@psivi.com"
+            git config --global user.name "StigmergicNode"
+            git config --global user.email "node@psivicom.github.io"
             git add src/
             
             ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-            git commit -m "self-heal: auto-format Rust code at $ZULU_TIME"
+            git commit -m "stigmergy: auto-format Rust substrate at $ZULU_TIME"
             
-            echo "🔄 Initiating race-safe push to remote..."
-            
-            # Race-safe retry loop
             MAX_ATTEMPTS=3
             ATTEMPT=1
             PUSH_SUCCESS=false
             
             while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-              echo "📤 Push attempt $ATTEMPT/$MAX_ATTEMPTS..."
               if git push origin main 2>&1; then
-                echo "✅ Push succeeded on attempt $ATTEMPT"
                 PUSH_SUCCESS=true
                 break
               fi
-              
-              echo "⚠️ Push rejected (race condition). Fetching and rebasing..."
               git pull --rebase --autostash origin main || {
-                echo "❌ Rebase conflict detected. Aborting self-heal to preserve remote state."
                 git rebase --abort 2>/dev/null || true
                 break
               }
-              
               ATTEMPT=$((ATTEMPT + 1))
               sleep $((ATTEMPT * 2))
             done
             
             if [ "$PUSH_SUCCESS" = false ]; then
-              echo "❌ Push failed after $MAX_ATTEMPTS attempts. Aborting self-heal push."
               exit 1
             fi
-            
-            echo "[$ZULU_TIME] WENDY healed her own formatting. Organism continues."
-            echo ""
-            echo "🔄 A new CI run will be triggered automatically to verify the fix."
-          else
-            echo "✅ No formatting changes needed after heal attempt"
           fi
 
-      - name: Fail Pipeline if Formatting Still Broken
+      - name: Halt on Unresolved Formatting Drift
         if: steps.fmt-check.outcome == 'failure'
         run: |
-          echo "⚠️ Formatting was fixed, but failing this run to ensure the next run starts with a clean state."
+          echo "Formatting healed, but halting current run to ensure clean state for next gradient."
           exit 1
 
-      - name: Static Analysis (Clippy)
+      - name: Lyapunov Gate: Static Analysis (Clippy)
         run: cargo clippy -- -D warnings
 
-      - name: Build WENDY Core
+      - name: Crystallize Substrate (Build)
         run: cargo build --release --verbose
 
-      - name: Execute Symbolic Validation Tests
+      - name: Execute Property-Based Verification (Tests)
         run: cargo test --release --verbose
 
-      - name: Generate Zulu-Timestamped Build Artifact
+      - name: Ghost Ledger: Cryptographic Provenance
         run: |
-          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-          echo "BUILD_TIME=${TIMESTAMP}" >> $GITHUB_ENV
-          echo "WENDY_BUILD_${TIMESTAMP}" > build_artifact.txt
+          ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          mkdir -p .wendy
+          echo "{\"crystallized_at\": \"$ZULU_TIME\", \"status\": \"verified\"}" > .wendy/build_manifest.json
+          
+          # Hash the primary binary if it exists
+          if [ -f "target/release/wendy-cortex" ]; then
+            HASH=$(sha256sum target/release/wendy-cortex | awk '{print $1}')
+            jq --arg hash "$HASH" '.sha256_wendy_cortex = $hash' .wendy/build_manifest.json > tmp.json && mv tmp.json .wendy/build_manifest.json
+          fi
 
-      - name: Self-Healing Rollback Check
+      - name: Compost Protocol ($K_{neg}) on Failure
         if: failure()
         run: |
-          echo "::error::WENDY CI/CD Pipeline failed. Initiating self-healing rollback protocol."
+          ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          mkdir -p .wendy/compost
+          cat <<EOF > .wendy/compost/kneg_${GITHUB_RUN_ID}.json
+          {
+            "timestamp": "$ZULU_TIME",
+            "run_id": "${GITHUB_RUN_ID}",
+            "failure_mode": "Lyapunov Gate Violation",
+            "substrate": "Rust/Cargo",
+            "action": "Route to Anti-Crystal Immune System"
+          }
+          EOF
+          echo "::error::Substrate mutation rejected by Lyapunov Gate. Entropy captured in .wendy/compost/"
