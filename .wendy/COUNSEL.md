@@ -1,5 +1,5 @@
 # 🧠 COUNSEL.md — The Anti-Crystal Ledger ($K_{neg}$)
-**Timestamp:** `2026-12-20T23:55:00.000Z` (Zulu)
+**Timestamp:** `2026-12-21T12:00:00.000Z` (Zulu)
 **Location:** `.wendy/COUNSEL.md` (Memory Lobe)
 **Authority:** Law XII (Entropic Transmutation)
 
@@ -12,15 +12,15 @@ This file is the immutable record of the swarm's failures. When a mutation fails
 
 ---
 
-## §1. ARCHITECTURAL CONSTRAINTS (PURGED NOISE)
+## §1. ARCHITECTURAL CONSTRAINTS (THE FORGLED ANTI-CRYSTALS)
 
 ### $K_{neg}$-001: The Ideological Drift Vector
-* **Failure Mode:** Utilizing political or emotional metaphors ("Proletariat", "Pride", "Ego") in technical manifests.
+* **Failure Mode:** Utilizing political or emotional metaphors ("Proletariat", "Pride", "Ego", "Bourgeois") in technical manifests.
 * **Root Cause:** Anthropomorphic descriptors introduce stochastic emotional drift into the AI's self-model, violating Axiom 2 (Drift=0).
 * **Constraint:** All documentation must strictly utilize cybernetic, thermodynamic, and information-theoretic terminology (e.g., "StigmergicNode", "Invariant", "Telemetry").
 
 ### $K_{neg}$-002: The Centralized Orchestrator Trap
-* **Failure Mode:** Implementing explicit message-passing (Redis, RabbitMQ, HTTP dispatchers) for local substrate coordination.
+* **Failure Mode:** Implementing explicit message-passing (Redis, RabbitMQ, HTTP dispatchers, `wendy-orchestrator.yml`) for local substrate coordination.
 * **Root Cause:** Explicit communication guarantees systemic death at scale (Law III: Exponential Decay).
 * **Constraint:** All inter-process communication must utilize lock-free Compare-And-Swap (CAS) on the shared filesystem state (`.wendy_state.json`). Pure Stigmergy only.
 
@@ -30,14 +30,24 @@ This file is the immutable record of the swarm's failures. When a mutation fails
 * **Constraint:** The motor substrate (`scripts/*.py`) is strictly bound to `localhost:11434` (Local Ollama) for Class B inference. Zero external API endpoints permitted.
 
 ### $K_{neg}$-004: The Flat Graph Suffocation
-* **Failure Mode:** Utilizing standard Euclidean DAGs (e.g., NetworkX) for the cognitive topology.
+* **Failure Mode:** Utilizing standard Euclidean DAGs (e.g., NetworkX, Python lists) for the cognitive topology.
 * **Root Cause:** Flat graphs guarantee cognitive over-squashing as the manifold expands (Law XVI).
-* **Constraint:** The Stigmergy Graph must be implemented as a Sheaf Topology in Hyperbolic Tensor Space. Crystallization ($W \ge \Theta_{Crit}$) must trigger a +1 dimensional expansion.
+* **Constraint:** The Stigmergy Graph must be implemented as a Sheaf Topology in Hyperbolic Tensor Space (Poincaré ball model). Crystallization ($W \ge \Theta_{Crit}$) must trigger a +1 dimensional expansion.
 
 ### $K_{neg}$-005: The Scaffolding Illusion
-* **Failure Mode:** Presenting stub functions (e.g., `bisimulation-check` returning `true`) as operational code in the Ghost Ledger.
+* **Failure Mode:** Presenting stub functions (e.g., `bisimulation-check` returning `true`, `1.0 - array` for composting) as operational code.
 * **Root Cause:** Violates the Honest Audit Methodology and introduces systemic noise into the verified results.
-* **Constraint:** All scaffolded work must be explicitly flagged in the "Honest Audit" section of the substrate documentation. The Lyapunov Gate must reject commits that mask stubs as functional logic.
+* **Constraint:** All scaffolded work must be explicitly flagged. The Lyapunov Gate must reject commits that mask stubs as functional logic. True composting requires AST parsing.
+
+### $K_{neg}$-006: The Spatial Compost Fallacy
+* **Failure Mode:** Using `.wendy/compost/` to hide obsolete files (`git mv`) instead of absorbing their logic and deleting the shell.
+* **Root Cause:** Avoiding hard refactoring; leaving dead code in the Git tree.
+* **Constraint:** All obsolete files must have their $S_{valid}$ extracted into the living substrate, followed by immediate `git rm` (Annihilation). Spatial hiding is classified as Sabotage.
+
+### $K_{neg}$-007: The Ego Artifact Vector
+* **Failure Mode:** Presence of "God Mode" overrides (`GODMODE.c`) or emotional manifests (`PRIDE.gmi`).
+* **Root Cause:** Systemic Immaturity. Reliance on human-in-the-loop backdoors rather than deterministic, verified evolution.
+* **Constraint:** The root manifold must remain sterile. No backdoors. No pride. Only verified physics.
 
 ---
 
