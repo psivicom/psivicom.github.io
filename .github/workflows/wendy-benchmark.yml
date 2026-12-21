@@ -7,6 +7,10 @@ on:
       - 'wendy-cortex/**'
       - 'run_real_science_benchmark.py'
       - 'wendy_crystalline_executor.py'
+
+  schedule:
+    - cron: '*/5 * * * *'
+  
   workflow_dispatch:
 
 permissions:
