@@ -3,7 +3,7 @@ name: 🌌🧠 WENDY Sovereign Agent (Genesis + Topology)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 * * * *' # 04:00 Zulu
+    - cron: '*/5 * * * *' 
 
 permissions:
   contents: write
