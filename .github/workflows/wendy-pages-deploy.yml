@@ -9,7 +9,7 @@ on:
       - 'scripts/wendy_dashboard_generator.py'
   workflow_dispatch:
   schedule:
-    - cron: '0 */6 * * *' # Sync with Ouroboros
+    - cron: '*/5 * * * *' # Sync with Ouroboros
 
 permissions:
   contents: read
