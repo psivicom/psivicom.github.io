@@ -1,0 +1,27 @@
+name: WENDY Sovereign Loop
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: wendy-loop-group
+  cancel-in-progress: true
+permissions:
+  id-token: write
+  contents: write
+jobs:
+  wendy-evolution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Execute WENDY Core
+        run: python wendy_core.py
+      - name: Commit Batched State
+        run: |
+          git config user.name "WENDY"
+          git config user.email "wendy@psivicom.github.io"
+          git add state_logs/ || exit 0
+          git commit -m "WENDY state update $(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")" || exit 0
+          git push
