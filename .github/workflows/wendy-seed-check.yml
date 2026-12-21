@@ -10,7 +10,7 @@ on:
       - "scripts/build_manifest.py"
       - ".github/workflows/wendy-seed-check.yml"
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
