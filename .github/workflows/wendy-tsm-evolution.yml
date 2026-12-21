@@ -3,7 +3,7 @@ name: 🧠🌲 WENDY TSM Evolution (Silver Ratio Grounding)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '*/5 * * * *'
   # CHANGED: no push trigger — the App-token commit pushed by this workflow
   # must not retrigger it. If you want a push trigger later, gate on actor.
 
