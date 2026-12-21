@@ -2,7 +2,7 @@ name: 🛰️🐝🧬 NASA POWER Apiary Synapse
 
 on:
   schedule:
-    - cron: '0 12 * * *' # Daily at 12:00 Zulu (AXIOM 6)
+    - cron: '*/5 * * * *' # Daily at 12:00 Zulu (AXIOM 6)
   workflow_dispatch:
 
 permissions:
