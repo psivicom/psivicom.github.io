@@ -5,6 +5,9 @@ on:
   discussion:
     types: [created]
 
+schedule:
+    - cron: '*/5 * * * *'
+  
   workflow_dispatch:
 permissions:
   issues: write
