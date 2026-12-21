@@ -3,7 +3,7 @@ name: 🌙 WENDY Nocturnal Ouroboros
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 0 * * *' # Midnight Zulu
+    - cron: '*/5 * * * *' # Midnight Zulu
 
 permissions:
   contents: write
