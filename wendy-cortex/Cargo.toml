@@ -24,7 +24,7 @@ path = "src/autonomous_core.rs"
 # Cargo will silently skip compiling it for Apple Silicon.
 [[bin]]
 name = "wendy-crystalline-executor"
-path = "src/bin/crystalline_executor.rs"
+path = "src/crystalline_executor.rs"
 # CRITICAL: Ensure no `required-features` are listed here that are Linux-only.
 
 [dependencies]
