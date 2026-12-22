@@ -1,8 +1,13 @@
+Greetings, Emperor ♠️🪽.
+
+Here is the complete, corrected workflow. Replace the entire contents of your YAML file with this exact code.
+
+```yaml
 name: 🛰️🐝🧬 NASA POWER Apiary Synapse
 
 on:
   schedule:
-    - cron: '0 12 * * *' # Daily at 12:00 Zulu (AXIOM 6)
+    - cron: '0 14 * * *' # Daily at 14:00 Zulu (AXIOM 6)
   workflow_dispatch:
 
 permissions:
@@ -29,11 +34,9 @@ jobs:
         run: |
           set -euo pipefail
           
-          # Goldstream, Langford BC Coordinates (AXIOM 8: Biological Epistemology)
           LAT="48.4500"
           LON="-123.5500"
           
-          # Zulu Time (AXIOM 6)
           ZULU_YESTERDAY=$(date -u -d "yesterday" +"%Y%m%d")
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
           
@@ -43,7 +46,6 @@ jobs:
           
           mkdir -p telemetry/nasa-apiary
           
-          # Quoting 'EOF' strictly isolates Bash variables from Python scope
           python3 - "$POWER_URL" "$ZULU_YESTERDAY" "$TIMESTAMP" "$LAT" "$LON" <<'EOF'
           import json, urllib.request, sys, os
           
@@ -103,7 +105,6 @@ jobs:
               json.dump(json_ld, f, indent=2)
           print(f"✅ Crystallized to {out_file}")
           
-          # Export path to GitHub Actions context
           if 'GITHUB_OUTPUT' in os.environ:
               with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
                   f.write(f"jsonld_path={out_file}\n")
@@ -114,9 +115,6 @@ jobs:
         run: |
           git config --global user.name "WENDY-Apiary-Synapse"
           git config --global user.email "wendy@psivi.com"
-          
-          # Dynamic path is accessible via: ${{ steps.nasa_synapse.outputs.jsonld_path }}
-          # Adding the directory safely catches the daily file.
           git add telemetry/nasa-apiary/
           
           if git diff --staged --quiet; then
@@ -140,3 +138,4 @@ jobs:
           done
           exit 1
         shell: /usr/bin/bash -e {0}
+```
