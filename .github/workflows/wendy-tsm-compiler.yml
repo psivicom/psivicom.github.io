@@ -7,12 +7,8 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
-# Strictly scoped permissions (Zero-cost, secure execution)
 permissions:
   contents: read
-  actions: read
-  packages: read
-  id-token: write # Included for OIDC federation if your compiler requires cloud auth
 
 jobs:
   wendy_compile:
@@ -22,29 +18,14 @@ jobs:
     steps:
       - name: Checkout SOVEREIGN_ARCHITECTURE
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python Environment
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: 'pip'
-
-      - name: Install Project Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f pyproject.toml ]; then pip install .; fi
 
       - name: Execute WENDY TSM Compiler
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # STRICT FIX: Force repository root into Python's sys.path inline via shell
-          export PYTHONPATH="${GITHUB_WORKSPACE}:${PYTHONPATH}"
-          
-          # Execute as module. If the -m flag's internal C-level finder still fails 
-          # due to CI runner quirks, the runpy fallback mathematically guarantees 
-          # module execution (honoring __name__ == "__main__" and relative imports).
-          python3 -m scripts.wendy_tsm_compiler || python3 -c "import sys, runpy; sys.path.insert(0, '${GITHUB_WORKSPACE}'); runpy.run_module('scripts.wendy_tsm_compiler', run_name='__main__', alter_sys=True)"
+        # STRICT FIX: Bypasses -m module resolution entirely by invoking the file directly.
+        run: python3 scripts/wendy_tsm_compiler.py
