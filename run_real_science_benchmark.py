@@ -13,13 +13,23 @@ def zulu_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
 
 def find_rust_binary() -> str:
-    """Dynamically locates the compiled Rust binary regardless of CWD."""
+    """Dynamically locates the compiled Rust binary regardless of CWD or workspace topology."""
     env_bin = os.environ.get("WENDY_CORTEX_BIN")
     if env_bin and os.path.isfile(env_bin):
         return env_bin
 
     current_dir = Path(__file__).resolve().parent
     for parent in [current_dir] + list(current_dir.parents):
+        # 1. Check Workspace Root target directory (Standard Cargo Workspace behavior)
+        candidate_ws = parent / "target" / "release" / "wendy-crystalline-executor"
+        if candidate_ws.is_file():
+            return str(candidate_ws)
+            
+        candidate_ws_debug = parent / "target" / "debug" / "wendy-crystalline-executor"
+        if candidate_ws_debug.is_file():
+            return str(candidate_ws_debug)
+
+        # 2. Check Package-level target directory (Legacy or isolated build behavior)
         candidate = parent / "wendy-cortex" / "target" / "release" / "wendy-crystalline-executor"
         if candidate.is_file():
             return str(candidate)
