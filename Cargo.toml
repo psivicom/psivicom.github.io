@@ -1,10 +1,10 @@
-# wendy-cortex/Cargo.toml
+[workspace]
+members = ["wendy-cortex"]
+resolver = "2"
 
-# ROOT CAUSE FIX: Explicitly declare the binary target.
-# If this block is missing, or if it uses `required-features` that fail on macOS, 
-# Cargo will silently skip compiling it for Apple Silicon.
-
-[[bin]]
-name = "wendy-crystalline-executor"
-path = "src/bin/crystalline_executor.rs"
-# CRITICAL: Ensure no `required-features` are listed here that are Linux-only.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
