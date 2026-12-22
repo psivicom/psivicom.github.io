@@ -18,7 +18,7 @@ jobs:
   wendy_compile:
     name: Compile and Validate TSM
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout SOVEREIGN_ARCHITECTURE
         uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           if [ -f pyproject.toml ]; then pip install .; fi
 
       - name: Execute WENDY TSM Compiler
-        # CRITICAL FIX: Injects the automatically generated token into the process environment
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }} # CRITICAL FIX: Forces repo root into sys.path for module resolution
         run: python3 -m scripts.wendy_tsm_compiler
