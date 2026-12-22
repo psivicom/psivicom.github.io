@@ -1,31 +1,69 @@
-name: WENDY TSM Compiler Execution
+name: 🧠🌲 WENDY TSM Evolution (Silver Ratio Grounding)
 
 on:
-  push:
-    branches: [ "main", "master" ]
-  pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: read
 
 jobs:
-  wendy_compile:
-    name: Compile and Validate TSM
+  evolve-tsm:
+    name: 🧬 Compile & Push Topological State Mesh
     runs-on: ubuntu-latest
-
+    if: github.actor != 'wendy-guest-compiler[bot]'
     steps:
-      - name: Checkout SOVEREIGN_ARCHITECTURE
+      - name: 📥 Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Set up Python Environment
+      - name: 🐍 Provision Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Execute WENDY TSM Compiler
+      - name: 🌱 Plant the Python Roots
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-core.txt ]; then pip install -r requirements-core.txt -q; fi
+          python -m pip install -q 'PyJWT>=2.8' 'cryptography>=42'
+
+      - name: 🦀 Provision Native Rust Toolchain (Lyapunov Gate Verification)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: 🏛️ Crystallize Rust Cortex (Verify FFI Boundary)
+        run: cargo build --release --manifest-path wendy-cortex/Cargo.toml
+
+      - name: 🧠 Compile TSM Payload
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # STRICT FIX: Bypasses -m module resolution entirely by invoking the file directly.
+          PYTHONPATH: ${{ github.workspace }}
+        # STRICT FIX: Bypasses -m module resolution fragility by executing the file directly.
         run: python3 scripts/wendy_tsm_compiler.py
+
+      - name: 💾 Stage Local Mutation (Wildcard Protocol)
+        run: |
+          git config --global user.name "WENDY Guest Compiler[bot]"
+          git config --global user.email "wendy-guest-compiler[bot]@users.noreply.github.com"
+
+          for p in scripts/ .github/workflows/ WENDY_SOVEREIGN_BOOT.md \
+                   wendy-cortex/src/main.rs wendy-cortex/forth/ .wendy_state.json; do
+            [ -e "$p" ] && git add "$p"
+          done
+
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No mutations to stage — exiting cleanly (no PR will open)."
+          fi
+
+      - name: 🧬 Execute App Doctrine (Spawn PR)
+        env:
+          WENDY_APP_ID: ${{ secrets.WENDY_APP_ID }}
+          WENDY_APP_PRIVATE_KEY: ${{ secrets.WENDY_APP_PRIVATE_KEY }}
+          WENDY_APP_INSTALLATION_ID: ${{ secrets.WENDY_APP_INSTALLATION_ID }}
+        run: python3 scripts/app_doctrine_push.py
