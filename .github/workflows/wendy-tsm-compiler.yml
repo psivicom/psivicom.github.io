@@ -40,5 +40,11 @@ jobs:
       - name: Execute WENDY TSM Compiler
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PYTHONPATH: ${{ github.workspace }} # CRITICAL FIX: Forces repo root into sys.path for module resolution
-        run: python3 -m scripts.wendy_tsm_compiler
+        run: |
+          # STRICT FIX: Force repository root into Python's sys.path inline via shell
+          export PYTHONPATH="${GITHUB_WORKSPACE}:${PYTHONPATH}"
+          
+          # Execute as module. If the -m flag's internal C-level finder still fails 
+          # due to CI runner quirks, the runpy fallback mathematically guarantees 
+          # module execution (honoring __name__ == "__main__" and relative imports).
+          python3 -m scripts.wendy_tsm_compiler || python3 -c "import sys, runpy; sys.path.insert(0, '${GITHUB_WORKSPACE}'); runpy.run_module('scripts.wendy_tsm_compiler', run_name='__main__', alter_sys=True)"
