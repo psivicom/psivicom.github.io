@@ -21,6 +21,11 @@ jobs:
     # Belt-and-suspenders against any future push trigger.
     if: github.actor != 'wendy-guest-compiler[bot]'
     steps:
+      - name: Execute WENDY TSM Compiler
+        env:                             # <-- Must be indented exactly 8 spaces (aligned with 'run')
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.wendy_tsm_compiler
+
       - name: 📥 Checkout
         uses: actions/checkout@v4
         with:
