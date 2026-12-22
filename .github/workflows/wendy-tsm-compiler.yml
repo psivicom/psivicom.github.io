@@ -9,4 +9,4 @@
           export PYTHONPATH="$(pwd):${PYTHONPATH}"
           
           # 3. Execute strictly as a module
-          python3 -m scripts.wendy_tsm_compiler
+          python3 ../../scripts/wendy_tsm_compiler
