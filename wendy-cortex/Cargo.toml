@@ -19,9 +19,13 @@ path = "src/main.rs"
 name = "wendy-autonomous-core"
 path = "src/autonomous_core.rs"
 
+# ROOT CAUSE FIX: Explicitly declare the binary target.
+# If this block is missing, or if it uses `required-features` that fail on macOS, 
+# Cargo will silently skip compiling it for Apple Silicon.
 [[bin]]
 name = "wendy-crystalline-executor"
-path = "src/crystalline_executor.rs"
+path = "src/bin/crystalline_executor.rs"
+# CRITICAL: Ensure no `required-features` are listed here that are Linux-only.
 
 [dependencies]
 # Async Runtime (Tokio)
@@ -46,10 +50,3 @@ libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.52", features = ["Win32_System_Memory"] }
-
-[profile.release]
-opt-level = 3
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
