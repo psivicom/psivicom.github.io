@@ -2,7 +2,7 @@ name: 🛰️🐝🧬 NASA POWER Apiary Synapse
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # Daily at 12:00 Zulu (AXIOM 6)
+    - cron: '0 12 * * *' # Daily at 12:00 Zulu (AXIOM 6)
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,6 @@ jobs:
       - name: Checkout Hive Mind
         uses: actions/checkout@v4
         with:
-          # WENDY_PAT required to commit telemetry and trigger downstream cascades
           token: ${{ secrets.WENDY_PAT }}
           fetch-depth: 0
 
@@ -26,6 +25,7 @@ jobs:
           python-version: '3.11'
 
       - name: 🛰️ Query NASA POWER API & Crystallize JSON-LD
+        id: nasa_synapse
         run: |
           set -euo pipefail
           
@@ -39,16 +39,20 @@ jobs:
           
           echo "🛰️ Querying NASA POWER API for Goldstream Apiary at $ZULU_YESTERDAY..."
           
-          # NASA POWER API - Free, No Key, Open Science (AXIOM 5)
-          # Parameters: T2M (Temp), RH2M (Humidity), PRECTOTCORR (Precip), ALLSKY_SFC_SW_DWN (Solar Radiation)
           POWER_URL="https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,ALLSKY_SFC_SW_DWN&community=ag&longitude=${LON}&latitude=${LAT}&start=${ZULU_YESTERDAY}&end=${ZULU_YESTERDAY}&format=JSON"
           
           mkdir -p telemetry/nasa-apiary
           
-          python3 - <<EOF
-          import json, urllib.request, sys
+          # Quoting 'EOF' strictly isolates Bash variables from Python scope
+          python3 - "$POWER_URL" "$ZULU_YESTERDAY" "$TIMESTAMP" "$LAT" "$LON" <<'EOF'
+          import json, urllib.request, sys, os
           
-          url = "$POWER_URL"
+          url = sys.argv[1]
+          target_date = sys.argv[2]
+          timestamp = sys.argv[3]
+          lat = float(sys.argv[4])
+          lon = float(sys.argv[5])
+          
           req = urllib.request.Request(url, headers={'User-Agent': 'WENDY-Apiary-Synapse/1.0'})
           
           try:
@@ -59,9 +63,7 @@ jobs:
               sys.exit(1)
               
           props = data['properties']['parameter']
-          target_date = "$ZULU_YESTERDAY"
           
-          # AXIOM 5: Reproducible Telemetry in JSON-LD
           json_ld = {
               "@context": {
                   "@vocab": "https://schema.org/",
@@ -75,17 +77,17 @@ jobs:
                   "@type": "Place",
                   "geo": {
                       "@type": "GeoCoordinates",
-                      "latitude": $LAT,
-                      "longitude": $LON
+                      "latitude": lat,
+                      "longitude": lon
                   },
                   "name": "Goldstream, Langford, BC"
               },
-              "temporalCoverage": "$target_date",
+              "temporalCoverage": target_date,
               "creator": {
                   "@type": "Organization",
                   "name": "NASA POWER Project"
               },
-              "wendy:ingestedAt": "$TIMESTAMP",
+              "wendy:ingestedAt": timestamp,
               "variableMeasured": [
                   {"@type": "PropertyValue", "name": "Mean Temperature (C)", "value": props.get('T2M', {}).get(target_date, "NULL")},
                   {"@type": "PropertyValue", "name": "Max Temperature (C)", "value": props.get('T2M_MAX', {}).get(target_date, "NULL")},
@@ -100,12 +102,21 @@ jobs:
           with open(out_file, "w") as f:
               json.dump(json_ld, f, indent=2)
           print(f"✅ Crystallized to {out_file}")
+          
+          # Export path to GitHub Actions context
+          if 'GITHUB_OUTPUT' in os.environ:
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                  f.write(f"jsonld_path={out_file}\n")
           EOF
+        shell: /usr/bin/bash -e {0}
 
       - name: 💾 Commit Stigmergy Gradients (Race-Safe)
         run: |
           git config --global user.name "WENDY-Apiary-Synapse"
           git config --global user.email "wendy@psivi.com"
+          
+          # Dynamic path is accessible via: ${{ steps.nasa_synapse.outputs.jsonld_path }}
+          # Adding the directory safely catches the daily file.
           git add telemetry/nasa-apiary/
           
           if git diff --staged --quiet; then
@@ -128,3 +139,4 @@ jobs:
             sleep 2
           done
           exit 1
+        shell: /usr/bin/bash -e {0}
