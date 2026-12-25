@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-25T15:11:46.549Z",
+  "timestamp": "2026-12-25T20:35:23.991Z",
   "location": {
     "lat": 48.46059,
     "lon": -123.54733,
     "elevation_m": 88
   },
-  "thermal_momentum_7day_gdd": 2.1,
+  "thermal_momentum_7day_gdd": 1.7,
   "phenology_status": {
     "Alnus_rubra_Red_Alder": {
       "gdd_threshold": 50,
@@ -81,7 +81,7 @@
     }
   },
   "tsm_silver_ratio": {
-    "timestamp": "2026-12-25T15:11:46.640Z",
+    "timestamp": "2026-12-25T20:35:24.083Z",
     "spatial_hash": 1425132,
     "status": "OCTAHEDRON_CRYSTALLIZED"
   }
