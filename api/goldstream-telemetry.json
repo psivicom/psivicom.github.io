@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T01:44:09.968Z",
+  "updated": "2026-12-27T07:50:38.008Z",
   "position": {
     "lat": 48.45,
     "lon": -123.5,
@@ -7,29 +7,16 @@
     "terrain_mask_deg": 8.0
   },
   "weather": {
-    "temp_c": "5.2",
-    "rh_pct": "79"
+    "temp_c": "4.7",
+    "rh_pct": "88"
   },
   "next_sat_pass": {
-    "display": "RADARSAT-2 \u219157.9\u00b0 AZ123.0\u00b0 (2 vis)",
-    "sat": "RADARSAT-2",
-    "el": 57.9,
-    "az": 123.0,
-    "rng_km": 19864.1
+    "display": "NO SAT ABOVE 8\u00b0",
+    "sat": "NONE",
+    "el": 0,
+    "az": 0,
+    "rng_km": 0
   },
-  "all_visible": [
-    {
-      "sat": "RADARSAT-2",
-      "el": 57.9,
-      "az": 123.0,
-      "rng_km": 19864.1
-    },
-    {
-      "sat": "SENTINEL-2B",
-      "el": 34.1,
-      "az": 7.5,
-      "rng_km": 38255.2
-    }
-  ],
-  "visible_count": 2
+  "all_visible": [],
+  "visible_count": 0
 }
