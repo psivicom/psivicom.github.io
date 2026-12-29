@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T03:43:50.935Z",
+  "updated": "2026-12-29T11:44:35.999Z",
   "position": {
     "lat": 48.45,
     "lon": -123.5,
@@ -7,22 +7,22 @@
     "terrain_mask_deg": 8.0
   },
   "weather": {
-    "temp_c": "6.5",
-    "rh_pct": "79"
+    "temp_c": "6.1",
+    "rh_pct": "94"
   },
   "next_sat_pass": {
     "display": "SENTINEL-2B \u219134.1\u00b0 AZ7.5\u00b0 (1 vis)",
     "sat": "SENTINEL-2B",
     "el": 34.1,
     "az": 7.5,
-    "rng_km": 38255.0
+    "rng_km": 38256.9
   },
   "all_visible": [
     {
       "sat": "SENTINEL-2B",
       "el": 34.1,
       "az": 7.5,
-      "rng_km": 38255.0
+      "rng_km": 38256.9
     }
   ],
   "visible_count": 1
