@@ -86,7 +86,7 @@ jobs:
 
           BRANCH="wendy/genesis-grounded-$(date +%s)"
           git checkout -b "$BRANCH"
-          git commit -m "🌌 [WENDY] Genesis Distillation (Scientific Genius) [skip ci]"
+          git commit -m "🌌 [WENDY] Genesis Distillation (Scientific Genius)"
           git push -u origin "$BRANCH"
           
           gh pr create \
