@@ -119,7 +119,7 @@ jobs:
           
           CHANGED_FILES=$(git diff --staged --name-only | wc -l)
           ZULU_TIME=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
-          git commit -m "❇️ auditor: added workflow_dispatch to $CHANGED_FILES workflows at $ZULU_TIME [skip ci]"
+          git commit -m "❇️ auditor: added workflow_dispatch to $CHANGED_FILES workflows at $ZULU_TIME"
           
           git push origin "$BRANCH_NAME"
           if [ $? -ne 0 ]; then
@@ -130,8 +130,7 @@ jobs:
           gh pr create --title "❇️ WENDY Auditor: Add workflow_dispatch" --body "Automated addition of autorun buttons at $ZULU_TIME." --base main --head "$BRANCH_NAME"
           
           if [ $? -eq 0 ]; then
-            gh pr merge --squash --delete-branch --auto
-            echo "✅ Sovereign PR created and queued for auto-merge via WENDY_PAT."
+            echo "✅ Sovereign PR created. wendy-auto-merge.yml will mark it ready and merge it once the Substrate Law harness passes."
           else
             echo "⚠️ PR creation failed. Branch left for manual review."
           fi
