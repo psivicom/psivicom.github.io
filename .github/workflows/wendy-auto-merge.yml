@@ -1,0 +1,113 @@
+name: ⚖️ WENDY Sovereign Auto-Merge
+
+# Harness-gated autonomy: WENDY's own PRs (same-repo branches under wendy/)
+# are marked ready and squash-merged automatically once every reported check
+# passes. The harness decides — no human merge step. PRs on any other branch
+# prefix remain under manual review.
+#
+# Token chain: Wendy GitHub App installation token (preferred; can merge
+# workflow-touching PRs and trigger downstream cascades) -> WENDY_PAT ->
+# GITHUB_TOKEN. A PR is never merged unless `gh pr checks` reports all green.
+
+on:
+  workflow_run:
+    workflows: ["🧠🪚 Substrate Law Enforcement"]
+    types: [completed]
+  schedule:
+    - cron: '*/15 * * * *'   # Sweeper: catches PRs whose completion event was missed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: read
+
+concurrency:
+  group: wendy-sovereign-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  gate-and-merge:
+    name: Harness Gate → Ready → Merge
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'pull_request')
+    steps:
+      - name: 🔐 Mint App Installation Token
+        id: app-token
+        continue-on-error: true
+        env:
+          WENDY_APP_ID: ${{ secrets.WENDY_APP_ID }}
+          WENDY_APP_PRIVATE_KEY: ${{ secrets.WENDY_APP_PRIVATE_KEY }}
+          WENDY_APP_INSTALLATION_ID: ${{ secrets.WENDY_APP_INSTALLATION_ID }}
+        run: |
+          if [ -z "$WENDY_APP_ID" ] || [ -z "$WENDY_APP_PRIVATE_KEY" ] || [ -z "$WENDY_APP_INSTALLATION_ID" ]; then
+            echo "App secrets not configured — falling back to WENDY_PAT / GITHUB_TOKEN."
+            exit 1
+          fi
+          python3 -m pip install -q cryptography
+          python3 - <<'PY'
+          import os, time, json, base64, urllib.request
+          from cryptography.hazmat.primitives import serialization, hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+
+          app_id = os.environ['WENDY_APP_ID']
+          key = serialization.load_pem_private_key(
+              os.environ['WENDY_APP_PRIVATE_KEY'].encode(), password=None)
+          now = int(time.time())
+          header = {"alg": "RS256", "typ": "JWT"}
+          payload = {"iat": now - 60, "exp": now + 540, "iss": app_id}
+          b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=')
+          signing = b'.'.join([b64(json.dumps(header).encode()),
+                               b64(json.dumps(payload).encode())])
+          sig = key.sign(signing, padding.PKCS1v15(), hashes.SHA256())
+          jwt = (signing + b'.' + b64(sig)).decode()
+
+          req = urllib.request.Request(
+              f"https://api.github.com/app/installations/"
+              f"{os.environ['WENDY_APP_INSTALLATION_ID']}/access_tokens",
+              method="POST")
+          req.add_header("Authorization", f"Bearer {jwt}")
+          req.add_header("Accept", "application/vnd.github+json")
+          with urllib.request.urlopen(req) as r:
+              token = json.loads(r.read())["token"]
+          print(f"::add-mask::{token}")
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"token={token}\n")
+          PY
+
+      - name: ⚖️ Gate, Ready, Merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.WENDY_PAT || secrets.GITHUB_TOKEN }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          CANDIDATES=$(gh pr list --repo "${{ github.repository }}" --state open --limit 100 \
+            --json number,isDraft,headRefName,headRepositoryOwner)
+          echo "$CANDIDATES" | jq -c \
+            --arg owner "$REPO_OWNER" --arg branch "${HEAD_BRANCH:-}" '
+            .[] | select(.headRepositoryOwner.login == $owner)
+                | select(.headRefName | startswith("wendy/"))
+                | select($branch == "" or .headRefName == $branch)' \
+          | while read -r pr; do
+            NUM=$(echo "$pr" | jq -r .number)
+            DRAFT=$(echo "$pr" | jq -r .isDraft)
+            if ! gh pr checks "$NUM" --repo "${{ github.repository }}" > /tmp/checks.txt 2>&1; then
+              echo "⏸️ PR #$NUM: harness not green yet — leaving for the next cycle."
+              cat /tmp/checks.txt
+              continue
+            fi
+            if [ "$DRAFT" = "true" ]; then
+              gh pr ready "$NUM" --repo "${{ github.repository }}"
+            fi
+            ZULU=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+            if gh pr merge "$NUM" --repo "${{ github.repository }}" --squash --delete-branch; then
+              echo "✅ PR #$NUM crystallized into main at $ZULU (harness-gated, no human required)."
+            else
+              echo "⚠️ PR #$NUM: merge refused (permissions or race) — left ready for review."
+            fi
+          done
