@@ -1,4 +1,5 @@
 {
+  "timestamp": "2027-01-02T00:16:57.814Z",
   "timestamp": "2027-01-01T18:46:06.678Z",
   "timestamp": "2027-01-01T10:56:20.361Z",
   "location": {
@@ -6,6 +7,7 @@
     "lon": -123.54733,
     "elevation_m": 88
   },
+  "thermal_momentum_7day_gdd": 3.75,
   "thermal_momentum_7day_gdd": 0,
   "thermal_momentum_7day_gdd": 4.05,
   "phenology_status": {
@@ -83,6 +85,7 @@
     }
   },
   "tsm_silver_ratio": {
+    "timestamp": "2027-01-02T00:16:57.854Z",
     "timestamp": "2027-01-01T18:46:21.882Z",
     "timestamp": "2027-01-01T10:56:20.484Z",
     "spatial_hash": 1425132,
